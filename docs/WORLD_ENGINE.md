@@ -69,3 +69,7 @@ The Canvas owns the active DPR cap so progress renders cannot reset it. Memoize 
 ### P5.2 landscape
 
 Layout v1 retains every x/z slot. Multi-scale smooth lattice noise drives terrain height, slope, moss, flower colonies and woodland variation. Three continuous ridge bands and broadleaf stands frame the playable terrain. Standard materials reuse the same tile as bump and albedo. Soft PCF shadows run only above Low.
+
+### P5.2 pond
+
+The space around (4,4) is a depression in the same ground mesh. The shoreline field also excludes meadow plants. Depth tint, a transparent ripple shader and Fresnel sky tint approximate water without a reflection pass. The surface does not refract geometry. One instanced timber batch supplies the arched bridge. Two, four or six koi follow timed loops under the surface. The shared motion clock freezes for reduced motion.

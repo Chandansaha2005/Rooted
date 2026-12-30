@@ -195,3 +195,13 @@ it('anchors temporary germination to the root and stops when the reveal finishes
   disposeGroup(effect.group);
   expect(reveal([tree],v(),clock,tiers.Low,{newlyListed:[],starDeltas:[]})).toBeUndefined();
 });
+
+it('keeps the pond outside planted slots and below the bank',async()=>{
+  const {elevation,pondLevel,shore}=await import('./layout.ts');
+  for(let profile=1;profile<=100;profile++){
+    const layout=extendLayout(profile,Array.from({length:25},(_,i)=>i+1));
+    expect(layout.slots.every(p=>shore(p.x,p.z)>1)).toBe(true);
+    expect(elevation(4,4,profile)).toBeLessThan(pondLevel(profile));
+    expect(elevation(4,7.3,profile)).toBeGreaterThan(pondLevel(profile));
+  }
+});

@@ -1,3 +1,4 @@
+import { pond } from './pond.ts';
 import { reveal } from './reveal.ts';
 import { habitat } from './life.ts';
 import { adaptiveTier, tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
@@ -60,6 +61,11 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   const perf = useRef({ elapsed: 0, frames: 0, streak:0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
+  const pool=useMemo(()=>pond(profile,budget,climate),[profile,budget,climate]);
+  useLayoutEffect(()=>{
+    scene.add(pool.group);
+    return ()=>disposeGroup(pool.group);
+  },[pool,scene]);
   const life = useMemo(() => habitat(profile,budget), [profile,budget]);
   useLayoutEffect(() => {
     scene.add(life.group);
@@ -319,6 +325,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     const goal = flight.current;
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
     if (activeReveal.current?.step()) updateDetail(controls.target);
+    pool.swim();
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
     if (burst.current?.visible) {
       const age = (climate.value - burstStart.current) / 1.6;

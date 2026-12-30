@@ -24,7 +24,7 @@ export function noise(x: number, z: number, seed = 0) {
   const row = (k: number) => at(i,k)*(1-u) + at(i+1,k)*u;
   return row(j)*(1-w) + row(j+1)*w;
 }
-export function elevation(x: number, z: number, profile: number) {
+function hill(x: number, z: number, profile: number) {
   return 1.48*noise(x*.073,z*.073,profile) + .45*noise(x*.18,z*.18,profile+91)
     + .105*noise(x*.41,z*.41,profile+44);
 }
@@ -53,4 +53,20 @@ export function extendLayout(profile: number, ids: number[], previous?: Layout):
     occupied.add(id);
   }
   return { version: 1, slots };
+}
+
+// The pond occupies the gap between the first four slots, never a planting site.
+export function shore(x:number,z:number) {
+  const r=Math.hypot((x-4)/3.6,(z-4)/2.93);
+  return r>1.6 ? r : r+.083*noise(x*.76,z*.76,23)+.064*noise(x*.31,z*.31,39);
+}
+export function pondLevel(profile:number) {
+  return hill(4,4,profile)-.18;
+}
+export function elevation(x:number,z:number,profile:number) {
+  const r=shore(x,z);
+  if (r>=1.4) return hill(x,z,profile);
+  const floor=pondLevel(profile)+Math.max(-.85,(r-1)*1.73);
+  const t=Math.max(0,(r-1.14)/.26);
+  return floor+(hill(x,z,profile)-floor)*t*t*(3-2*t);
 }

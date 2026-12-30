@@ -1,6 +1,6 @@
 import type { Budget } from '../../engine/garden/quality.ts';
 import * as T from 'three';
-import { elevation, noise, trail } from '../../engine/garden/layout.ts';
+import { elevation, noise, shore, trail } from '../../engine/garden/layout.ts';
 import { createSeededRandom } from '../../utils/format.ts';
 import { createGrassBladeGeometry } from '../geometry/taperedTube.ts';
 import { Shapes, Instances, breeze, grain, polar, tau, tint, v } from './mesh.ts';
@@ -19,10 +19,14 @@ export function landscape(profile: number, edge: number, budget: Budget) {
   const earth = new Shapes();
   const size = edge + Math.max(50, edge * 0.45);
   const steps = Math.min(360, Math.max(202, Math.ceil(size * 2.1)));
+  // Allocate extra samples around the shoreline without tessellating the entire map.
+  const axis=(i:number)=>{
+    const t=i/steps*2-1, w=Math.abs(t);
+    return Math.sign(t)*(w<.27?w*10/.27:10+(w-.27)*(size-10)/.73);
+  };
   for (let row = 0; row <= steps; row++) {
     for (let col = 0; col <= steps; col++) {
-      const x = ((col / steps) * 2 - 1) * size,
-        z = ((row / steps) * 2 - 1) * size;
+      const x=axis(col),z=axis(row);
       const n = rough(x, z);
       const y = height(x, z, profile, edge);
       const dist = pathDistance(x, z) + .36*n + .19*Math.sin(.97*z);
@@ -32,6 +36,8 @@ export function landscape(profile: number, edge: number, budget: Budget) {
       grass.lerp(tint('#636d56'),T.MathUtils.smoothstep(slope,.24,.53));
       const path = tint('#855539').lerp(tint('#ffda99'), .93 + .22*n - .29*dist);
       const color = grass.lerp(path, 1 - T.MathUtils.smoothstep(dist, .7, 1.65));
+      const bankR=shore(x,z);
+      if(bankR<1.12) color.lerp(tint('#17635b').lerp(tint('#b8b17f'),Math.min(1,bankR ** 3)),1-T.MathUtils.smoothstep(bankR,.89,1.12));
       const i = earth.vertex(
         v(x, y, z),
         color,
@@ -142,6 +148,7 @@ export function understory(profile: number, col: number, row: number, edge: numb
   for (let i = 0; i < budget.patches; ++i) {
     const x = (col + random() - .5) * cellSize,
       z = (row + random() - .5) * cellSize;
+    if(shore(x,z)<1.09) continue;
     const d = pathDistance(x, z);
     const origin = sample(x, z);
     if (d < 1.1 || i % 17 === 0) {
@@ -158,7 +165,7 @@ export function understory(profile: number, col: number, row: number, edge: numb
     const petal = ['#ffcb14', '#fffdf2', '#fffdf2', '#ff6744', '#ab81ff'][Math.floor(2.5+2.48*noise(x*.12,z*.12,97))];
     for (let j = 0; j < 13; j++) {
       const point = sample(x + random() * 1.35 - 0.67, z + random() * 1.35 - 0.67);
-      if (pathDistance(point.x, point.z) < 1.06) continue;
+      if (shore(point.x,point.z)<1.04 || pathDistance(point.x, point.z) < 1.06) continue;
       const s = base * (0.48 + random() * 0.68);
       blades.put(
         point,
