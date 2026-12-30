@@ -1,4 +1,5 @@
-import { Component, useState, type ReactNode } from 'react';
+import { useState } from 'react';
+import { CanvasErrorBoundary } from './CanvasErrorBoundary.tsx';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { TreeEffectEvent, WeatherMood } from '../../types/domain.ts';
@@ -14,23 +15,6 @@ interface TreeViewportProps {
   reducedMotion: boolean;
   lastEffect: TreeEffectEvent | null;
   onTreeTap: () => void;
-}
-
-interface ErrorBoundaryState {
-  hasError: boolean;
-}
-
-class CanvasErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, ErrorBoundaryState> {
-  override state: ErrorBoundaryState = { hasError: false };
-
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
-  }
-
-  override render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
 }
 
 function StaticFallback({ stage, stageName, balanceMinor }: { stage: number; stageName: string; balanceMinor: number }) {

@@ -113,9 +113,9 @@ def check_connection(page):
     expect(sync).to_contain_text("Live")
     press("Switch profile")
     connect("empty")
-    expect(page.get_by_text("This profile has no public repositories.")).to_be_visible()
+    expect(page.locator(".no-webgl").get_by_text("This profile has no public repositories.")).to_be_visible()
     page.reload()
-    expect(page.locator("h1")).to_have_text("Empty")
+    expect(page.locator(".no-webgl h1")).to_have_text("Empty")
     mode = "offline"
     press("Switch profile")
     connect("garden")
@@ -136,15 +136,15 @@ def check_connection(page):
     expect(sync).to_contain_text("Incomplete")
     press("Switch profile")
     connect("Empty")
-    expect(page.locator("h1")).to_have_text("Empty")
+    expect(page.locator(".no-webgl h1")).to_have_text("Empty")
     held[0].fulfill(json=[], headers={"Access-Control-Allow-Origin": "*"})
     page.reload()
-    expect(page.locator("h1")).to_have_text("Empty")
+    expect(page.locator(".no-webgl h1")).to_have_text("Empty")
     assert not errors, errors
     print("Passed connection, layout, history, pagination, persistence, offline, switch and cancellation checks.")
 
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+    browser = playwright.chromium.launch(executable_path=shutil.which("chromium"), args=["--disable-webgl"])
     check_connection(browser.new_page())
     browser.close()

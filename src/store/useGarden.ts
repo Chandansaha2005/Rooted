@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { GithubClient, GithubError } from '../services/github/client.ts';
 import { message, synchronize, type InventoryChanges } from '../services/github/sync.ts';
-import { username, type Snapshot } from '../services/github/model.ts';
-import { baseline, byLogin, lastGarden, saveGarden } from '../services/storage/gardenDb.ts';
+import { username } from '../services/github/model.ts';
+import { type GardenSnapshot, baseline, byLogin, lastGarden, saveGarden } from '../services/storage/gardenDb.ts';
 
 interface GardenState {
   ready: boolean;
-  garden?: Snapshot;
+  garden?: GardenSnapshot;
   cached: boolean;
   changes?: InventoryChanges;
   progress?: string;
@@ -67,16 +67,16 @@ export const useGarden = create<GardenState>((set, get) => ({
           });
         }, signal);
       signal.throwIfAborted();
-      let garden = result.snapshot;
+      let garden: GardenSnapshot = result.snapshot;
       let warning = result.warning;
       let cached = false;
       try {
         const { selected, kept } = await saveGarden(garden, signal);
         if (kept) {
           warning = 'Incomplete refresh (' + garden.repositories.length + ' found). Showing the previous snapshot. ' + warning;
-          garden = selected;
           cached = true;
         }
+        garden = selected;
       } catch {
         storageFailed = true;
       }

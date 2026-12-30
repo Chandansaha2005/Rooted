@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, CircleHelp, GitCommitHorizontal,
+  Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, CircleHelp, GitCommitHorizontal,
   GitFork, LoaderCircle, LockKeyhole, RefreshCw, Search, Star, X,
 } from 'lucide-react';
 import { useGarden } from './store/useGarden.ts';
 import type { Repository, Snapshot } from './services/github/model.ts';
 import cover from './assets/ginkgo.webp';
 import './styles/connect.css';
+import './styles/garden.css';
+import { CanvasErrorBoundary } from './three/components/CanvasErrorBoundary.tsx';
+import { describe } from './engine/garden/plant.ts';
+import type { GardenSnapshot } from './services/storage/gardenDb.ts';
+
+const World = lazy(() => import('./three/garden/World.tsx'));
 
 const date = (value: string) => new Date(value).toLocaleString(undefined, {
   day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -69,7 +75,7 @@ function Connection() {
   </form>;
 }
 
-function Entry({ repo }: { repo: Repository }) {
+function Entry({ repo, focus }: { repo: Repository; focus?: (id:number) => void }) {
   const count = repo.commits?.count;
   return <details className="entry">
     <summary>
@@ -85,15 +91,17 @@ function Entry({ repo }: { repo: Repository }) {
       <p><GitFork size={14}/> {repo.forks.toLocaleString()} forks · {repo.branch ?? 'Branch unknown'}</p>
       <p>Created {date(repo.createdAt)}<br/>Updated {date(repo.updatedAt)}</p>
       <p>{repo.commits ? 'History checked ' + date(repo.commits.checkedAt) : 'Commit count unavailable'}</p>
+      {focus && <button className="plain" onClick={() => focus(repo.id)}><Scan size={16}/> Focus tree</button>}
       <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>
     </div>
   </details>;
 }
 
-function Collection({ garden }: { garden: Snapshot }) {
+function Collection({ garden, focus }: { garden: Snapshot; focus?: (id:number) => void }) {
   const { profile, repositories } = garden;
   const { cached, changes, progress, warning, connect, switchProfile, cancel } = useGarden();
   const [query, setQuery] = useState('');
+  const [limit,setLimit] = useState(100);
   const results = repositories.filter(repo => repo.name.toLowerCase().includes(query.trim().toLowerCase()));
   const checked = repositories.filter(r => r.commits && !r.stale).length;
   const incomplete = !garden.complete || checked !== repositories.length;
@@ -119,7 +127,8 @@ function Collection({ garden }: { garden: Snapshot }) {
     </div>}
     {!repositories.length ? <p>{garden.complete ? 'This profile has no public repositories.' : 'Repository discovery is incomplete.'}</p> :
       !results.length ? <p>No matching repositories.</p> :
-        results.map(repo => <Entry key={repo.id} repo={repo}/>)}
+        results.slice(0,limit).map(repo => <Entry key={repo.id} repo={repo} focus={focus}/>)}
+    {results.length > limit && <button className="plain" onClick={() => setLimit(limit + 100)}>Show more repositories</button>}
   </section>;
 }
 
@@ -129,12 +138,104 @@ export function App() {
   const connected = ready && !!garden && !switching;
   const root = useRef<HTMLElement>(null);
   useEffect(() => { root.current?.scrollTo(0, 0); }, [connected]);
-  return <main ref={root} className={'rooted' + (connected ? ' connected' : '')}>
+  if (connected) return <Garden key={garden.profile.id} garden={garden}/>;
+  return <main ref={root} className="rooted">
     <header><Brand/><Help/></header>
     <div className="art"><img src={cover} alt="" fetchPriority="high"/></div>
     <div className="content">
       {!ready ? <p role="status">Opening ROOTED…</p> :
-        connected ? <Collection garden={garden} key={garden.profile.id}/> : <Connection/>}
+        <Connection/>}
     </div>
+  </main>;
+}
+
+function Focus({ repo, garden, close }: { repo: Repository; garden: Snapshot; close: () => void }) {
+  const cached = useGarden(s => s.cached);
+  const plant = describe(repo,garden.observedAt,cached);
+  return <aside className="focus-panel paper" aria-label="Selected repository">
+    <button className="plain dismiss" onClick={close} aria-label="Return to overview"><X size={20}/></button>
+    <p className="botanical"><Trees size={17}/>{plant.species} · {plant.stage}</p>
+    <h2 className="font-display">{repo.name}</h2>
+    <p className="caption">{repo.language ?? 'Language unknown'}{repo.fork && ' · Fork'}{repo.archived && ' · Archived, dormant'}</p>
+    <div className="numbers">
+      <span><GitCommitHorizontal size={17}/>{repo.commits?.count.toLocaleString() ?? 'Unknown'} commits</span>
+      <span><Star size={15}/>{repo.stars.toLocaleString()} stars</span>
+      <span><GitFork size={15}/>{repo.forks.toLocaleString()} forks</span>
+    </div>
+    <p className="caption">{repo.branch ?? 'Branch unknown'} · {repo.commits
+      ? (plant.history === 'cached' ? 'Cached ' : 'Checked ') + date(repo.commits.checkedAt) : 'History unavailable'}</p>
+    <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>
+  </aside>;
+}
+
+function Garden({garden}: {garden: GardenSnapshot}) {
+  const {profile,repositories} = garden;
+  const { progress, cached, warning, connect, cancel, changes } = useGarden();
+  const [selected,select] = useState<number>();
+  const [reset,setReset] = useState(0);
+  const [lost,setLost] = useState(false);
+  const [attempt,retry] = useState(0);
+  const failed = useCallback(() => setLost(true),[]);
+  const panel = useRef<HTMLDialogElement>(null);
+  const [browsing, setBrowsing] = useState(false);
+  const inspect = () => {
+    setBrowsing(true);
+    panel.current?.showModal();
+  };
+  const focus = (id:number) => { panel.current?.close(); select(id); };
+  const repo = repositories.find(r => r.id === selected);
+  const status = !garden.complete || repositories.some(r => !r.commits || r.stale) ? ' · Incomplete' : '';
+  const overview = () => { select(undefined); setReset(n => n+1); };
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) select(undefined);
+    };
+    window.addEventListener('keydown',escape);
+    return () => window.removeEventListener('keydown',escape);
+  },[]);
+  const fallback = <div className="no-webgl">
+    <header><Brand/><Help/></header>
+    <p>3D is unavailable. Your repositories are still accessible.</p>
+    <button className="plain" onClick={() => { setLost(false); retry(n => n+1); }}>Retry 3D</button>
+    <Collection garden={garden}/>
+  </div>;
+  return <main className="rooted garden">
+    {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
+      <div className="viewport" aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
+        <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
+          <World garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
+        </Suspense>
+      </div>
+      <div className="garden-head">
+        <button className="paper identity" onClick={inspect} aria-label="Profile and repositories">
+          <Brand/><span className="account">@{profile.login}<ChevronDown size={14}/></span>
+        </button>
+        <button className="paper round" aria-label={progress ? 'Cancel' : 'Refresh'} title={progress ? 'Cancel' : 'Refresh'}
+          onClick={() => progress ? cancel() : void connect(profile.login)}>
+          {progress ? <X size={18}/> : <RefreshCw size={18}/>}
+        </button>
+      </div>
+      <div className="world-status">
+        <button className="paper" onClick={inspect}>
+          <span role="status">{progress || ((cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt))}</span>
+        </button>
+        {warning && <button className="paper warning" onClick={inspect}>{warning}</button>}
+      </div>
+      {!repositories.length && <div className="paper empty">
+        <h1 className="font-display">{garden.complete ? 'An open meadow.' : 'Still discovering.'}</h1>
+        <p>{garden.complete ? 'This profile has no public repositories.' : 'Repository discovery is incomplete.'}</p>
+        <button className="plain" onClick={inspect}>View profile <ArrowRight size={16}/></button>
+      </div>}
+      {repo ? <Focus repo={repo} garden={garden} close={overview}/> :
+      <nav className="garden-nav" aria-label="Garden controls">
+        <button className="paper browse" onClick={inspect}><Search size={19}/> Find a tree <span>{repositories.length}</span></button>
+        <button className="paper round" onClick={overview} aria-label="Reset view" title="Reset view"><Scan size={21}/></button>
+      </nav>}
+      <dialog ref={panel} onClose={() => setBrowsing(false)} className="index" aria-label="Profile and repositories">
+        <button className="plain dismiss" onClick={() => panel.current?.close()} aria-label="Close"><X size={20}/></button>
+        {browsing && <Collection garden={garden} focus={focus}/>}
+        <p className="caption">Drag to orbit. Use two fingers or right-drag to pan. Pinch or scroll to zoom. Tap a tree to focus.</p>
+      </dialog>
+    </CanvasErrorBoundary>}
   </main>;
 }
