@@ -187,7 +187,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     if (detail.current) disposeGroup(detail.current.trees);
     detail.current = { center: center.clone(), trees };
     const sun = light.current!;
-    sun.position.copy(center).add(v(-14, 20, 9));
+    sun.position.copy(center).add(v(-19, 16, 7));
     sun.target.position.copy(center);
     gl.shadowMap.needsUpdate = true;
     invalidate();
@@ -275,7 +275,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       if (solo) goal.target.copy(solo.root).add(v(0,solo.h*.56,0));
       else goal.target.set(0, groundY + 1.9, smallCollection ? 0 : 1.2);
       goal.position.copy(goal.target).add(
-        v(0.24, smallCollection ? 0.34 : 0.66, 1)
+        v(0.24, smallCollection ? 0.31 : 0.47, 1)
           .normalize()
           .multiplyScalar(distance),
       );
@@ -391,18 +391,18 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
 
   return (
     <>
-      <color attach="background" args={['#82dafa']} />
-      <fog attach="fog" args={['#abe4ef', Math.max(24, edge), Math.max(67, edge * 2.8)]} />
-      <hemisphereLight args={['#d8f3ff', '#ffb082', 1.42]} />
+      <color attach="background" args={['#a4daec']} />
+      <fog attach="fog" args={['#b4dce3', Math.max(24, edge), Math.max(83, edge * 3.1)]} />
+      <hemisphereLight args={['#bfdeff', '#d4b270', 1.76]} />
       <directionalLight
         key={budget.shadows}
         ref={light}
         castShadow={budget.shadows > 0}
-        intensity={2.32}
-        color="#ffedbe"
+        intensity={2.02}
+        color="#ffe2af"
         shadow-mapSize-width={budget.shadows || 1}
         shadow-mapSize-height={budget.shadows || 1}
-        shadow-normalBias={0.025}
+        shadow-radius={2.6} shadow-bias={-0.00022} shadow-normalBias={0.043}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}
@@ -430,7 +430,7 @@ function World(props: Props) {
   return (
     <Canvas
       frameloop={matchMedia('(prefers-reduced-motion: reduce)').matches ? 'demand' : 'always'}
-      shadows="basic"
+      shadows="percentage"
       flat
       dpr={Math.min(devicePixelRatio,budget.dpr)}
       camera={{ fov: 44, near: 0.07, far: 180, position: [6, 10, 22] }}

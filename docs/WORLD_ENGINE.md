@@ -65,3 +65,7 @@ The garden settings button stores a local quality preference. Auto starts at Med
 Seeded agents choose local flower heads or ground destinations. Independent flight, landing and rest phases drive articulated wings in the shared frame loop. Low, Medium and High cap butterflies at 3/6/10 and birds at 1/2/3. A bounded pool of leaf, petal and pollen flecks follows the local clearing. Cloud banks turn slowly above the distant ridges. Reduced motion freezes ambient time. The habitat accepts local geometry, time and a rendering budget only. No GitHub events or writes occur here.
 
 The Canvas owns the active DPR cap so progress renders cannot reset it. Memoize the world across unchanged scene props.
+
+### P5.2 landscape
+
+Layout v1 retains every x/z slot. Multi-scale smooth lattice noise drives terrain height, slope, moss, flower colonies and woodland variation. Three continuous ridge bands and broadleaf stands frame the playable terrain. Standard materials reuse the same tile as bump and albedo. Soft PCF shadows run only above Low.

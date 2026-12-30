@@ -26,3 +26,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 ## P5.2 and P6 checkpoints
 
 - P6 static candidate includes a branded card and font notices. Splitting Fiber left a 927 kB lazy chunk, so keep the original lazy bundle. Hosting remains unverified.
+
+- P5.2 replaces repeating terrain and conifers with layered noise, shaded ridges, clustered broadleaves, flower colonies and soft PCF lighting. Existing horizontal slots are unchanged.
