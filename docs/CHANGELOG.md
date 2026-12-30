@@ -79,3 +79,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P5.2 adds persisted light presets, High pond-floor caustics, sky tint, bridge light and banking wildlife. Captured morning, daylight, golden hour and night. The animation clock respects reduced motion.
 
 - After the live capture showed polygon fans at distance, replaced them with cached species sprays. Verified the new 32-project fixture, type checking, 68 tests, lint and build.
+
+- Updated the Chromium picking regression for the lower camera. The run selected both Golden Ginkgo and Cherry Blossom and verified the Orchard share URL before refresh.

@@ -81,12 +81,20 @@ def check(page):
     rendered()
     positions = saved()
     assert len(positions) == count
-    page.mouse.click(400, 223)
+    # The lower camera puts the cherry crown over the former ginkgo hit point.
+    page.mouse.click(410, 181)
     panel = page.locator(".focus-panel")
     expect(panel).to_contain_text("Golden Ginkgo")
     expect(panel).to_contain_text("Flourishing Tree")
     page.keyboard.press("Escape")
     expect(panel).to_have_count(0)
+    page.mouse.click(358, 269)
+    expect(panel).to_contain_text("Cherry Blossom")
+    page.keyboard.press("Escape")
+    expect(panel).to_have_count(0)
+    page.get_by_role("button",name="Share garden").click()
+    expect(page.get_by_label("Garden link")).to_have_value(url.rstrip("/") + "/?garden=Orchard")
+    page.keyboard.press("Escape")
     # Pixel comparisons use the same reduced-motion frame, without ambient wind.
     def pixels():
         page.wait_for_timeout(500)
