@@ -83,10 +83,10 @@ export function grain(bark: boolean) {
       const x = u * 12 + 1.1 * Math.sin(t + 3 * u) + 0.4 * Math.sin(2 * t - 5 * u);
       const vein = Math.sin(x) + 0.35 * Math.sin(3 * x + t);
       const value = bark
-        ? 190 + 27 * vein - (vein < -0.6 ? 68 : 0) + 35 * random()
+        ? 191 + 33 * vein - (vein < -.54 ? 77 : 0) + 11*Math.sin(4*x+t) + 35 * random()
         : 204 +
-          14 * Math.cos(4 * u + Math.sin(7 * t)) +
-          12 * Math.sin(u - 3 * t) +
+          9 * Math.cos(4*u + 2*Math.sin(7*t)) +
+          9 * Math.sin(u-3*t+Math.sin(4*u)) +
           random() * 30 -
           (random() < 0.07 ? 45 : 0);
       const grey = Math.min(255, value);

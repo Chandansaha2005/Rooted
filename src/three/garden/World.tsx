@@ -373,14 +373,14 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   return (
     <>
       <color attach="background" args={['#82dafa']} />
-      <fog attach="fog" args={['#c4edf1', Math.max(24, edge), Math.max(67, edge * 2.8)]} />
-      <hemisphereLight args={['#e4f5ff', '#ffc582', 1.45]} />
+      <fog attach="fog" args={['#abe4ef', Math.max(24, edge), Math.max(67, edge * 2.8)]} />
+      <hemisphereLight args={['#d8f3ff', '#ffb082', 1.42]} />
       <directionalLight
         key={budget.shadows}
         ref={light}
         castShadow={budget.shadows > 0}
-        intensity={2.05}
-        color="#fff0cd"
+        intensity={2.32}
+        color="#ffedbe"
         shadow-mapSize-width={budget.shadows || 1}
         shadow-mapSize-height={budget.shadows || 1}
         shadow-normalBias={0.025}

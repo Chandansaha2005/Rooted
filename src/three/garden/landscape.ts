@@ -28,14 +28,15 @@ export function landscape(profile: number, edge: number, budget: Budget) {
         z = ((row / steps) * 2 - 1) * size;
       const n = rough(x, z);
       const y = height(x, z, profile, edge);
-      const dist = pathDistance(x, z) + 0.28 * n;
-      const grass = tint('#349457').lerp(tint('#abd82f'), T.MathUtils.clamp(0.55 + n * 0.55 + 0.16 * y, 0, 1));
-      const path = tint('#cb8a52').lerp(tint('#ffd884'), 0.46 + n * 0.38);
-      const color = grass.lerp(path, 1 - T.MathUtils.smoothstep(dist, 0.74, 1.65));
+      const dist = pathDistance(x, z) + .36*n + .19*Math.sin(.97*z);
+      const bank = .5 + .5*Math.sin(.29*x + 1.2*Math.sin(.23*z) + .13*z);
+      const grass = tint('#137958').lerp(tint('#bdde35'), T.MathUtils.clamp(.28 + bank*.44 + n * .42 + .1*y, 0, 1));
+      const path = tint('#ac663b').lerp(tint('#ffdb91'), .69 + .24*n - .22*dist);
+      const color = grass.lerp(path, 1 - T.MathUtils.smoothstep(dist, 0.87, 1.51));
       const i = earth.vertex(
         v(x, y, z),
         color,
-        x * 0.31 + n * 0.13,
+        x * .29 + n*.21 + Math.sin(z*.53)*.16,
         z * 0.31 + 0.14 * Math.sin(x * 0.58 + z * 0.25),
       );
       if (row && col) earth.quad(i - steps - 2, i - 1, i, i - steps - 1);
@@ -120,7 +121,7 @@ export function understory(profile: number, col: number, row: number, edge: numb
   const random = createSeededRandom(profile ^ Math.imul(col, 73856093) ^ Math.imul(row, 19349663));
   const blades = new Instances(),
     rocks = new Instances(),
-    flowers = new Instances();
+    flowers = new Instances(), fungi = new Instances();
   const sample = (x: number, z: number) => v(x, height(x, z, profile, edge) - 0.044, z);
   for (let i = 0; i < budget.patches; ++i) {
     const x = (col + random() - .5) * cellSize,
@@ -134,7 +135,7 @@ export function understory(profile: number, col: number, row: number, edge: numb
         rocks.put(sample(x + r, z + r * 0.3), tint('#efefdb'), v(r * 0.46, r * 0.47, r * 0.67), random() * tau);
     }
     if (d < 1.28) continue;
-    const base = 0.73 + 0.55 * random() + 0.3 * rough(x, z);
+    const base = .71 + .58 * random() + .44 * rough(x, z);
     const bloom = i % 6 === 0;
     const petal = ['#ffcb14', '#fffdf2', '#fffdf2', '#ff6744', '#ab81ff'][i % 5];
     for (let j = 0; j < 13; j++) {
@@ -152,10 +153,21 @@ export function understory(profile: number, col: number, row: number, edge: numb
         flowers.put(point, tint(petal), v(s * 1.52, s * 1.23, s * 1.52), random() * tau, random() * 0.5);
     }
   }
+  // Place tiny colonies in the lee of the larger moss stones. Batch with the flowers.
+  for (const matrix of rocks.matrices) {
+    if (v().setFromMatrixScale(matrix).x < .52) continue;
+    const rock = v().setFromMatrixPosition(matrix);
+    for (let j=0;j<3;j++) {
+      const point = sample(rock.x+.64+j*.2,rock.z+.64-j*.16);
+      const size = .62 + .65*random();
+      fungi.put(point, tint('#ffffff'),v(size,size,size),random()*tau,.12);
+    }
+  }
   const meadow = blades.mesh(assets.grass, assets.wind);
   meadow.receiveShadow = true;
   const stones = rocks.mesh(assets.stone, assets.rock);
   stones.castShadow = stones.receiveShadow = true;
+  if (fungi.matrices.length) group.add(fungi.mesh(assets.mushroom, assets.rock));
   group.add(meadow, flowers.mesh(assets.petals, assets.sway), stones);
   return group;
 }
@@ -179,13 +191,23 @@ export function groundAssets(clock: { value: number }) {
   const grassWind = breeze(clock, 0.16);
   const flowerWind = breeze(clock, 0.085);
   const rock = new T.MeshLambertMaterial({ vertexColors: true, map: grain(false) });
+  const cap = new Shapes();
+  const stem = new T.CylinderGeometry(.036,.062,.23,6).translate(0,.11,0);
+  cap.add(stem,tint('#fff0c7'));
+  stem.dispose();
+  for (let j=0;j<10;j++) {
+    const rim = (i:number) => polar(i*tau/10,.16,.205);
+    cap.triangle(rim(j),rim(j+1),v(.025,.395,0),tint('#c83620'),tint('#ff9f43'));
+    cap.triangle(rim(j+1),rim(j),v(0,.235,0),tint('#ffdda9'));
+  }
+  const mushroom = cap.geometry();
   const petals = flower.geometry();
   const stone = stoneShape();
   return {
-    grass, wind: grassWind, sway: flowerWind, rock, petals, stone,
+    mushroom, grass, wind: grassWind, sway: flowerWind, rock, petals, stone,
     dispose() {
       rock.map?.dispose();
-      for (const asset of [grass, grassWind, flowerWind, rock, petals, stone]) asset.dispose();
+      for (const asset of [grass, grassWind, flowerWind, rock, petals, stone, mushroom]) asset.dispose();
     },
   };
 }

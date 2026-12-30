@@ -62,9 +62,9 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
       new T.IcosahedronGeometry(1, 1),
       new T.MeshStandardMaterial({
         emissive: '#ff9212',
-        emissiveIntensity: 0.56,
-        roughness: 0.28,
-        metalness: 0.14,
+        emissiveIntensity: .32,
+        roughness: .22,
+        metalness: .34,
       }),
     );
     group.add(apples);
