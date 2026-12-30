@@ -1,23 +1,43 @@
 # Decision log
 
+PIVOT-01 governs current work. D16–D18 describe the approved product and art direction. The migration is awaiting review. Earlier entries below are retained as historical context wherever superseded.
+
 | ID | Status | Decision | Reason |
 |---|---|---|---|
-| D01 | Accepted concept | ROOTED, personal living forest | One emotional interaction loop across goals |
+| D01 | Superseded by D16 | ROOTED, personal living forest | One emotional interaction loop across goals |
 | D02 | Accepted | Mobile first, desktop usable | Primary intended experience |
 | D03 | Accepted | Real interactive 3D | Core visual differentiation |
-| D04 | Proposed | React/Vite/R3F stack | Reusable browser scene and UI |
-| D05 | Proposed | Local-first IndexedDB, no mandatory login | Deadline, privacy and simplicity |
-| D06 | Proposed | Permanent earned growth separate from current progress | Avoid punishing necessary spending/rest |
-| D07 | Proposed | One polished Money Tree vertical slice first | Reduce visual and engineering risk |
+| D04 | Adopted in P1, see D14 | React/Vite/R3F stack | Reusable browser scene and UI |
+| D05 | Adapted by D18 | Local-first IndexedDB, no mandatory login | Deadline, privacy and simplicity |
+| D06 | Historical P1 only, see D18 | Permanent earned growth separate from current progress | Avoid punishing necessary spending/rest |
+| D07 | Completed in P1, superseded by D16 | One polished Money Tree vertical slice first | Reduce visual and engineering risk |
 | D08 | Superseded by D12 | GATUR Black; licensed fallback | Exact font license/file unverified |
-| D09 | Proposed | GitHub public activity + manual fallback | Coverage and API constraints |
-| D10 | Proposed | One active WebGL canvas | Mobile performance |
-| D11 | Proposed | Isolated demo mode | Honest, reproducible demonstration |
+| D09 | Superseded by D18 | GitHub public activity + manual fallback | Coverage and API constraints |
+| D10 | Confirmed by D16 | One active WebGL canvas | Mobile performance |
+| D11 | Retained by D18 | Isolated demo mode | Honest, reproducible demonstration |
 | D12 | Accepted (local dev); release-gated | Local `GATUR Black` via dev-only Vite middleware (`Gatur-Black.woff2` + `.woff`), bundled OFL `Archivo Black` + `Inter` in prod | Keeps proprietary font out of Git HEAD and `dist/` until license confirmed |
 | D13 | Accepted | Pre-allocated fixed-capacity `InstancedMesh` pools in 3D scene | Avoids R3F buffer truncation and shader stutter across 7 growth stages |
 | D14 | Accepted | Vite 8 + React 19 + R3F v9 + Drei v10 + Tailwind v4 + Dexie + Zod + Vitest | Clean zero-vulnerability install and fast builds |
+| D15 | Historical P1.6 only, see D18 | Persist entry sequence and await local writes before updating the visible ledger | Protect earned stages and avoid showing unsaved balances |
+| D16 | Approved direction | GitHub-only continuous garden | One profile, one landscape, one plant per repository |
+| D17 | Approved art amendment | Vibrant stylized game environment and quiet UI | Supersedes the earlier environmental art brief |
+| D18 | Approved data direction | Public lookup first, evidence-based growth | Honest coverage, stable identity and safe access |
 
 Append date, context, alternatives, rationale and consequences for material changes. Mark superseded decisions rather than silently rewriting history. Proposed technical decisions require validation against repository and host.
+
+## 2026-12-30 — D16 · PIVOT-01 product
+
+The former multi-category tracker and its roadmap are retired. Manual logs and disconnected per-repository scenes would fragment the experience. One profile now owns a continuous explorable landscape in one canvas. Stable GitHub repository IDs anchor plants. Keep P1 code and records intact during the documentation review. P2 now begins with GitHub data.
+
+## 2026-12-30 — D17 · Art amendment
+
+The muted pastel, smooth clay diorama and isolated studio plinth are superseded. The amendment takes precedence over earlier visual wording in PIVOT-01. Build toward a saturated, original stylized game world with textured terrain, distinctive botanical geometry, cinematic lighting, atmosphere, weather and autonomous wildlife. Not Boring informs type, interaction and motion only. D12’s font rights gate remains. Evaluate quality options through measurement.
+
+## 2026-12-30 — D18 · Evidence and scope
+
+Public username discovery replaces optional synchronization and manual fallback. Use repository history for maturity, primary language for species and stars for golden fruit. A missing observation cannot prove loss. A garden can stay alive through rest and archival. Keep snapshots, partial results and demo data distinguishable. Client-side privileged tokens are excluded. Authentication and private access require secure infrastructure. The exact REST count strategy, growth thresholds and rendering budgets remain proposals to validate.
+
+## Historical notes — original wording retained
 
 ## 2026-12-30 — D12: Local GATUR Black font configuration and license gate
 - **Context:** User added `font/` containing `Gatur-Black.woff2` (18,604 B), `Gatur-Black.woff` (26,032 B), `Gatur-Black.ttf` (59,572 B), and `Gatur-Black.eot` (59,776 B). Headers verified (`wOF2`, `wOFF`, SFNT, EOT). Binary `name` table reports Family `Gatur Black`, PostScript `Gatur-Black`, `OS/2 weightClass 900`, `Version 1.000 | web-otf`, Designer `Tatiana Yunina`, `Copyright missing`, `fsType 0x0`, and no License/LicenseURL entries. No license file exists in `font/`.
@@ -29,3 +49,8 @@ Append date, context, alternatives, rationale and consequences for material chan
 - **Context:** User directed keeping `GATUR Black` for local dev only, excluding proprietary font files from Git and public deployment, and bundling `Archivo Black` (OFL) + `Inter` (OFL) as deployment fonts.
 - **Change:** Added `.gitignore` ignoring `font/`, ran `git rm -r --cached font` (preserving local files on disk; prior commit `0a9af28` still contains them in history). Replaced static CSS font URL with a `serve`-only Vite middleware plugin (`/__local-fonts/*`, fail-closed 404 for unexpected paths) injecting `@font-face` into dev HTML only. Bundled `@fontsource/archivo-black` and `@fontsource/inter` cleanly into `dist/`. Added `font-synthesis-weight: none` on `.font-display` so weight-400 `Archivo Black` renders without faux-bolding.
 - **Verification:** `dist/` leak check confirmed zero `Gatur-Black` files or `__local-fonts` strings in production output.
+
+## 2026-12-30 — D15: Money replay and local writes
+The minute picker produced ties that UUID ordering could replay in reverse. Keep the original timestamp precision and store an optional sequence on new entries. Sort by timestamp, sequence and ID in both the ledger and growth engine. Retain ID ordering for older tied records because their original order is unknown. No Dexie index or migration is needed.
+
+Serialize writes within the current store and publish the resulting state only after persistence succeeds. This avoids rolling back unrelated changes and lets users retry failed saves. Independent tabs are still separate writers.

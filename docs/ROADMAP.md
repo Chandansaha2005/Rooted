@@ -1,26 +1,22 @@
-# Roadmap
-Deadline supplied: 31 Dec 2026 23:59 IST. Reserve final hours for deployment and demo. All phases currently unstarted/unverified.
+# ROOTED. — PIVOT-01 roadmap
 
-## P0 — Planning
-Inspect repo/assets, confirm dependencies and host constraints, reconcile docs, plan vertical slice. Acceptance: actual repository inventory and actionable plan.
+The supplied Embarko deadline is **31 December 2026, 23:59 IST**. This roadmap supersedes all earlier phase assignments. Only the documentation phase is in review. See [MEMORY](MEMORY.md) for existing code.
 
-## P1 — Money vertical slice (critical)
-Scaffold, responsive tree view, real 3D, at least three distinct stages, income/expense, accurate balance, persistence, orbit/zoom and milestone feedback. Acceptance: log, edit/delete, refresh, verify balance and visible growth; mobile screenshot review; build passes.
+## Shortest working path
 
-## P2 — Universal forest (critical)
-Seven stages, shared engine, create/switch/manage trees, manual developer/study/health/custom logging, history. Acceptance: independent tree data, category-specific units, no duplicate state, persistence and validated input.
+After approval, connect the smallest pieces of P2, P3 and P4 before completing any one subsystem. Resolve a real username, show owned public repositories together on textured ground, focus one tree and refresh. Include known commit stages, clearly different language silhouettes, golden fruit, a stable second sync, cached recovery and light wind. Check hosting constraints early and reserve the final hours for deployment, recording and submission.
 
-## P3 — Living environment (high value)
-One polished animal, idle animation, weather, local time lighting, reusable species configurations. Acceptance: autonomous activity, touch reaction, reduced motion and mobile performance checks.
+| Phase | Planned work | Exit evidence |
+|---|---|---|
+| PIVOT-01 · Review | Migrate product, art direction, architecture, tests and release plan. Preserve P1 work | Documentation-only checkpoint reviewed and approved before coding |
+| P2 · GitHub data | Public lookup, paginated inventory, normalized IDs, default-branch counts, budgeted enrichment, persistent snapshots and comparisons | Real lookup plus fixture tests for empty, partial, offline, renamed and rate-limited results. Refresh cannot erase prior positions or invent changes |
+| P3 · Metaphors and species | Central mappings, seven configurable stages, continued bounded growth, star fruit and language registry | Start with Golden Ginkgo, Emerald Willow and Wildwood. Verify distinct silhouettes, deterministic identity and stage boundaries. Complete the remaining species as time permits |
+| P4 · Continuous garden | One canvas, connected terrain, stable slots, trails, vegetation, picking, overview and focus | New plants fit without moving established roots. Touch and keyboard focus work in the same scene. Dense collections stay navigable |
+| P5 · Living world | Painted surfaces, natural lighting, wind, wildlife, petals, blooms, fruit and atmosphere | Demonstrate autonomous life and reduced motion. Expand toward dynamic weather, day/night, additional animals, optional water, sound and haptics |
+| P6 · Release | Public image sharing if feasible, performance tuning, quality options, accessibility, cross-device checks and Embarko release | Document device measurements, rights and privacy review, verified public URL, demo and submission confirmation |
 
-## P4 — GitHub (conditional)
-Public activity adapter, manual fallback, deduplication, streaks, last sync and errors. Acceptance: real supported API response or clearly disclosed failure; no fake sync. Cut if it jeopardizes core.
+## Deadline cuts
 
-## P5 — Polish (critical UI; optional extras)
-Typography, lighting, transitions, mobile/desktop layout, demo dataset, export/import, accessibility. Optional history scrubber, audio, PWA, additional animals. Acceptance: no broken essential controls, no overflow, verified build.
+Protect live public lookup, honest coverage, shared terrain, commit-driven structure, distinct species, star feedback, stable placement, focus, refresh, basic life and a verified deployment. Label unmapped species as fallback while coverage is incomplete. Reduce scope first on authenticated access, webhook or local integrations, secondary metaphors, advanced simulation, water, sound and image export. Keep advanced art and world requirements in the product plan even if deferred from the demo.
 
-## P6 — Release
-Test, deploy to Embarko, verify public URL on another device, record demo and submit. Acceptance: accessible working app and actual submission confirmation.
-
-## Scope rule
-Do not start a new phase if the previous critical slice is broken. Cut optional features before sacrificing core reliability or visual quality.
+**First task after approval:** resolve one public username and normalize every owned public repository page by ID. Prove with a real response and fixtures that a failed second page leaves the previous complete inventory intact. Then validate commit counting against known histories. See [architecture](ARCHITECTURE.md).
