@@ -1,32 +1,39 @@
-/* ROOTED. — Local typography configuration
+/* ROOTED. — Centralized typography configuration
  *
- * Inspected asset: font/Gatur-Black.*
- *   Family: Gatur Black (Typographic: Gatur / Black)
- *   PostScript: Gatur-Black | OS/2 Weight: 900 | Width: 5
- *   Version: 1.000 | web-otf | Designer: Tatiana Yunina
- *   Metadata Copyright: "Copyright missing" | License/URL: absent
- *   fsType: 0x0 (not a legal grant of web embedding rights)
+ * Local development: Vite dev-only plugin injects @font-face for `font/Gatur-Black.woff2`
+ * (primary) and `font/Gatur-Black.woff` (fallback) without copying or bundling `font/`.
  *
- * LICENSE GATE: No license/EULA file is present in font/. Gatur (published by Mira)
- * is a commercial typeface requiring a valid Webfont license for public @font-face
- * distribution. Do NOT deploy Gatur-Black font binaries publicly until the Webfont
- * license is verified; otherwise remove the @font-face rule and use the open fallback.
- *
- * Format priority: WOFF2 primary (18.6 KB), WOFF legacy fallback (26.0 KB).
- * Redundant TTF (59.6 KB) and legacy EOT (59.8 KB) are intentionally not referenced.
+ * Public / production builds: `font/` is excluded from Git and never bundled into `dist/`.
+ * `@fontsource/archivo-black` (OFL) is bundled as the open-source display fallback, and
+ * `@fontsource/inter` (OFL) is bundled as the secondary UI typeface.
  */
-
-@font-face {
-  font-family: "GATUR Black";
-  src:
-    url("../../font/Gatur-Black.woff2") format("woff2"),
-    url("../../font/Gatur-Black.woff") format("woff");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   --font-display: "GATUR Black", "Archivo Black", "Arial Black", system-ui, sans-serif;
   --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Core botanical studio palette */
+  --color-ivory: #f5f3e9;
+  --color-ivory-deep: #ebe7d8;
+  --color-paper: #faf8f1;
+  --color-forest: #426044;
+  --color-forest-deep: #2e4530;
+  --color-sage: #a8bc83;
+  --color-sand: #ddbb83;
+  --color-gold: #c99438;
+  --color-gold-deep: #9c6e20;
+  --color-terracotta: #b86a4b;
+  --color-ink: #26352b;
+  --color-ink-muted: #5b685e;
+  --color-line: rgba(38, 53, 43, 0.12);
+  --color-line-strong: rgba(38, 53, 43, 0.22);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
 }

@@ -1,30 +1,34 @@
 # Development memory — current handoff
-Updated: 2026-12-30 (P0 repository inspection & font configuration).
+Updated: 2026-12-30 (P1 Money Tree vertical slice built & unit-tested; visual browser QA pending Chrome remote debugging).
 
 ## Current state
-- Product concept and name ROOTED selected; mobile-first, desktop usable; Not Boring-inspired tactile minimal UI, real interactive 3D trees, local-first MVP.
-- Repo inspected: no git repo initialized, no `node_modules`, no app source/tests/build yet. Contains `AGENTS.md`, `README.md`, bare `package.json` (`"type": "commonjs"`, no deps), `docs/` (10 specs), and `font/` (4 `Gatur-Black` files).
-- Toolchain verified locally: Node `v24.13.0`, npm `11.6.2`, Git `2.48.1.windows.1`, Python `3.12.3`.
-- Font configured in `src/styles/fonts.css`: `@font-face` for `"GATUR Black"` (`Gatur-Black.woff2` 18.6 KB primary, `Gatur-Black.woff` 26.0 KB fallback; `.ttf`/`.eot` left unreferenced in `font/`). CSS variables `--font-display` and `--font-ui` (`Inter`) defined.
-- Planning docs updated (`DESIGN_SYSTEM.md`, `DECISIONS.md` D12, `CHANGELOG.md`). Full P1 implementation NOT started (awaiting plan review).
+- **Git initialized & cleaned:** `.gitignore` ignores `font/`, `node_modules/`, `dist/`. Proprietary `font/Gatur-Black.*` untracked from HEAD onwards (`6ae12b9`, files preserved on disk). Note: `font/Gatur-Black.*` still exists in earlier history commit `0a9af28` / `origin/main`.
+- **Stack scaffolded:** React 19, strict TypeScript (`tsc -b`), Vite 8, Tailwind v4, Three.js, React Three Fiber v9, Drei v10, Zustand, Dexie/IndexedDB, Zod, Lucide, Vitest, `@fontsource/inter` (OFL), `@fontsource/archivo-black` (OFL). Zero npm audit vulnerabilities.
+- **Typography isolation verified:** Dev-only Vite middleware injects `@font-face` for `GATUR Black` (`/__local-fonts/Gatur-Black.woff2` + `.woff`, fail-closed 404 for other paths). Production `dist/` contains **zero** `Gatur-Black` files or references and bundles open-source `Archivo Black` + `Inter`.
+- **Growth engine (`src/engine/growth/moneyGrowth.ts`):** Pure deterministic integer-paise INR engine with negative balance preservation, exact threshold equality, 7 stage names, permanent earned milestones through ordinary spending, replay/revocation on edit/delete corrections, and equal-timestamp `id` tie-breaking. **10/10 Vitest unit tests pass.**
+- **Local storage (`src/services/storage/rootedDb.ts`):** Versioned Dexie/IndexedDB with Zod validation on read/write and surfaced error/corruption warnings.
+- **Interactive 3D Golden Ginkgo (`src/three/`):** Sculptural ceramic plinth, soil mound, curved tapered trunk/branches with buttress flares & roots (`CatmullRomCurve3`), cupped notched Ginkgo biloba fan leaves (`InstancedMesh` fixed max-capacity pools), grass, stones, moss cushions, fallen leaves, glowing buds (stages 5–7), 7 distinct geometric stages, dew droplet watering arcs, ripple ring, milestone petal bursts, gentle wind/tap wobble, mood tinting, soft PCF shadows, constrained `OrbitControls`, WebGL ErrorBoundary + context-loss fallback, reduced-motion & hidden-tab support.
+- **UI (`src/App.tsx`, `src/features/money/`):** Mobile-first (`100dvh`, safe-area, bottom sheets, 44px+ touch targets) and asymmetric desktop editorial rail; Welcome/Plant flow, Income/Expense sheet, Journey edit/delete ledger, Settings sheet with reset confirmation and local-storage disclosure.
+- **Dev server running:** `http://127.0.0.1:5173/`.
 
 ## Active phase
-P0 — repository inspection, font config, and Money Tree vertical slice plan (ready for review).
+P1 — Money Tree vertical slice (implementation complete; live browser visual QA blocked until Chrome remote debugging is enabled).
 
 ## Next action
-User reviews the P1 Money Tree vertical slice plan and confirms: (1) GATUR Black Webfont license status (or open fallback `Archivo Black` for public deploy), (2) whether to initialize git, (3) approval to scaffold Vite/React/TS/R3F and begin P1.
+Enable Chrome remote debugging (`chrome://inspect/#remote-debugging`) or open `http://127.0.0.1:5173/` directly to complete live visual QA (typography, 3D framing, stage transitions, reload persistence, 390×844 & 320×640 mobile layout). Fix any visual/UX findings, then proceed to P2 (Universal Forest / multi-tree management & remaining categories).
 
 ## Blockers / unknowns
-- **Font license gate (release blocker):** `font/` contains no license/EULA file; embedded metadata shows `Copyright missing` and no license URL. Gatur (Tatiana Yunina / Mira) is listed commercially on MyFonts requiring a Webfont license. Confirm license before public Embarko deployment.
-- **No app scaffold / git:** `package.json` is bare (`commonjs`, no deps/scripts); repository is not initialized with git.
-- **Inter font asset:** Not yet installed/bundled locally (plan `@fontsource/inter` in P1).
-- **Embarko deployment:** Rules overview confirmed (solo student 13+, `*.embarko.app`, 40s–3m demo, `#DeployWithEmbarko`, claim/retain live URL); exact deployment prompt/static-SPA handling must be verified hands-on in P6.
-- **Unverified runtime areas:** Mobile WebGL performance, GitHub public activity coverage, competition official deadline/rules text.
+- **Visual browser QA pending:** Browser subagent could not connect to Chrome (`DevToolsActivePort` missing). No live screenshots or mobile viewport visual audit claimed yet.
+- **Font license gate:** `GATUR Black` Webfont license unverified; excluded from Git HEAD and `dist/`. Note prior commit `0a9af28` / `origin/main` still contains `font/Gatur-Black.*` — review repo privacy/history before public release.
+- **Embarko deployment:** Live host deployment & rules confirmation still pending for P6.
+- **Unverified at runtime:** Real mobile device WebGL FPS, touch pinch/orbit feel, and IndexedDB persistence across reload in browser.
 
 ## Last verification
-- Repo directory listing, `git status` (not a git repo), runtime version checks (`node`, `npm`, `git`, `python`).
-- Binary inspection of `font/Gatur-Black.*` headers and OpenType `name` + `OS/2` tables.
-- No tests or production build exist yet.
+- `npm run typecheck`: passed (after fixing import path, `override` modifiers, and Vite 8 function `manualChunks`).
+- `npm test`: **10/10 passed** (`moneyGrowth.test.ts`).
+- `npm run build` + `dist/` leak check: succeeded; zero `Gatur-Black` / `__local-fonts` references in `dist/`.
+- Dev server check: `/` served injected `@font-face`, `Gatur-Black.woff2` served `200 font/woff2` (18,604 B), `Gatur-Black.woff` served `200 font/woff`.
+- Re-verification run (`task-140`) triggered after fixed `InstancedMesh` buffer pool & fail-closed middleware fixes.
 
 ## Update protocol
 After each meaningful task replace stale state with actual completed work, changed files, test/build outcomes, current blockers and exact next action. Keep this file short; move durable decisions to DECISIONS and chronological history to CHANGELOG.
