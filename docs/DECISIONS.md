@@ -1,6 +1,6 @@
 # Decision log
 
-PIVOT-01 governs current work. D16–D18 describe the approved product and art direction. The migration is awaiting review. Earlier entries below are retained as historical context wherever superseded.
+PIVOT-01 governs current work. D16–D18 describe the approved product and art direction. The migration is approved. Earlier entries below are retained as historical context wherever superseded.
 
 | ID | Status | Decision | Reason |
 |---|---|---|---|
@@ -22,6 +22,7 @@ PIVOT-01 governs current work. D16–D18 describe the approved product and art d
 | D16 | Approved direction | GitHub-only continuous garden | One profile, one landscape, one plant per repository |
 | D17 | Approved art amendment | Vibrant stylized game environment and quiet UI | Supersedes the earlier environmental art brief |
 | D18 | Approved data direction | Public lookup first, evidence-based growth | Honest coverage, stable identity and safe access |
+| D19 | Implemented in P2 | Public REST inventory followed by budgeted single-item history queries | Preserve discovery and bound request cost |
 
 Append date, context, alternatives, rationale and consequences for material changes. Mark superseded decisions rather than silently rewriting history. Proposed technical decisions require validation against repository and host.
 
@@ -36,6 +37,10 @@ The muted pastel, smooth clay diorama and isolated studio plinth are superseded.
 ## 2026-12-30 — D18 · Evidence and scope
 
 Public username discovery replaces optional synchronization and manual fallback. Use repository history for maturity, primary language for species and stars for golden fruit. A missing observation cannot prove loss. A garden can stay alive through rest and archival. Keep snapshots, partial results and demo data distinguishable. Client-side privileged tokens are excluded. Authentication and private access require secure infrastructure. The exact REST count strategy, growth thresholds and rendering budgets remain proposals to validate.
+
+## 2026-12-30 — D19 · Public inventory and count strategy
+
+A separate tip lookup for every project would use much of the anonymous quota before obtaining counts. A single default-branch commits response supplies both a head and pagination metadata. Use its validated last page at one item per page. The live check confirmed the merge and single-root cases. Ambiguity leaves history pending. This approach cannot freeze every branch at one instant. Store independent observation times and revalidate on manual refresh. Preserve each complete inventory through failed refreshes in a separate Dexie database.
 
 ## Historical notes — original wording retained
 

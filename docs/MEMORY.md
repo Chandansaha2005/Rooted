@@ -1,15 +1,16 @@
-# ROOTED. — PIVOT-01 handoff · 2026-12-30
+# ROOTED. — P2.1 and P2.2 handoff · 2026-12-30
 
-**Direction approved. Documentation migration awaiting review. Do not start implementation before approval.** One public GitHub profile becomes a continuous, vibrant 3D garden. Each repository has a stable plant. See [PRODUCT](PRODUCT.md) and [ROADMAP](ROADMAP.md).
+PIVOT-01 was approved at `57f393c`. Checkpoint `dfbbe65` preserves the stabilized P1.6 prototype separately. Keep its R3F scene, ginkgo geometry, camera, animation pools, controls, fonts and persistence code available for reuse. The garden entry point no longer mounts the financial UI or opens its database.
 
-## What exists
+## Running slice
 
-- Base `bd00472` runs the earlier Money Tree. P1.6 source and tests are separate, uncommitted working-copy changes. Preserve them. The documentation checkpoint contains no application changes.
-- Reuse the React/Vite shell, R3F canvas, procedural ginkgo, camera, animation pools, sheets, fonts and validation/storage patterns. Current data, UI, branding and effects are still prototype-specific. No GitHub adapter, repository growth, shared garden, wildlife, quality settings or sharing is implemented.
-- Prior P1.6 checks passed typecheck, 22 Vitest tests, production build and Chromium fallback checks. Software WebGL was inspected separately. The 942.29 kB Three.js warning and device performance remain open. These results apply only to the prototype.
+- Enter a public **user** login. The app loads an owned public repository inventory before checking histories. Search, expand a row, follow GitHub links, refresh, cancel or switch accounts. Reopening the app restores the last local snapshot. The ginkgo illustration is decorative. There is no rendered garden yet.
+- Read [architecture](ARCHITECTURE.md) and `src/services/github/model.ts` before connecting the world. Key placement by profile and repository IDs. Use the stable seed for variation. Treat null history as unknown and a stale observation as dated. The inventory completeness flag is separate from history coverage.
+- `useGarden` coordinates the public REST client and the separate Dexie database `rooted_public_gardens`. A failed page cannot replace a complete list. Manual refresh compares inventories, prioritizes new or changed projects and rotates through pending history checks. There is no login token, polling or private scope.
+- Typecheck, Oxlint, 46 Vitest tests, production build and fixture Chromium checks passed. A live production-preview lookup of octocat resolved eight public repositories and eight counts. See [testing](TESTING.md) for evidence and limits.
 
-## Blockers and next action
+## Next
 
-The supplied deadline is 31 December 2026, 23:59 IST. Validate GitHub API access and request budget, count semantics, Embarko rules and hosting before release. The current cloud allowlist omits `api.github.com`. Live P2 verification here needs that hostname allowed. No API request was made during PIVOT-01. Defer private access. Keep GATUR out of distribution pending licensing. Review historical font files before repository publication.
+**P3.1** — Implement a pure, versioned repository-to-plant descriptor using the [growth table](PRODUCT.md) and [species plan](WORLD_ENGINE.md). Cover unknown, stale, empty, renamed, archived and forked projects, all seven stage boundaries, bounded fruit and deterministic variation. Start with Golden Ginkgo, Emerald Willow and Wildwood. Keep scene construction separate.
 
-**After approval**, start P2 with public username resolution and paginated public repository normalization by stable ID. Test a failed second page against a prior complete snapshot and verify a real response. Preserve legacy storage separately. No P2 code has been started.
+The supplied deadline is 31 December 2026, 23:59 IST. Public rate limits can leave histories pending. Device performance, deployed-host access, Embarko rules and release remain unverified. Keep GATUR out of distribution pending licensing and review historical font exposure before repository publication.

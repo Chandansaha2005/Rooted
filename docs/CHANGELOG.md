@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 — P2.1 and P2.2 · GitHub connection
+- Preserved the approved PIVOT-01 checkpoint `57f393c` and saved P1.6 separately at `dfbbe65`. Replaced the financial entry flow with public username lookup, a searchable repository collection, progress, cancellation, refresh and profile switching.
+- Added validated public inventory, stable seeds, per-branch commit observations, quota-aware scheduling, incremental comparisons and isolated persistent snapshots. Retained the legacy database and rendering modules.
+- Added an original generated ginkgo cover, a custom leaf icon, REST fixtures and Chromium checks. Verified octocat live and tested recovery after partial discovery, offline refresh and reload. See [testing](TESTING.md).
+
 ## 2026-12-30 — PIVOT-01 documentation review
 - Realigned AGENTS, README and all ten project documents around a GitHub-only garden. Incorporated the art amendment, revised P2–P6, proposed data and rendering contracts, and updated verification and Embarko release plans.
 - Recorded D16–D18 and marked superseded choices. Preserved prior entries and the P1.6 working copy. No garden implementation, dependency changes or deployment.

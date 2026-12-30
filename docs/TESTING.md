@@ -2,6 +2,13 @@
 
 These are planned acceptance checks for the GitHub garden. Record each result as passed, failed or unverified with revision, environment and evidence. Existing prototype checks cannot establish garden readiness.
 
+## P2 evidence · 2026-12-30
+
+- `npm run typecheck`, `npm test` (46 tests), and `npm run build` passed. No lint script exists. Standalone `npx --yes oxlint@1.100.0 -f json src vite.config.ts vitest.config.ts` found zero diagnostics across 28 files. No project dependencies changed.
+- Run `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` and `python tests/github_browser.py` with Playwright and Chromium installed. This passed using intercepted GitHub fixtures and real IndexedDB. Coverage includes invalid input, 404, pagination, verified one and zero, cached counts, failed page two, refresh, reload, search, profile switching, cancellation and GitHub offline. Checked horizontal fit at seven viewport sizes from 320×568 to 1440×900 including landscape.
+- Live Chromium against the production preview reached GitHub over HTTPS outside the restricted sandbox. The sandbox browser rejected the certificate. Ten GETs returned 200 for `octocat` (ID 583231), one owner page and eight history requests. All eight histories resolved. Reload displayed Cached. A separate small-history check of `octocat/Hello-World` confirmed three commits including a merge. Both one-commit repositories returned last page 1 with a parentless tip. Pagination across multiple inventory pages and quota exhaustion were simulated.
+- Unverified cases include deployed-host access, offline cold launch, multi-tab contention and physical devices. Upcoming world checks below remain planned.
+
 ## Data integrity
 
 - Test username changes, unknown users, valid empty profiles, organizations outside scope, forks, archives, null language, duplicate and reordered pages, repository rename and owner transfer. A canceled or late response must not overwrite another profile.

@@ -1,10 +1,10 @@
-# PIVOT-01 — Proposed architecture
+# ROOTED. — Architecture
 
-The approved direction is a public GitHub garden. The following boundaries are a proposal for review. The current checkout contains a single-tree prototype.
+P2 implements the public REST client, normalization, synchronization, persistence and connection UI. The world and sharing sections describe future work.
 
 ## Inventory and transition
 
-| Existing code | Retain or adapt after approval | Superseded responsibility |
+| Existing code | Reusable infrastructure | Superseded responsibility |
 |---|---|---|
 | `src/main.tsx`, `App.tsx`, `components/ui/BottomSheet.tsx`, styles | React shell, responsive layout, focus and sheet patterns, typography | Balance hero, ledger rail and manual onboarding |
 | `three/components/TreeViewport.tsx`, `MoneyTreeScene.tsx` | One R3F canvas, error boundary, controls, camera interpolation, light rig, capped particles and disposal | Fixed single subject, base, financial mood and effects |
@@ -13,7 +13,7 @@ The approved direction is a public GitHub garden. The following boundaries are a
 | `engine/growth/moneyGrowth.ts`, `features/money/` | Pure derivation and boundary-test patterns | INR arithmetic, transaction replay, categories, entry and correction forms |
 | Vite, TypeScript, Vitest, Chromium checks | Reuse build, font isolation, test and browser patterns | Existing assertions cover only the earlier product |
 
-Keep P1 work intact during review. Retire old routes, copy, package description and feature code only during an approved transition. Isolate garden storage from legacy `rooted_local_db`. Never translate local entries into GitHub activity, clear existing records or export them. Prefer existing dependencies.
+The P2 entry point isolates the financial prototype. Its complete prior shell remains at `dfbbe65`. Isolate garden storage from legacy `rooted_local_db`. Never translate local entries into GitHub activity, clear existing records or export them. Prefer existing dependencies.
 
 ## Ten responsibilities
 
@@ -33,8 +33,14 @@ Keep P1 work intact during review. Retire old routes, copy, package description 
 - Resolve `GET /users/{username}` to a stable profile ID and canonical login. Start with user-owned public repositories from `GET /users/{login}/repos?type=owner&per_page=100`. Follow GitHub’s same-origin next links to exhaustion. Verify public visibility and owner ID, include forks and archives, and deduplicate by repository ID. Disclose coverage. Organization memberships, contributions to other owners’ projects and private repositories are outside this collection.
 - Normalize profile ID, repository ID, name, full name, safe GitHub URL, primary language (nullable), default branch, stars, forks, fork and archive flags, creation, update and push times. Store per-field observation time, source and completeness. Enrich with branches, issues, PRs, tags and releases only within budget. Do not mistake an issue total containing PRs for a pure issue count.
 - Store commit coverage separately with branch, observed head SHA, count or unknown, observation time and status. Count all commits reachable from that tip, including merged and inherited history, across authors. No author, date or path filters. Keep a verified empty history distinct from missing access, errors and unloaded history.
-- **Proposed count strategy to validate in P2.** Resolve the default branch tip and query `/repos/{owner}/{repo}/commits?sha={tip}&per_page=1`. Validate the last-page relation against known histories before using its page number as a total. A single complete page can be counted directly. If pagination is ambiguous, exhaust a bounded traversal at the same SHA or mark the count unknown. Confirm empty repositories explicitly. A generic 409, missing link or missing branch alone is insufficient. GraphQL counts are a future authenticated alternative.
-- **Refresh budget.** Start with metadata, then prioritize focus and visible trees. Deduplicate in-flight requests and bound concurrency. A profile with N repositories may require a profile lookup, multiple list pages and up to two or more enrichment calls per repository. Inspect remaining quota and reset headers, honor Retry-After, back off on secondary limits and offer manual retry. Avoid continuous polling. Cache by scope, URL and parameters, reuse validators where supported and reuse counts for unchanged verified tips. Update timestamps alone cannot prove that history or stars stayed unchanged.
+- **P2 count strategy.** Request `/repositories/{id}/commits?sha={defaultBranch}&per_page=1`. Take the returned SHA and count from the same response. Reuse a verified count on a matching branch and tip. Otherwise validate the last link against the origin, path, branch and page size. Its page number gives the total. A parentless commit supports one with either last page 1 or no pagination. Only GitHub’s explicit empty repository 409 supports zero. An ambiguous result stays null or retains a dated same-branch count with `stale: true`. Counts depend on GitHub’s pagination and reflect different instants across projects.
+- **Refresh budget.** Revalidate public profile and inventory pages using the browser HTTP cache on manual refresh. Send no credentials. Check up to 40 histories serially, reserving the final two reported requests for discovery. New, newly pushed and branch-changed repositories get priority, then the oldest attempt. Timestamps guide scheduling only. Honor GitHub limits and Retry-After, time out after 15 seconds, retry ordinary 5xx once and let the user retry connectivity failures. Large profiles can retain cached or unknown counts across several syncs.
+
+### P2 handoff to the engine
+
+`src/services/github/model.ts` exports the validated snapshot. Its source is public GitHub REST. Profile and repository fields share the inventory observation time. History has its own check time. Use `profile.id` and repository `id` to address future slots. The 32-bit seed is deterministic variation and can collide. Use nullable language, branch and measured history, plus stars and archive/fork flags. Future branch and PR requests can use repository ID and full name. P2 collects neither PR nor branch totals.
+
+`gardenDb.ts` writes a validated snapshot and active profile ID together in `rooted_public_gardens` v1. It saves discovered inventory before enrichment and again after checks. A complete inventory can contain stale or unknown histories. A failed page leaves a previous complete inventory intact. First-time partial inventories are labeled. Compare complete lists by ID to expose newly listed IDs and net star changes. The first sync produces no deltas. One abort controller per sync guards UI updates and writes. Browser storage is local to the origin. There is no offline app shell or cross-tab writer coordination.
 
 ## Snapshot and change rules
 
@@ -51,6 +57,6 @@ Commit a validated inventory and placement changes atomically. Track enrichment 
 
 ## Security and feasibility
 
-Public username lookup is the proposed hackathon path. Validate browser CORS, pagination headers, unauthenticated quotas and deployed-host behavior early. If blocked, show the precise condition and labeled cached or demo alternatives. Never embed privileged tokens in Vite variables, bundles, logs, IndexedDB or URLs.
+Public username lookup is the P2 path. Validate browser CORS, pagination headers, unauthenticated quotas and deployed-host behavior early. If blocked, show the precise condition and labeled cached or demo alternatives. Never embed privileged tokens in Vite variables, bundles, logs, IndexedDB or URLs.
 
 Defer authentication unless a secure server, callback hosting, permissions and review time are verified. A future GitHub App or OAuth service should enforce least privilege, server-side token storage, session isolation, revocation and verified webhook delivery. Partition private data by authenticated user and access scope. Purge inaccessible private caches on revocation or sign-out. Exclude private metadata, derived visuals and layouts from public sharing absent explicit authorization. The first exporter is public-only.

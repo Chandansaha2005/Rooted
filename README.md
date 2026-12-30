@@ -9,11 +9,11 @@ ROOTED will turn a developer’s GitHub profile into one explorable 3D garden. E
 
 ## What runs today
 
-The existing P1 prototype still opens a single Money Tree with local IndexedDB data. PIVOT-01 changes the product specification and art direction only. GitHub lookup, repository growth and the continuous garden are planned. Implementation awaits documentation approval.
+Enter a public GitHub username such as `octocat` and choose **Find repositories**. Search the owned repository list, expand a project for details and refresh or switch profiles. The last snapshot for each account stays in this browser’s IndexedDB. GitHub quotas may require multiple refreshes. Unknown counts remain distinct from empty repositories. Repository growth and the 3D garden are next.
 
 ## Local setup
 
-Use Node 24 and npm 11. From the repository root, run `npm ci` and then `npm run dev`. The prototype needs no credentials or proprietary fonts. Browser storage is origin-specific.
+Use Node 24 and npm 11. From the repository root, run `npm ci` and then `npm run dev`. Public lookup needs no credentials or proprietary fonts. Browser storage is origin-specific.
 
 Run `npm run typecheck`, `npm test` and `npm run build`. Use `npm run preview` for the generated `dist/`. No lint script is configured. See [Testing](docs/TESTING.md) for the scope of existing checks.
 
