@@ -85,7 +85,7 @@ export function App() {
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--color-ivory)] lg:flex-row">
       {/* Main 3D Stage */}
-      <section className="relative flex min-h-0 flex-1 flex-col">
+      <section className="tree-stage relative flex min-h-0 flex-1 flex-col">
         {/* Top bar (wordmark + minimal icon controls) */}
         <header className="pt-safe px-safe pointer-events-none relative z-20 flex items-center justify-between lg:absolute lg:left-0 lg:right-0 lg:top-0">
           <div className="pointer-events-auto flex items-baseline gap-2.5">
@@ -139,33 +139,11 @@ export function App() {
           </div>
         )}
 
-        {/* Milestone toast */}
-        {milestoneToast && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="animate-toast absolute left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--color-gold)]/45 bg-[var(--color-paper)] px-4 py-2 lg:top-6"
-          >
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-gold)]" aria-hidden="true" />
-            <span className="whitespace-nowrap text-[13px] font-semibold text-[var(--color-ink)]">
-              Stage {milestoneToast.stage} · {milestoneToast.stageName} rooted
-            </span>
-            <button
-              type="button"
-              onClick={dismissMilestoneToast}
-              aria-label="Dismiss milestone notification"
-              className="text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
         {/* Storage warning banner */}
         {storageError && (
           <div
             role="alert"
-            className="absolute bottom-28 left-4 right-4 z-30 flex items-center justify-between gap-2 rounded-[12px] border border-[#b86a4b]/40 bg-[var(--color-paper)] px-3.5 py-2.5 text-[12px] text-[#7a3f28] lg:bottom-6 lg:left-6 lg:right-auto lg:max-w-sm"
+            className="fixed top-[max(8px,env(safe-area-inset-top))] left-4 right-4 z-[60] flex items-center justify-between gap-2 rounded-[12px] border border-[#b86a4b]/40 bg-[var(--color-paper)] px-3.5 py-2.5 text-[12px] text-[#7a3f28] lg:left-6 lg:right-auto lg:max-w-sm"
           >
             <span>{storageError}</span>
             <button
@@ -180,7 +158,28 @@ export function App() {
         )}
 
         {/* Dominant real-time 3D canvas */}
-        <div className="relative min-h-[250px] flex-1">
+        <div className="tree-world relative min-h-0 min-w-0 flex-1 overflow-hidden">
+          {/* Milestone toast */}
+          {milestoneToast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="animate-toast absolute left-1/2 top-1 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--color-gold)]/45 bg-[var(--color-paper)] px-4 py-2 lg:top-6"
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-gold)]" aria-hidden="true" />
+              <span className="whitespace-nowrap text-[13px] font-semibold text-[var(--color-ink)]">
+                Stage {milestoneToast.stage} · {milestoneToast.stageName} rooted
+              </span>
+              <button
+                type="button"
+                onClick={dismissMilestoneToast}
+                aria-label="Dismiss milestone notification"
+                className="-m-3 grid h-11 w-11 place-items-center text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
           <TreeViewport
             seed={displaySeed}
             stage={displayStage}
@@ -259,14 +258,14 @@ export function App() {
 
         {/* Mobile welcome planting overlay */}
         {!tree && (
-          <div className="pb-safe px-safe relative z-20 bg-[var(--color-ivory)] pt-2 lg:hidden">
+          <div className="plant-panel pb-safe px-safe relative z-20 overflow-y-auto bg-[var(--color-ivory)] pt-2 lg:hidden">
             <PlantWelcome onPlant={plantMoneyTree} />
           </div>
         )}
       </section>
 
       {/* Desktop right editorial control rail */}
-      <aside className="hidden h-full w-[380px] shrink-0 flex-col justify-between border-l border-[var(--color-line)] bg-[var(--color-ivory)] px-8 py-8 lg:flex xl:w-[410px]">
+      <aside className="hidden h-full overflow-y-auto w-[380px] shrink-0 flex-col justify-between border-l border-[var(--color-line)] bg-[var(--color-ivory)] px-8 py-8 lg:flex xl:w-[410px]">
         {!tree ? (
           <div className="flex h-full flex-col justify-center">
             <PlantWelcome onPlant={plantMoneyTree} />
@@ -455,13 +454,9 @@ export function App() {
               setActivitySheetOpen(false);
               setEditingActivity(null);
             }}
-            onSave={async (payload) => {
-              if (editingActivity) {
-                await updateActivity(editingActivity.id, payload);
-              } else {
-                await addActivity(payload);
-              }
-            }}
+            onSave={payload => editingActivity
+              ? updateActivity(editingActivity.id, payload)
+              : addActivity(payload)}
             onDelete={editingActivity ? removeActivity : undefined}
           />
 

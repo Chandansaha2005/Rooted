@@ -49,6 +49,7 @@ export const activitySchema = z.object({
   unit: z.literal('INR'),
   description: z.string().trim().max(120, 'Keep note under 120 characters'),
   timestamp: z.number().int().finite().positive(),
+  sequence: z.number().int().positive().optional(),
   source: z.literal('manual'),
   category: z.string().trim().max(32).optional(),
 });

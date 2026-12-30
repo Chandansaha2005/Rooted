@@ -158,3 +158,23 @@ describe('Money growth engine', () => {
     expect(formatInrMinor(10_000_000, { compact: true })).toBe('₹1L');
   });
 });
+
+describe('P1.6 financial regressions', () => {
+  it.each([['z', 'a'], ['a', 'z']])('keeps earned growth for tied entries %s then %s', (first, second) => {
+    const income = { ...makeActivity({ id: first, kind: 'income', valueMinor: 100_000 }), sequence: 1 };
+    const expense = { ...makeActivity({ id: second, kind: 'expense', valueMinor: 100_000 }), sequence: 2 };
+    const replay = computeMoneyGrowthState(makeTree(), [expense, income]);
+    expect(replay.currentBalanceMinor).toBe(0);
+    expect(replay.stage).toBe(2);
+    expect(replay.milestones[0]?.activityId).toBe(first);
+  });
+
+  it.each(['1,2', '1₹2', '1 2', '1,,000', '1,00,00', '1.2,3'])('rejects malformed INR %s', raw => {
+    expect(parseInrToMinor(raw)).toBeNull();
+  });
+
+  it('accepts correctly grouped currency including Indian grouping', () => {
+    expect(parseInrToMinor('₹ 1,23,456.78')).toBe(12345678);
+    expect(parseInrToMinor('−₹123,456.78', { allowNegative: true })).toBe(-12345678);
+  });
+});

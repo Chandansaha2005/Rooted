@@ -49,8 +49,9 @@ export interface Activity {
   valueMinor: number;
   unit: 'INR';
   description: string;
-  /** Epoch milliseconds UTC. Tie-broken deterministically by `id`. */
+  /** Epoch milliseconds UTC. Ties use entry order, then ID for legacy records. */
   timestamp: number;
+  sequence?: number;
   source: ActivitySource;
   category?: string;
 }

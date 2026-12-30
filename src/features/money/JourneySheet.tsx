@@ -12,7 +12,7 @@ interface JourneySheetProps {
   growth: GrowthState;
   onClose: () => void;
   onEdit: (activity: Activity) => void;
-  onDelete: (id: string) => Promise<void>;
+  onDelete: (id: string) => Promise<boolean>;
 }
 
 export function JourneySheet({

@@ -41,19 +41,19 @@ interface RootedStore {
     name: string;
     openingBalanceMinor: number;
     goalMinor: number;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   updateTreeDetails: (input: {
     name: string;
     openingBalanceMinor: number;
     goalMinor: number;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   addActivity: (input: {
     kind: ActivityKind;
     valueMinor: number;
     description: string;
     category?: string;
     timestamp?: number;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   updateActivity: (
     id: string,
     patch: {
@@ -63,14 +63,35 @@ interface RootedStore {
       category?: string;
       timestamp: number;
     },
-  ) => Promise<void>;
-  removeActivity: (id: string) => Promise<void>;
-  setReducedMotion: (reducedMotion: boolean) => Promise<void>;
+  ) => Promise<boolean>;
+  removeActivity: (id: string) => Promise<boolean>;
+  setReducedMotion: (reducedMotion: boolean) => Promise<boolean>;
   triggerTapEffect: () => void;
   triggerCameraReset: () => void;
   dismissMilestoneToast: () => void;
   clearStorageError: () => void;
-  resetLocalForest: () => Promise<void>;
+  resetLocalForest: () => Promise<boolean>;
+}
+
+// Read state inside the queue so overlapping writes in this store cannot
+// overwrite one another or assign duplicate sequence numbers.
+let pendingWrite = Promise.resolve();
+
+function write(action: () => Promise<void>): Promise<boolean> {
+  const result = pendingWrite.then(action).then(
+    () => {
+      if (useRootedStore.getState().storageError) useRootedStore.setState({ storageError: null });
+      return true;
+    },
+    () => {
+      useRootedStore.setState({
+        storageError: 'Changes were not saved. Check your input and browser storage, then try again.',
+      });
+      return false;
+    },
+  );
+  pendingWrite = result.then(() => undefined);
+  return result;
 }
 
 let effectSeq = 1;
@@ -90,6 +111,7 @@ function deriveGrowth(tree: Tree | null, activities: Activity[]): GrowthState | 
 }
 
 function buildThresholdsForGoal(goalMinor: number): number[] {
+  if (goalMinor < 10_000) throw new Error('Goal must be at least ₹100.');
   const defaultTop = DEFAULT_MONEY_THRESHOLDS_MINOR[DEFAULT_MONEY_THRESHOLDS_MINOR.length - 1];
   if (goalMinor === defaultTop) {
     return [...DEFAULT_MONEY_THRESHOLDS_MINOR];
@@ -136,19 +158,16 @@ export const useRootedStore = create<RootedStore>((set, get) => ({
             ? `${snapshot.corruptedRecordsSkipped} invalid local record(s) were skipped during load.`
             : null,
       });
-    } catch (err) {
+    } catch {
       set({
         hydrated: true,
-        storageError:
-          err instanceof Error
-            ? `Local storage unavailable: ${err.message}`
-            : 'Local storage unavailable. Changes may not persist.',
+        storageError: 'Could not load your tree. Enable browser storage and reload before continuing.',
       });
     }
   },
 
-  plantMoneyTree: async ({ name, openingBalanceMinor, goalMinor }) => {
-    const safeGoal = Math.max(10_000, Math.round(goalMinor));
+  plantMoneyTree: ({ name, openingBalanceMinor, goalMinor }) => write(async () => {
+    if (get().tree) return;
     const tree: Tree = {
       id: createId('tree'),
       name: name.trim() || 'Money Tree',
@@ -156,72 +175,57 @@ export const useRootedStore = create<RootedStore>((set, get) => ({
       species: 'ginkgo',
       theme: 'gold-sage',
       createdAt: Date.now(),
-      goalMinor: safeGoal,
+      goalMinor,
       unit: 'INR',
-      thresholds: buildThresholdsForGoal(safeGoal),
+      thresholds: buildThresholdsForGoal(goalMinor),
       seed: Math.floor(Math.random() * 90_000) + 10_000,
-      openingBalanceMinor: Math.round(openingBalanceMinor),
+      openingBalanceMinor,
       archived: false,
     };
 
+    await saveTree(tree);
     const growth = deriveGrowth(tree, []);
     set({
       tree,
       activities: [],
       growth,
       lastEffect: nextEffect('milestone', 1, growth?.stage ?? 1),
-      storageError: null,
     });
+  }),
 
-    try {
-      await saveTree(tree);
-    } catch (err) {
-      set({
-        storageError:
-          err instanceof Error ? `Could not save tree: ${err.message}` : 'Could not save tree.',
-      });
-    }
-  },
-
-  updateTreeDetails: async ({ name, openingBalanceMinor, goalMinor }) => {
+  updateTreeDetails: ({ name, openingBalanceMinor, goalMinor }) => write(async () => {
     const current = get().tree;
-    if (!current) return;
-    const safeGoal = Math.max(10_000, Math.round(goalMinor));
+    if (!current) throw new Error('No active tree');
     const updated: Tree = {
       ...current,
       name: name.trim() || current.name,
-      openingBalanceMinor: Math.round(openingBalanceMinor),
-      goalMinor: safeGoal,
-      thresholds: buildThresholdsForGoal(safeGoal),
+      openingBalanceMinor,
+      goalMinor,
+      thresholds: buildThresholdsForGoal(goalMinor),
     };
+    await saveTree(updated);
     const growth = deriveGrowth(updated, get().activities);
-    set({ tree: updated, growth, storageError: null });
-    try {
-      await saveTree(updated);
-    } catch (err) {
-      set({
-        storageError:
-          err instanceof Error ? `Could not update tree: ${err.message}` : 'Could not update tree.',
-      });
-    }
-  },
+    set({ tree: updated, growth, milestoneToast: null });
+  }),
 
-  addActivity: async ({ kind, valueMinor, description, category, timestamp }) => {
+  addActivity: ({ kind, valueMinor, description, category, timestamp }) => write(async () => {
     const { tree, activities, growth: prevGrowth } = get();
-    if (!tree) return;
+    if (!tree) throw new Error('No active tree');
 
     const activity: Activity = {
       id: createId('act'),
       treeId: tree.id,
       kind,
-      valueMinor: Math.max(1, Math.round(valueMinor)),
+      valueMinor,
       unit: 'INR',
       description: description.trim(),
       timestamp: timestamp ?? Date.now(),
+      sequence: activities.reduce((max, item) => Math.max(max, item.sequence ?? 0), 0) + 1,
       source: 'manual',
       category: category?.trim() || undefined,
     };
 
+    await saveActivity(activity);
     const nextActivities = [...activities, activity];
     const nextGrowth = computeMoneyGrowthState(tree, nextActivities);
     const crossedMilestone = prevGrowth ? nextGrowth.stage > prevGrowth.stage : false;
@@ -234,35 +238,26 @@ export const useRootedStore = create<RootedStore>((set, get) => ({
         : nextEffect(kind, kind === 'income' ? 1 : 0.9, nextGrowth.stage),
       milestoneToast: crossedMilestone
         ? { id: effectSeq, stage: nextGrowth.stage, stageName: nextGrowth.stageName }
-        : get().milestoneToast,
-      storageError: null,
+        : null,
     });
+  }),
 
-    try {
-      await saveActivity(activity);
-    } catch (err) {
-      set({
-        storageError:
-          err instanceof Error ? `Could not save entry: ${err.message}` : 'Could not save entry.',
-      });
-    }
-  },
-
-  updateActivity: async (id, patch) => {
+  updateActivity: (id, patch) => write(async () => {
     const { tree, activities, growth: prevGrowth } = get();
-    if (!tree) return;
+    if (!tree) throw new Error('No active tree');
     const existing = activities.find((item) => item.id === id);
-    if (!existing) return;
+    if (!existing) throw new Error('Entry unavailable');
 
     const updated: Activity = {
       ...existing,
       kind: patch.kind,
-      valueMinor: Math.max(1, Math.round(patch.valueMinor)),
+      valueMinor: patch.valueMinor,
       description: patch.description.trim(),
       category: patch.category?.trim() || undefined,
       timestamp: patch.timestamp,
     };
 
+    await saveActivity(updated);
     const nextActivities = activities.map((item) => (item.id === id ? updated : item));
     const nextGrowth = computeMoneyGrowthState(tree, nextActivities);
     const crossedUp = prevGrowth ? nextGrowth.stage > prevGrowth.stage : false;
@@ -275,53 +270,31 @@ export const useRootedStore = create<RootedStore>((set, get) => ({
         : nextEffect(patch.kind, 0.7, nextGrowth.stage),
       milestoneToast: crossedUp
         ? { id: effectSeq, stage: nextGrowth.stage, stageName: nextGrowth.stageName }
-        : get().milestoneToast,
-      storageError: null,
+        : null,
     });
+  }),
 
-    try {
-      await saveActivity(updated);
-    } catch (err) {
-      set({
-        storageError:
-          err instanceof Error ? `Could not update entry: ${err.message}` : 'Could not update entry.',
-      });
-    }
-  },
-
-  removeActivity: async (id) => {
+  removeActivity: (id) => write(async () => {
     const { tree, activities } = get();
-    if (!tree) return;
+    if (!tree) throw new Error('No active tree');
 
+    await deleteActivityById(id);
     const nextActivities = activities.filter((item) => item.id !== id);
     const nextGrowth = computeMoneyGrowthState(tree, nextActivities);
 
     set({
       activities: nextActivities,
       growth: nextGrowth,
+      milestoneToast: null,
       lastEffect: nextEffect('expense', 0.45, nextGrowth.stage),
-      storageError: null,
     });
+  }),
 
-    try {
-      await deleteActivityById(id);
-    } catch (err) {
-      set({
-        storageError:
-          err instanceof Error ? `Could not delete entry: ${err.message}` : 'Could not delete entry.',
-      });
-    }
-  },
-
-  setReducedMotion: async (reducedMotion) => {
+  setReducedMotion: (reducedMotion) => write(async () => {
     const nextSettings: AppSettings = { ...get().settings, reducedMotion };
+    await saveSettings(nextSettings);
     set({ settings: nextSettings });
-    try {
-      await saveSettings(nextSettings);
-    } catch {
-      // Non-fatal preference persistence failure
-    }
-  },
+  }),
 
   triggerTapEffect: () => {
     set({ lastEffect: nextEffect('tap', 1) });
@@ -334,22 +307,15 @@ export const useRootedStore = create<RootedStore>((set, get) => ({
   dismissMilestoneToast: () => set({ milestoneToast: null }),
   clearStorageError: () => set({ storageError: null }),
 
-  resetLocalForest: async () => {
+  resetLocalForest: () => write(async () => {
+    await clearAllLocalData();
     set({
       tree: null,
       activities: [],
       growth: null,
+      settings: DEFAULT_SETTINGS,
       milestoneToast: null,
       lastEffect: nextEffect('reset-camera', 1),
-      storageError: null,
     });
-    try {
-      await clearAllLocalData();
-    } catch (err) {
-      set({
-        storageError:
-          err instanceof Error ? `Could not clear storage: ${err.message}` : 'Could not clear storage.',
-      });
-    }
-  },
+  }),
 }));

@@ -8,9 +8,9 @@ interface SettingsSheetProps {
   tree: Tree;
   settings: AppSettings;
   onClose: () => void;
-  onUpdateTree: (patch: { name: string; openingBalanceMinor: number; goalMinor: number }) => Promise<void>;
-  onToggleReducedMotion: (value: boolean) => Promise<void>;
-  onReset: () => Promise<void>;
+  onUpdateTree: (patch: { name: string; openingBalanceMinor: number; goalMinor: number }) => Promise<boolean>;
+  onToggleReducedMotion: (value: boolean) => Promise<boolean>;
+  onReset: () => Promise<boolean>;
 }
 
 export function SettingsSheet({
@@ -49,12 +49,12 @@ export function SettingsSheet({
       setError('Goal must be at least ₹100.');
       return;
     }
-    await onUpdateTree({
+    const saved = await onUpdateTree({
       name: name.trim() || 'Money Tree',
       openingBalanceMinor: openingMinor,
       goalMinor,
     });
-    onClose();
+    if (saved) onClose();
   };
 
   return (
@@ -164,8 +164,7 @@ export function SettingsSheet({
               setConfirmReset(true);
               return;
             }
-            await onReset();
-            onClose();
+            if (await onReset()) onClose();
           }}
           className={`tactile-press mt-4 h-11 w-full rounded-[12px] border text-[13px] font-semibold ${
             confirmReset
