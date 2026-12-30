@@ -242,6 +242,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   const targetWidth = current?.width;
   const root = current?.root;
   const smallCollection = plants.length <= 1;
+  const solo = plants.length === 1 ? plants[0] : undefined;
   const groundY = elevation(0, 0, profile);
   useLayoutEffect(() => {
     const { width: w, height: h } = size;
@@ -261,9 +262,10 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       );
       goal.position.copy(clearView(goal.target,root,plants,distance,side));
     } else {
-      const span = smallCollection ? 11 : Math.min(edge * 1.61, 29);
+      const span = solo ? Math.max(6,solo.h*2.26,solo.width*3.55) : smallCollection ? 11 : Math.min(edge * 1.61, 29);
       const distance = Math.max(span, Math.min(1.34 * span, (span * 1.22) / aspect));
-      goal.target.set(0, groundY + 1.9, smallCollection ? 0 : 1.2);
+      if (solo) goal.target.copy(solo.root).add(v(0,solo.h*.56,0));
+      else goal.target.set(0, groundY + 1.9, smallCollection ? 0 : 1.2);
       goal.position.copy(goal.target).add(
         v(0.24, smallCollection ? 0.34 : 0.66, 1)
           .normalize()
@@ -289,7 +291,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     root?.z,
     targetHeight,
     targetWidth,
-    smallCollection,
+    smallCollection, solo?.h, solo?.width, solo?.id,
     groundY,
     camera,
     reduced,

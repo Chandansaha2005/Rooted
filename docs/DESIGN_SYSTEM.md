@@ -35,3 +35,5 @@ Review actual screenshots and interactions using [TESTING](TESTING.md). Species,
 P4.2 evaluates up to 16 camera directions against nearby crowns per focus. Direct hits outrank grazing canopy edges. Enter in repository search focuses the exact match or the first result. Search remains available for fully obscured roots.
 
 P4.2 uses a broken ochre trail edge, changing meadow greens across the slope, deeper bark grain, warm directional highlights, and small mushroom colonies beside mossy stones. All geometry and surface patterns are generated locally.
+
+Single-repository overview follows the persisted root and measured crown dimensions, including a lone survivor in a previously larger garden.
