@@ -137,3 +137,20 @@ it('releases shared GPU resources once and detaches retired detail groups', () =
   expect(disposed).toBe(5);
   expect(scene.children).toHaveLength(0);
 });
+
+it('pins ground cover to world cells and keeps shared geometry alive across eviction', async () => {
+  const { groundAssets, understory, retirePatch } = await import('../../three/garden/landscape.ts');
+  const assets = groundAssets({ value: 0 });
+  let releases = 0;
+  assets.grass.addEventListener('dispose', () => { releases++; });
+  const cell = () => understory(411, 2, -1, 75, assets);
+  const patch = cell();
+  const first = (patch.children[0] as InstancedMesh).instanceMatrix.array.slice(0, 32);
+  retirePatch(patch);
+  expect(releases).toBe(0);
+  const restored = cell();
+  expect((restored.children[0] as InstancedMesh).instanceMatrix.array.slice(0, 32)).toEqual(first);
+  retirePatch(restored);
+  assets.dispose();
+  expect(releases).toBe(1);
+});

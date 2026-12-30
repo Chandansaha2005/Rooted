@@ -7,7 +7,7 @@ import type { GardenSnapshot } from '../../services/storage/gardenDb.ts';
 import { describe } from '../../engine/garden/plant.ts';
 import { elevation, extendLayout } from '../../engine/garden/layout.ts';
 import { dimensions, type Planted } from './botany.ts';
-import { landscape, understory } from './landscape.ts';
+import { cellSize, groundAssets, landscape, retirePatch, understory } from './landscape.ts';
 import { grove, pick } from './grove.ts';
 import { disposeGroup, v } from './mesh.ts';
 
@@ -47,7 +47,10 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
   const flight = useRef({ active: false, position: v(), target: v(), x: 0, y: 0 });
   const ready = useRef(false);
   const reduced = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)'), []);
-  const detail = useRef<{ center: T.Vector3; trees: T.Group; grass: T.Group } | null>(null);
+  const detail = useRef<{ center: T.Vector3; trees: T.Group } | null>(null);
+  const assets = useMemo(() => groundAssets(climate), [climate]);
+  useLayoutEffect(() => () => assets.dispose(), [assets]);
+  const cells = useRef(new Map<string, T.Group>());
   const perf = useRef({ elapsed: 0, frames: 0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
@@ -129,16 +132,37 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
     };
   }, [profile, scene, edge, camera]);
 
+  useLayoutEffect(() => {
+    const patches = cells.current;
+    return () => {
+      patches.forEach(retirePatch);
+      patches.clear();
+    };
+  }, [profile, edge]);
+
   function updateDetail(center: T.Vector3) {
-    const previous = detail.current;
-    const trees = grove(plants, center, climate);
-    const grass = understory(profile, center, edge, climate);
-    scene.add(trees, grass);
-    if (previous) {
-      disposeGroup(previous.trees);
-      disposeGroup(previous.grass);
+    const col = Math.round(center.x / cellSize);
+    const row = Math.round(center.z / cellSize);
+    const visible = new Set<string>();
+    for (let x = col - 1; x <= col + 1; x++) {
+      for (let z = row - 1; z <= row + 1; z++) {
+        const key = x + ',' + z;
+        visible.add(key);
+        if (cells.current.has(key)) continue;
+        const patch = understory(profile, x, z, edge, assets);
+        scene.add(patch);
+        cells.current.set(key, patch);
+      }
     }
-    detail.current = { center: center.clone(), trees, grass };
+    for (const [key, patch] of cells.current) {
+      if (visible.has(key)) continue;
+      retirePatch(patch);
+      cells.current.delete(key);
+    }
+    const trees = grove(plants, center, climate);
+    scene.add(trees);
+    if (detail.current) disposeGroup(detail.current.trees);
+    detail.current = { center: center.clone(), trees };
     const sun = light.current!;
     sun.position.copy(center).add(v(-14, 20, 9));
     sun.target.position.copy(center);
@@ -152,7 +176,6 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
     return () => {
       if (!detail.current) return;
       disposeGroup(detail.current.trees);
-      disposeGroup(detail.current.grass);
       detail.current = null;
     };
   }, [plants, scene, gl, edge, profile, climate]);

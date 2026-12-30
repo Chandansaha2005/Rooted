@@ -1,6 +1,6 @@
 # ROOTED. — Architecture
 
-P2 implements the public REST client, normalization, synchronization, persistence and connection UI. The world and sharing sections describe future work.
+P2 implements the public REST client, normalization, synchronization, persistence and connection UI. P3 and P4.1 implement the metaphor engine and the first shared world. Simulation and sharing remain planned.
 
 ## Inventory and transition
 
@@ -41,6 +41,12 @@ The P2 entry point isolates the financial prototype. Its complete prior shell re
 `src/services/github/model.ts` exports the validated snapshot. Its source is public GitHub REST. Profile and repository fields share the inventory observation time. History has its own check time. Use `profile.id` and repository `id` to address future slots. The 32-bit seed is deterministic variation and can collide. Use nullable language, branch and measured history, plus stars and archive/fork flags. Future branch and PR requests can use repository ID and full name. P2 collects neither PR nor branch totals.
 
 `gardenDb.ts` writes a validated snapshot and active profile ID together in `rooted_public_gardens` v1. It saves discovered inventory before enrichment and again after checks. A complete inventory can contain stale or unknown histories. A failed page leaves a previous complete inventory intact. First-time partial inventories are labeled. Compare complete lists by ID to expose newly listed IDs and net star changes. The first sync produces no deltas. One abort controller per sync guards UI updates and writes. Browser storage is local to the origin. There is no offline app shell or cross-tab writer coordination.
+
+## P3 and P4.1 data flow
+
+The storage layer extends the public snapshot with a separate versioned layout. On first save of an older P2 record, allocate its prior IDs before newcomers. Save the inventory, layout and active ID in one transaction. New IDs append to seeded square rings and existing slots remain reserved. Layout history belongs to the browser origin.
+
+Pure descriptors feed a lazy-loaded R3F scene. Pick against crown and trunk bounds or select the same ID from the searchable list. Rebuild detail around the camera target after eight world units. On new inventory comparisons, cue only confirmed new listings or net star gains with up to 48 points. A changed history reconciles geometry without claiming a push.
 
 ## Snapshot and change rules
 

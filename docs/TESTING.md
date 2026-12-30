@@ -2,6 +2,14 @@
 
 These are planned acceptance checks for the GitHub garden. Record each result as passed, failed or unverified with revision, environment and evidence. Existing prototype checks cannot establish garden readiness.
 
+## P3 + P4.1 evidence · 2026-12-30
+
+- TypeScript, 62 Vitest tests, standalone Oxlint (37 files, no diagnostics) and production build passed. Vite warns about the lazy Three.js chunk at 947.07 kB minified and 248.44 kB gzip.
+- With the production preview on port 4173, run `python tests/garden_browser.py` and `python tests/github_browser.py`. Both use controlled public API responses. The former uses Chromium SwiftShader with reduced motion at 800×500. It passed picking, drag suppression, orbit, pan, zoom, focus, stage and star refresh, reload, slot retention, expansion to 1,000 repositories, empty inventory, WebGL context loss and retry. The latter disables WebGL and checks profile and storage recovery.
+- Prior to ground-cell tuning, live Chromium checks on production preview resolved 8 repositories for octocat and 32 for Chandansaha2005, including all default-branch counts. Desktop and mobile captures used 1280×800 and 390×844 viewports. Final art checks used a controlled nine-species fixture.
+- A headless software-rendered Chromium sample with motion enabled at 390×844 delivered seven animation callbacks over 12.07 seconds with DPR reduced to 0.8. This was slow, with concurrent checks on the cloud CPU. Reduced motion renders on demand. The 1,000-item test demonstrates reachability and storage, not smooth navigation. Physical GPU performance and deployed-host behavior remain unverified.
+- Check dense crowns for occlusion, LOD changes when panning and touch gestures on target phones. Selection uses approximate crown and trunk bounds. No claim of pixel-perfect picking.
+
 ## P2 evidence · 2026-12-30
 
 - `npm run typecheck`, `npm test` (46 tests), and `npm run build` passed. No lint script exists. Standalone `npx --yes oxlint@1.100.0 -f json src vite.config.ts vitest.config.ts` found zero diagnostics across 28 files. No project dependencies changed.

@@ -112,16 +112,18 @@ function stoneShape() {
   return block;
 }
 
-export function understory(profile: number, center: T.Vector3, edge: number, clock: { value: number }) {
+// Anchor ground cover to world cells. Panning only adds the newly visible strip.
+export const cellSize = 15;
+export function understory(profile: number, col: number, row: number, edge: number, assets: ReturnType<typeof groundAssets>) {
   const group = new T.Group();
-  const random = createSeededRandom(profile);
+  const random = createSeededRandom(profile ^ Math.imul(col, 73856093) ^ Math.imul(row, 19349663));
   const blades = new Instances(),
     rocks = new Instances(),
     flowers = new Instances();
   const sample = (x: number, z: number) => v(x, height(x, z, profile, edge) - 0.044, z);
-  for (let i = 0; i < 1180; ++i) {
-    const x = center.x + random() * 45 - 22.5,
-      z = center.z + random() * 45 - 22.5;
+  for (let i = 0; i < 131; ++i) {
+    const x = (col + random() - .5) * cellSize,
+      z = (row + random() - .5) * cellSize;
     const d = pathDistance(x, z);
     const origin = sample(x, z);
     if (d < 1.1 || i % 17 === 0) {
@@ -149,6 +151,15 @@ export function understory(profile: number, center: T.Vector3, edge: number, clo
         flowers.put(point, tint(petal), v(s * 1.52, s * 1.23, s * 1.52), random() * tau, random() * 0.5);
     }
   }
+  const meadow = blades.mesh(assets.grass, assets.wind);
+  meadow.receiveShadow = true;
+  const stones = rocks.mesh(assets.stone, assets.rock);
+  stones.castShadow = stones.receiveShadow = true;
+  group.add(meadow, flowers.mesh(assets.petals, assets.sway), stones);
+  return group;
+}
+
+export function groundAssets(clock: { value: number }) {
   const grass = createGrassBladeGeometry();
   const colors = ['#287344', '#287344', '#6db835', '#6db835', '#b6df3a', '#b6df3a', '#e4f55d'];
   grass.setAttribute(
@@ -158,16 +169,30 @@ export function understory(profile: number, center: T.Vector3, edge: number, clo
       3,
     ),
   );
-  const meadow = blades.mesh(grass, breeze(clock, 0.16));
-  meadow.receiveShadow = true;
   const flower = new Shapes();
   for (let j = 0; j < 6; j++) {
     const point = (a: number) => polar((a * tau) / 6, 0.11, 0.54);
     flower.triangle(point(j - 0.42), point(j + 0.42), v(0, 0.46, 0), tint('#ffffff'), tint('#ffda55'));
   }
   flower.triangle(v(-0.014, 0, 0), v(0.014, 0, 0), v(0, 0.48, 0), tint('#216c36'));
-  const stones = rocks.mesh(stoneShape(), new T.MeshLambertMaterial({ vertexColors: true, map: grain(false) }));
-  stones.castShadow = stones.receiveShadow = true;
-  group.add(meadow, flowers.mesh(flower.geometry(), breeze(clock, 0.085)), stones);
-  return group;
+  const grassWind = breeze(clock, 0.16);
+  const flowerWind = breeze(clock, 0.085);
+  const rock = new T.MeshLambertMaterial({ vertexColors: true, map: grain(false) });
+  const petals = flower.geometry();
+  const stone = stoneShape();
+  return {
+    grass, wind: grassWind, sway: flowerWind, rock, petals, stone,
+    dispose() {
+      rock.map?.dispose();
+      for (const asset of [grass, grassWind, flowerWind, rock, petals, stone]) asset.dispose();
+    },
+  };
+}
+
+// Patches own just their instance buffers. Geometry and materials span all nine cells.
+export function retirePatch(patch: T.Group) {
+  for (const child of patch.children) {
+    if (child instanceof T.InstancedMesh) child.dispose();
+  }
+  patch.removeFromParent();
 }

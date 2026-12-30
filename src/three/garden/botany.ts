@@ -321,7 +321,7 @@ export function growTree(
     );
   }
   const branches = 2 + stage * 2;
-  const sockets: T.Vector3[] = [];
+  const sockets: { anchor: T.Vector3; at: T.Vector3 }[] = [];
   const cluster = (center: T.Vector3, a: number, index: number, scale: number) => {
     const rand = createSeededRandom(seed + 1721 * (index + 1));
     const size = (0.24 + width * 0.245) * scale;
@@ -368,7 +368,7 @@ export function growTree(
         }
       }
     }
-    sockets.push(center.clone().add(polar(a, size * 0.79, -size * 0.66)));
+    sockets.push({ anchor: center, at: center.clone().add(polar(a, size * 0.79, -size * 0.66)) });
   };
 
   cluster(trunk(0.83), angle, 0, 1.04);
@@ -404,7 +404,10 @@ export function growTree(
     }
   }
   for (let i = 0; i < p.fruits; i++) {
-    const at = sockets[1 + (i % (sockets.length - 1))];
+    const { anchor, at } = sockets[1 + (i % (sockets.length - 1))];
+    const bend = at.clone().lerp(anchor, 0.22);
+    bend.y += 0.1;
+    limb(wood, [anchor, bend, at], 0.018, bark);
     const r = 0.085 + 0.102 * m;
     fruit.put(at, tint('#ffb007'), v(r, r * 1.08, r));
   }

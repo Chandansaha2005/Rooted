@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — P3 + P4.1 · Interactive garden
+- Preserved the recovered implementation at `78c860e` on `work`. Added seven growth stages, nine botanical species, star fruit, age, archive dormancy and explicit pending and cached history.
+- Integrated persistent placement, continuous textured terrain, wind, vegetation, orbit controls, picking, focused details, refresh cues and an accessible repository fallback.
+- Anchored ground cover to nine adjacent cells sharing GPU assets. Retain overlapping cells on pan, release retired instance buffers and attach fruit to stems.
+- Added deterministic geometry, placement and disposal tests and Chromium coverage for interaction, refresh, large inventories and WebGL recovery.
+
 ## 2026-12-30 — P2.1 and P2.2 · GitHub connection
 - Preserved the approved PIVOT-01 checkpoint `57f393c` and saved P1.6 separately at `dfbbe65`. Replaced the financial entry flow with public username lookup, a searchable repository collection, progress, cancellation, refresh and profile switching.
 - Added validated public inventory, stable seeds, per-branch commit observations, quota-aware scheduling, incremental comparisons and isolated persistent snapshots. Retained the legacy database and rendering modules.

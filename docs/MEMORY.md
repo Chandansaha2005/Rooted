@@ -1,16 +1,17 @@
-# ROOTED. — P2.1 and P2.2 handoff · 2026-12-30
+# ROOTED. — P3 and P4.1 handoff · 2026-12-30
 
-PIVOT-01 was approved at `57f393c`. Checkpoint `dfbbe65` preserves the stabilized P1.6 prototype separately. Keep its R3F scene, ginkgo geometry, camera, animation pools, controls, fonts and persistence code available for reuse. The garden entry point no longer mounts the financial UI or opens its database.
+Work continues on `work` in Chandansaha2005/Rooted. Preserve PIVOT-01 `57f393c`, P1.6 `dfbbe65`, P2 `6c2c2d9` and the recovered garden checkpoint `78c860e`. Keep local checkpoints and push verified milestones to that branch without rewriting history.
 
-## Running slice
+## Working experience
 
-- Enter a public **user** login. The app loads an owned public repository inventory before checking histories. Search, expand a row, follow GitHub links, refresh, cancel or switch accounts. Reopening the app restores the last local snapshot. The ginkgo illustration is decorative. There is no rendered garden yet.
-- Read [architecture](ARCHITECTURE.md) and `src/services/github/model.ts` before connecting the world. Key placement by profile and repository IDs. Use the stable seed for variation. Treat null history as unknown and a stale observation as dated. The inventory completeness flag is separate from history coverage.
-- `useGarden` coordinates the public REST client and the separate Dexie database `rooted_public_gardens`. A failed page cannot replace a complete list. Manual refresh compares inventories, prioritizes new or changed projects and rotates through pending history checks. There is no login token, polling or private scope.
-- Typecheck, Oxlint, 46 Vitest tests, production build and fixture Chromium checks passed. A live production-preview lookup of octocat resolved eight public repositories and eight counts. See [testing](TESTING.md) for evidence and limits.
+Enter a public user login to explore the shared garden. Tap a crown or use **Find a tree**, expand a repository and choose **Focus tree**. Drag to orbit, right-drag or use two fingers to pan, scroll or pinch to zoom. Close focus to return to overview. Select the profile to refresh or switch accounts. The list also works without WebGL.
+
+- P2 supplies the public inventory, per-branch history evidence and quota-aware refresh. No privileged credentials. Incomplete discovery preserves older results. Use the separate Dexie garden database. Keep the pre-pivot financial store isolated.
+- `src/engine/garden` derives seven growth stages, nine species, age, dormancy and bounded fruit. Unknown history is a closed silver bud. A confirmed zero is a seed. Cached counts retain their dated stage.
+- `gardenDb.ts` saves the versioned layout with each inventory. Reserve unavailable IDs. Never use display names, seeds or array indices for identity.
+- `src/three/garden` builds a single R3F world. Tapered limbs, folded leaves, bark grain, terrain and foliage are procedural. Nearby plants have detailed crowns, distant plants use shared silhouettes. Ground cover stays fixed in reusable world cells. Wind, focus and bounded sync cues respect reduced motion.
+- See [testing](TESTING.md) for automated checks and live evidence. Public octocat and Chandansaha2005 both loaded in Chromium. Physical mobile performance, hosting and challenge submission remain unverified.
 
 ## Next
 
-**P3.1** — Implement a pure, versioned repository-to-plant descriptor using the [growth table](PRODUCT.md) and [species plan](WORLD_ENGINE.md). Cover unknown, stale, empty, renamed, archived and forked projects, all seven stage boundaries, bounded fruit and deterministic variation. Start with Golden Ginkgo, Emerald Willow and Wildwood. Keep scene construction separate.
-
-The supplied deadline is 31 December 2026, 23:59 IST. Public rate limits can leave histories pending. Device performance, deployed-host access, Embarko rules and release remain unverified. Keep GATUR out of distribution pending licensing and review historical font exposure before repository publication.
+**P4.2 — Device profiling and navigation polish.** Check camera occlusion and touch target accuracy in dense mature gardens, measure real phone performance and tune geometry, shadows and device pixel ratio before adding simulation. Review licensing before publication. Keep GATUR out of distribution. The supplied deadline is 31 December 2026, 23:59 IST.

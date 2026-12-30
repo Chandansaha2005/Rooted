@@ -1,6 +1,6 @@
 # Embarko release plan
 
-**Supplied deadline:** 31 December 2026, 23:59 IST. The P2 production build runs locally. The complete garden, public URL, deployment, registration and submission remain unverified.
+**Supplied deadline:** 31 December 2026, 23:59 IST. The P4.1 production build runs locally. The public URL, deployment, registration and submission remain unverified.
 
 Confirm current [challenge details](https://embarko.ai/challenge), [rules](https://embarko.ai/challenge/rules) and [deployment guide](https://embarko.ai/guides/how-to-deploy-ai-app) before release. Confirm account eligibility, registration, hosting requirements and dates. Treat demo length, hashtag and retention dates below as supplied guidance pending confirmation.
 

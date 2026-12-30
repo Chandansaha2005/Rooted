@@ -4,7 +4,7 @@ PIVOT-01’s art amendment governs the environment. Aim for the richness of a st
 
 ## Connection screen
 
-Use the original AI-generated ginkgo illustration in `src/assets/ginkgo.webp` as decorative cover art. It represents no specific account or measured growth. The custom leaf mark, quiet green controls, Archivo Black and Inter frame one username field. The searchable collection exposes each project’s history status before the 3D world is implemented. Keep this list available as a keyboard-accessible selection surface.
+Use the original AI-generated ginkgo illustration in `src/assets/ginkgo.webp` as decorative cover art. It represents no specific account or measured growth. The custom leaf mark, quiet green controls, Archivo Black and Inter frame one username field. The searchable collection exposes each project’s history status alongside the 3D world. Keep this list available as a keyboard-accessible selection surface.
 
 ## Environmental art
 
