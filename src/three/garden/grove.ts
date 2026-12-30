@@ -84,10 +84,10 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
     const apples = fruits.mesh(
       new T.IcosahedronGeometry(1, 1),
       new T.MeshStandardMaterial({
-        emissive: '#ff9212',
-        emissiveIntensity: .32,
-        roughness: .22,
-        metalness: .34,
+        emissive: '#d69008',
+        emissiveIntensity: .28,
+        roughness: .18,
+        metalness: .48,
       }),
     );
     apples.name = 'fruit';

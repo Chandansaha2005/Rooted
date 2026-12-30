@@ -169,12 +169,13 @@ function Focus({ repo, garden, close }: { repo: Repository; garden: Snapshot; cl
     <p className="botanical"><Trees size={17}/>{plant.species} · {plant.stage}</p>
     <h2 className="font-display">{repo.name}</h2>
     <p className="caption">{repo.language ?? 'Language unknown'}{repo.fork && ' · Fork'}{repo.archived && ' · Archived, dormant'}</p>
+    {repo.description && <p className="focus-desc">{repo.description}</p>}
     <div className="numbers">
       <span><GitCommitHorizontal size={17}/>{repo.commits?.count.toLocaleString() ?? 'Unknown'} commits</span>
       <span><Star size={15}/>{repo.stars.toLocaleString()} stars</span>
       <span><GitFork size={15}/>{repo.forks.toLocaleString()} forks</span>
     </div>
-    {repo.id<0 ? <p className="caption">Demo · Simulated activity</p> : <p className="caption">{repo.branch ?? 'Branch unknown'} · {repo.commits
+    {repo.id<0 ? <p className="caption">Demo · Simulated activity</p> : <p className="caption">{repo.branch ?? 'Branch unknown'} (all authors) · {repo.commits
       ? (plant.history === 'cached' ? 'Cached ' : 'Checked ') + date(repo.commits.checkedAt) : 'History unavailable'}</p>}
     {repo.url && <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>}
   </aside>;

@@ -281,6 +281,7 @@ button.paper:hover {
 .sprig[data-kind=TypeScript],.sprig[data-kind=CSS],.sprig[data-kind="C++"] {background:#e4e2fc;color:#554492}
 .garden .focus-panel {background:#f9f8ee;scrollbar-width:thin}
 .focus-panel .numbers {padding-block:10px;border-block:1px solid #dce3d3;font-variant-numeric:tabular-nums}
+.focus-desc {margin:6px 0 0;font-size:13px;line-height:1.45;color:#4f5e53;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .focus-panel .numbers span:nth-child(2) svg {color:#a96f08;fill:#ffdb77}
 @media (max-width:580px) {
  .garden dialog.index {margin:auto 0 0;width:100vw;max-width:none;max-height:83dvh;padding:6px 16px max(20px,env(safe-area-inset-bottom));border-radius:25px 25px 0 0}

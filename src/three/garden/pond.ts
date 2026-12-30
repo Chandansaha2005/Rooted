@@ -26,10 +26,12 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
         vec3 view=normalize(cameraPosition-world);
         float fresnel=pow(1.-clamp(dot(view,n),0.,1.),3.);
         float edge=smoothstep(.48,1.1,length(p/vec2(3.6,2.93))+.022*b);
-        vec3 color=mix(vec3(.014,.29,.31),vec3(.18,.64,.49),edge);
-        color=mix(color,skyColor,.13+.67*fresnel);
-        color+=vec3(.8,.78,.59)*smoothstep(1.73,2.,a+b)*.45;
-        gl_FragColor=vec4(color,.42+.41*fresnel-.22*edge);
+        vec3 color=mix(vec3(.014,.31,.33),vec3(.20,.67,.53),edge);
+        color=mix(color,skyColor,.12+.64*fresnel);
+        color+=vec3(.82,.84,.72)*smoothstep(1.73,2.,a+b)*.42;
+        float foam=smoothstep(.82,.96,edge)*smoothstep(1.09,.97,edge);
+        color=mix(color,vec3(.82,.92,.9),foam*.24);
+        gl_FragColor=vec4(color,.40+.42*fresnel-.22*edge);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -119,12 +121,13 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
     const x=4+3.6*r*Math.cos(a),z=4+2.93*r*Math.sin(a);
     if(Math.abs(x-5.05)<.85) continue;
     const size=.11+.25*(.5+.5*Math.sin(i*17));
-    stones.put(v(x,elevation(x,z,profile),z),tint(i%4?'#979679':'#57783d'),v(size*1.33,size*.83,size),a);
-    if(i%3===0 && Math.sin(a*3)>.1 && shore(x,z)<.99){
-      pads.put(v(4+(x-4)*.84,level+.019+i*.0001,4+(z-4)*.84),tint(i%2?'#85bf3c':'#488d42'),v(size,1,size),a);
+    stones.put(v(x,elevation(x,z,profile),z),tint(i%4?'#9a9981':'#58793e'),v(size*1.35,size*.62,size),a);
+    if(i%3===0 && Math.sin(a*3)>.1 && shore(x,z)<.94){
+      pads.put(v(4+(x-4)*.84,level+.019+i*.0001,4+(z-4)*.84),tint(i%2?'#82bc3a':'#43893f'),v(size,1,size),a);
     }
   }
-  const rock=stones.mesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.98}));
+  const stoneMap=grain(false);
+  const rock=stones.mesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.03,roughness:.96}));
   rock.receiveShadow=true;
   group.add(rock,pads.mesh(new T.CircleGeometry(1,15,0,tau-.38).rotateX(-Math.PI/2),new T.MeshLambertMaterial({side:T.DoubleSide})));
   const fish=new Shapes();
