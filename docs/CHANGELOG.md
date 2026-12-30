@@ -89,3 +89,9 @@ Date / phase — actual change summary; changed files; verification results; kno
 - Called `camera.updateMatrixWorld()` after reduced-motion camera snaps (`World.tsx`) so immediate clicks after `Escape` raycast against the overview camera; lifted selection marker slightly.
 - Included freshness/status labels and tagline in exported PNG captions (`Share.tsx`, `App.tsx`) and loosened `h2` letter-spacing (`connect.css`).
 - Verified typecheck, 68 unit tests, production build, `tests/github_browser.py` and `tests/garden_browser.py`.
+
+## 2026-12-30 — Sky dome, filmic tone mapping, stone lanterns and fireflies
+- Added procedural sky dome (`sky.ts`) with gradient, horizon haze, sun/moon disc and Nighttime twinkling stars, plus bounded dusk/night fireflies.
+- Switched `<Canvas>` to ACES Filmic tone mapping with calibrated exposure and palettes for Morning, Daytime, Golden hour and Nighttime (`light.ts`, `World.tsx`).
+- Shaded clouds from active atmosphere color (`life.ts`) and added sculpted Japanese stone lanterns (`toro`), stepping stones and warm dual lantern lighting at the pond bridge (`pond.ts`, `World.tsx`).
+- Verified typecheck, 68 unit tests, production build and Chromium screenshots across all four presets, pond close-up, export PNG and 32-repo fixture.

@@ -48,15 +48,15 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
   for(let i=-12;i<=12;i++){
     const z=4+i*.292;
     const slope=Math.atan(.189*Math.sin((z-4)*.45));
-    beam(5.05,z,deck(z),1.51,.093,.278,i%3?'#bc7746':'#d28f58',slope);
+    beam(5.05,z,deck(z),1.51,.093,.264,i%3?'#c48653':'#d69b66',slope);
     for(const x of [4.42,5.68]){
-      beam(x,z,deck(z)-.15,.14,.23,.31,'#5d3526',slope);
-      beam(x,z,deck(z)+.68,.114,.093,.31,'#b83f24',slope);
-      beam(x,z,deck(z)+.31,.06,.06,.31,'#923720',slope);
+      beam(x,z,deck(z)-.14,.145,.24,.32,'#5d3526',slope);
+      beam(x,z,deck(z)+.68,.118,.092,.32,'#b34029',slope);
+      beam(x,z,deck(z)+.31,.062,.058,.32,'#8f3722',slope);
       if(i%4===0){
-        beam(x,z,deck(z)-.12,.143,1.82,.143,'#923821');
-        beam(x,z,deck(z)+.82,.19,.11,.19,'#443939');
-        beam(x,z,deck(z)+.89,.12,.05,.12,'#eab56a');
+        beam(x,z,deck(z)-.12,.146,1.82,.146,'#8d3923');
+        beam(x,z,deck(z)+.82,.19,.11,.19,'#3a3533');
+        beam(x,z,deck(z)+.89,.12,.06,.12,'#d4a259');
       }
     }
   }
@@ -64,6 +64,55 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
   const bridge=boards.mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,roughness:.84,bumpMap:map,bumpScale:.032}));
   bridge.castShadow=bridge.receiveShadow=true;
   group.add(bridge);
+
+  // Sculpted Japanese stone lanterns (toro) flanking the bridge ends.
+  const stoneParts = new Shapes(), shojiParts = new Shapes();
+  for (const [lx, lz] of [[6.28, 0.72], [3.84, 7.22]] as const) {
+    const ly = elevation(lx, lz, profile) - 0.06;
+    const addCylinder = (target: Shapes, rTop: number, rBot: number, h: number, y: number, segs: number, shade: string) => {
+      const g = new T.CylinderGeometry(rTop, rBot, h, segs).translate(lx, ly + y, lz);
+      target.add(g, tint(shade));
+      g.dispose();
+    };
+    addCylinder(stoneParts, 0.24, 0.29, 0.14, 0.07, 6, '#7b8074'); // base
+    addCylinder(stoneParts, 0.09, 0.12, 0.56, 0.42, 6, '#8b9084'); // column
+    addCylinder(stoneParts, 0.22, 0.12, 0.11, 0.75, 6, '#7a7f73'); // lotus shelf
+    addCylinder(shojiParts, 0.11, 0.11, 0.22, 0.91, 6, '#ffe5a3'); // shoji firebox core
+    addCylinder(stoneParts, 0.135, 0.135, 0.04, 0.81, 6, '#6e7368'); // lower sill
+    addCylinder(stoneParts, 0.135, 0.135, 0.04, 1.01, 6, '#6e7368'); // upper lintel
+    for (let s = 0; s < 3; s++) {
+      const a = (s * Math.PI) / 3;
+      const g = new T.BoxGeometry(0.032, 0.22, 0.27).rotateY(a).translate(lx, ly + 0.91, lz);
+      stoneParts.add(g, tint('#686d62'));
+      g.dispose();
+    }
+    addCylinder(stoneParts, 0.04, 0.34, 0.18, 1.11, 6, '#73796c'); // curved roof
+    const cap = new T.SphereGeometry(0.055, 7, 5).translate(lx, ly + 1.22, lz);
+    stoneParts.add(cap, tint('#8b9084'));
+    cap.dispose();
+  }
+  const lanternMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+  const lanterns = new T.Mesh(stoneParts.geometry(), lanternMat);
+  lanterns.castShadow = lanterns.receiveShadow = true;
+  const shojiMat = new T.MeshStandardMaterial({
+    vertexColors: true,
+    emissive: '#ffb84d',
+    emissiveIntensity: 0.85,
+    roughness: 0.4,
+  });
+  const lanternGlow = new T.Mesh(shojiParts.geometry(), shojiMat);
+  group.add(lanterns, lanternGlow);
+
+  // Flat stepping stones linking both bridge approaches into the ochre trail.
+  const steps = new Instances();
+  for (const [sx, sz, sw, sd, sa] of [
+    [5.05, 0.15, 0.46, 0.28, 0.12], [4.95, -0.45, 0.42, 0.25, -0.2], [5.12, 7.95, 0.48, 0.28, -0.1], [4.88, 8.55, 0.4, 0.24, 0.25],
+  ] as const) {
+    steps.put(v(sx, elevation(sx, sz, profile) + 0.015, sz), tint('#9c9d8e'), v(sw, 0.075, sd), sa);
+  }
+  const stepMesh = steps.mesh(new T.CylinderGeometry(1, 1.08, 1, 7), new T.MeshStandardMaterial({ roughness: 0.95 }));
+  stepMesh.receiveShadow = true;
+  group.add(stepMesh);
   const stones=new Instances(), pads=new Instances();
   for(let i=0;i<100;i++){
     const a=i*2.4,r=.95+.14*Math.sin(i*8);
@@ -103,5 +152,5 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
     }
     koi.instanceMatrix.needsUpdate=true;
   }
-  return {group,swim};
+  return {group,swim,setLanternGlow(intensity:number){shojiMat.emissiveIntensity=intensity;}};
 }

@@ -117,14 +117,22 @@ export function habitat(profile:number,budget:Budget){
   const clouds=new T.Group();
   const cloud=new Shapes();
   for(let i=0;i<10;i++){
-    const p=polar(i*2.4,52,15+i%4);
+    const p=polar(i*2.4,54+i%3*5,14+i%4*1.8);
     for(let j=-2;j<=2;j++){
-      const g=new T.IcosahedronGeometry(1,1).scale(4,3-Math.abs(j),3).translate(p.x+j*3,p.y,p.z);
-      cloud.add(g,tint('#fffdf3'));
+      const g=new T.IcosahedronGeometry(1,1).scale(4.2,2.6-Math.abs(j)*.55,3.1).translate(p.x+j*3.1,p.y+(j===0?.8:0),p.z);
+      const pos=g.attributes.position;
+      const colors=[];
+      for(let k=0;k<pos.count;k++){
+        const shade=T.MathUtils.clamp((pos.getY(k)-p.y+2.5)/5.2,0,1);
+        colors.push(...tint('#b6c5dc').lerp(tint('#ffffff'),shade).toArray());
+      }
+      g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+      cloud.add(g,tint('#ffffff'));
       g.dispose();
     }
   }
-  clouds.add(new T.Mesh(cloud.geometry(),new T.MeshBasicMaterial({vertexColors:true})));
+  const cloudMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9});
+  clouds.add(new T.Mesh(cloud.geometry(),cloudMat));
   group.add(clouds);
-  return {group,relocate,step};
+  return {group,relocate,step,setCloudColor(hex:string){cloudMat.color.set(hex);}};
 }

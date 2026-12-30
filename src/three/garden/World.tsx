@@ -1,4 +1,5 @@
 import { lighting, type Atmosphere } from '../../engine/garden/light.ts';
+import { fireflies, skyDome } from './sky.ts';
 import { pond } from './pond.ts';
 import { reveal } from './reveal.ts';
 import { habitat } from './life.ts';
@@ -69,6 +70,16 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     scene.add(pool.group);
     return ()=>disposeGroup(pool.group);
   },[pool,scene]);
+  const dome=useMemo(()=>skyDome(Math.max(150,edge*4.5),climate),[edge,climate]);
+  useLayoutEffect(()=>{
+    scene.add(dome.mesh);
+    return ()=>{dome.mesh.removeFromParent();dome.mesh.geometry.dispose();dome.mesh.material.dispose();};
+  },[dome,scene]);
+  const motes=useMemo(()=>fireflies(profile,budget,climate),[profile,budget,climate]);
+  useLayoutEffect(()=>{
+    scene.add(motes.points);
+    return ()=>{motes.points.removeFromParent();motes.points.geometry.dispose();motes.points.material.map?.dispose();motes.points.material.dispose();};
+  },[motes,scene]);
   const life = useMemo(() => habitat(profile,budget), [profile,budget]);
   useLayoutEffect(() => {
     scene.add(life.group);
@@ -87,9 +98,13 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
   useLayoutEffect(()=>{
     const sun=light.current!;
     sun.position.copy(sun.target.position).add(v().fromArray(sky.position));
+    dome.update(atmosphere);
+    life.setCloudColor(sky.cloud);
+    pool.setLanternGlow(sky.lanternGlow);
+    gl.toneMappingExposure=sky.exposure;
     gl.shadowMap.needsUpdate=true;
     invalidate();
-  },[sky,gl,invalidate]);
+  },[sky,atmosphere,dome,life,pool,gl,invalidate]);
   const current = plants.find((p) => p.id === selected);
 
   useLayoutEffect(() => {
@@ -336,6 +351,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
     if (activeReveal.current?.step()) updateDetail(controls.target);
     pool.swim();
+    motes.step(sky.fireflies);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
     if (burst.current?.visible) {
       const age = (climate.value - burstStart.current) / 1.6;
@@ -439,7 +455,11 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
         shadow-camera-near={0.2}
         shadow-camera-far={60}
       />
-      {atmosphere==='Nighttime' && <pointLight position={[5.2,elevation(4,4,profile)+3.3,4]} intensity={19} color="#ffac4e" distance={8}/>}
+      {atmosphere==='Nighttime' && <>
+        <pointLight position={[6.28,elevation(6.28,0.72,profile)+1.05,0.72]} intensity={10} color="#ffc266" distance={10} decay={2}/>
+        <pointLight position={[3.84,elevation(3.84,7.22,profile)+1.05,7.22]} intensity={10} color="#ffc266" distance={10} decay={2}/>
+      </>}
+      {atmosphere==='Golden hour' && <pointLight position={[5.05,elevation(4,4,profile)+2.4,4]} intensity={2.4} color="#ffc266" distance={9} decay={2}/>}
       {current && <Marker tree={current} />}
     </>
   );
@@ -461,10 +481,9 @@ function World(props: Props) {
     <Canvas
       frameloop={matchMedia('(prefers-reduced-motion: reduce)').matches ? 'demand' : 'always'}
       shadows="percentage"
-      flat
       dpr={Math.min(devicePixelRatio,budget.dpr)}
       camera={{ fov: 44, near: 0.07, far: 180, position: [6, 10, 22] }}
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
     >
       <Scene {...props} auto={auto} setAuto={setAuto} />
     </Canvas>
