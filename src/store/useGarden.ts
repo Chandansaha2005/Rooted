@@ -1,3 +1,4 @@
+import { demo } from '../engine/garden/demo.ts';
 import { create } from 'zustand';
 import { GithubClient, GithubError } from '../services/github/client.ts';
 import { message, synchronize, type InventoryChanges } from '../services/github/sync.ts';
@@ -6,6 +7,7 @@ import { type GardenSnapshot, baseline, byLogin, lastGarden, saveGarden } from '
 
 interface GardenState {
   ready: boolean;
+  preview: () => void;
   garden?: GardenSnapshot;
   cached: boolean;
   changes?: InventoryChanges;
@@ -24,9 +26,22 @@ const storageWarning = 'Browser storage is unavailable. This update may disappea
 
 export const useGarden = create<GardenState>((set, get) => ({
   ready: false,
+  preview: () => {
+    if(location.search) history.replaceState(null,'',location.pathname+'?demo=1');
+    current?.abort();
+    set({ready:true, garden:demo, switching:false, cached:false, warning:undefined, changes:undefined, progress:undefined});
+  },
   switching: false,
   cached: true,
   hydrate: async () => {
+    if(get().ready) return;
+    const query=new URLSearchParams(location.search);
+    if(query.get('demo')==='1') return get().preview();
+    const shared=query.get('garden');
+    if(shared!==null) {
+      set({ready:true});
+      return get().connect(shared);
+    }
     try {
       const garden = await lastGarden();
       if (!get().ready) set({ garden, ready: true });
@@ -49,7 +64,10 @@ export const useGarden = create<GardenState>((set, get) => ({
     current = new AbortController();
     const { signal } = current;
     const login = parsed.data;
-    const same = login.toLowerCase() === get().garden?.profile.login.toLowerCase();
+    const query=new URLSearchParams(location.search);
+    if(query.has('demo') || (query.has('garden') && query.get('garden')!==login))
+      history.replaceState(null,'',location.pathname);
+    const same = get().garden !== demo && login.toLowerCase() === get().garden?.profile.login.toLowerCase();
     set({ warning: undefined, changes: undefined });
     let storageFailed = false;
     try {

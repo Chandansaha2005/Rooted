@@ -1,3 +1,4 @@
+import { tiers } from './quality.ts';
 import { expect, it } from 'vitest';
 import { Group, InstancedMesh, MeshLambertMaterial, PlaneGeometry, Ray, Texture } from 'three';
 import { describe, growth, species, stages } from './plant.ts';
@@ -136,4 +137,71 @@ it('releases shared GPU resources once and detaches retired detail groups', () =
   disposeGroup(detail);
   expect(disposed).toBe(5);
   expect(scene.children).toHaveLength(0);
+});
+
+it('pins ground cover to world cells and keeps shared geometry alive across eviction', async () => {
+  const { groundAssets, understory, retirePatch } = await import('../../three/garden/landscape.ts');
+  const assets = groundAssets({ value: 0 });
+  let releases = 0;
+  assets.grass.addEventListener('dispose', () => { releases++; });
+  const cell = () => understory(411, 2, -1, 75, assets, tiers.High);
+  const patch = cell();
+  const first = (patch.children[0] as InstancedMesh).instanceMatrix.array.slice(0, 32);
+  retirePatch(patch);
+  expect(releases).toBe(0);
+  const restored = cell();
+  expect((restored.children[0] as InstancedMesh).instanceMatrix.array.slice(0, 32)).toEqual(first);
+  retirePatch(restored);
+  assets.dispose();
+  expect(releases).toBe(1);
+});
+
+it('chooses a different focus angle when a foreground crown blocks the default view', async () => {
+  const {clearView} = await import('../../three/garden/grove.ts');
+  const root = v(), target = v(0,3,0);
+  const view = clearView(target,root,[],13,true);
+  const obstacle = dimensions(plant(), v(6,0,6));
+  const clear = clearView(target,root,[obstacle],13,true);
+  expect(clear.distanceTo(view)).toBeGreaterThan(3);
+  expect(clear.distanceTo(target)).toBeCloseTo(13);
+});
+
+it('seeds independent flights and lands before a new journey', async () => {
+  const {flight} = await import('./flight.ts');
+  const a=flight(312,false),b=flight(312,false),c=flight(313,false);
+  expect(a(0)).not.toEqual(c(0));
+  const states = new Set<boolean>();
+  for(let i=0;i<250;i++){
+    const pose=a(.1);
+    expect(pose).toEqual(b(.1));
+    states.add(pose.resting);
+    if(pose.resting) expect(pose.lift).toBe(0);
+  }
+  expect(states.size).toBe(2);
+});
+
+it('anchors temporary germination to the root and stops when the reveal finishes', async () => {
+  const { reveal } = await import('../../three/garden/reveal.ts');
+  const clock = { value: 12 };
+  const tree = dimensions(plant(),v(4,2,3));
+  const effect = reveal([tree],v(),clock,tiers.Low,{newlyListed:[tree.id],starDeltas:[]})!;
+  const branch = effect.group.children[0];
+  expect(effect.step()).toBe(false);
+  expect(branch.scale.y).toBeLessThan(.1);
+  expect(branch.localToWorld(tree.root.clone()).distanceTo(tree.root)).toBeLessThan(.001);
+  clock.value += 2;
+  expect(effect.step()).toBe(true);
+  expect(branch.scale.y).toBe(1);
+  disposeGroup(effect.group);
+  expect(reveal([tree],v(),clock,tiers.Low,{newlyListed:[],starDeltas:[]})).toBeUndefined();
+});
+
+it('keeps the pond outside planted slots and below the bank',async()=>{
+  const {elevation,pondLevel,shore}=await import('./layout.ts');
+  for(let profile=1;profile<=100;profile++){
+    const layout=extendLayout(profile,Array.from({length:25},(_,i)=>i+1));
+    expect(layout.slots.every(p=>shore(p.x,p.z)>1)).toBe(true);
+    expect(elevation(4,4,profile)).toBeLessThan(pondLevel(profile));
+    expect(elevation(4,7.3,profile)).toBeGreaterThan(pondLevel(profile));
+  }
 });

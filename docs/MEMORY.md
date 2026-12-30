@@ -1,16 +1,46 @@
-# ROOTED. — P2.1 and P2.2 handoff · 2026-12-30
+# ROOTED. — P4.2 and P5.1 handoff · 2026-12-30
 
-PIVOT-01 was approved at `57f393c`. Checkpoint `dfbbe65` preserves the stabilized P1.6 prototype separately. Keep its R3F scene, ginkgo geometry, camera, animation pools, controls, fonts and persistence code available for reuse. The garden entry point no longer mounts the financial UI or opens its database.
+Work continues on `work` in Chandansaha2005/Rooted. Preserve PIVOT-01 `57f393c`, P1.6 `dfbbe65`, P2 `6c2c2d9` and the P4.1 checkpoint `ae34a3c`. Keep local checkpoints and push verified milestones to that branch without rewriting history.
 
-## Running slice
+## Working experience
 
-- Enter a public **user** login. The app loads an owned public repository inventory before checking histories. Search, expand a row, follow GitHub links, refresh, cancel or switch accounts. Reopening the app restores the last local snapshot. The ginkgo illustration is decorative. There is no rendered garden yet.
-- Read [architecture](ARCHITECTURE.md) and `src/services/github/model.ts` before connecting the world. Key placement by profile and repository IDs. Use the stable seed for variation. Treat null history as unknown and a stale observation as dated. The inventory completeness flag is separate from history coverage.
-- `useGarden` coordinates the public REST client and the separate Dexie database `rooted_public_gardens`. A failed page cannot replace a complete list. Manual refresh compares inventories, prioritizes new or changed projects and rotates through pending history checks. There is no login token, polling or private scope.
-- Typecheck, Oxlint, 46 Vitest tests, production build and fixture Chromium checks passed. A live production-preview lookup of octocat resolved eight public repositories and eight counts. See [testing](TESTING.md) for evidence and limits.
+Enter a public user login to explore the shared garden. Tap a crown or use **Find a tree**, press Enter on a search or expand a repository and choose **Focus tree**. Drag to orbit, right-drag or use two fingers to pan, scroll or pinch to zoom. Close focus to return to overview. Select the profile to refresh or switch accounts. The list also works without WebGL.
+
+- P2 supplies the public inventory, per-branch history evidence and quota-aware refresh. No privileged credentials. Incomplete discovery preserves older results. Use the separate Dexie garden database. Keep the pre-pivot financial store isolated.
+- `src/engine/garden` derives seven growth stages, nine species, age, dormancy and bounded fruit. Unknown history is a closed silver bud. A confirmed zero is a seed. Cached counts retain their dated stage.
+- `gardenDb.ts` saves the versioned layout with each inventory. Reserve unavailable IDs. Never use display names, seeds or array indices for identity.
+- `src/three/garden` builds a single R3F world. Tapered limbs, folded leaves, bark grain, terrain and foliage are procedural. Nearby plants have detailed crowns, distant plants use shared silhouettes. Ground cover stays fixed in reusable world cells. Wind, focus and bounded sync cues respect reduced motion.
+- See [testing](TESTING.md) for automated checks and live evidence. Public octocat and Chandansaha2005 both loaded in Chromium. Physical mobile performance, hosting and challenge submission remain unverified.
+
+## P4.2 and P5.1
+
+- Graphics settings persist Auto, Low, Medium or High per origin. The Canvas owns DPR. Preserve slots when moving between tiers. Search provides an alternative to approximate picking and the focus camera checks nearby crowns.
+- Butterflies visit flowers and birds land near the trail. See `flight.ts` for independent phase clocks and `life.ts` for the bounded instanced habitat. Keep these separate from repository evidence.
+- Sync reveals use the previous verified tip, first confirmed nonempty history, newly listed IDs or positive star deltas. The direct parent rule intentionally skips ambiguous lineage. Avoid replaying past events on launch.
+- Recovered baseline and new screenshots are under `/workspace/P5` outside Git. See [testing](TESTING.md) for software rendering results. Real mobile GPU validation, occlusion in very dense gardens, deployment and challenge submission remain open.
 
 ## Next
 
-**P3.1** — Implement a pure, versioned repository-to-plant descriptor using the [growth table](PRODUCT.md) and [species plan](WORLD_ENGINE.md). Cover unknown, stale, empty, renamed, archived and forked projects, all seven stage boundaries, bounded fruit and deterministic variation. Start with Golden Ginkgo, Emerald Willow and Wildwood. Keep scene construction separate.
+**Release rehearsal.** Test a production build on a physical phone and laptop. Confirm touch focus and tier stability using the public 32-project profile, measure animation frame times and check hosting, font notices and Embarko requirements before deploying. The supplied deadline is 31 December 2026, 23:59 IST.
 
-The supplied deadline is 31 December 2026, 23:59 IST. Public rate limits can leave histories pending. Device performance, deployed-host access, Embarko rules and release remain unverified. Keep GATUR out of distribution pending licensing and review historical font exposure before repository publication.
+## P5.2 and P6 checkpoints
+
+- P6 static candidate includes a branded card and font notices. Splitting Fiber left a 927 kB lazy chunk, so keep the original lazy bundle. Hosting remains unverified.
+
+- P5.2 replaces repeating terrain and conifers with layered noise, shaded ridges, clustered broadleaves, flower colonies and soft PCF lighting. Existing horizontal slots are unchanged.
+
+- P5.2 uses a generated foliage atlas, warm edge light, bark bump and wind, plus up to 38 lateral segments per detailed plant. Nine distinct blade shapes and reveal tests pass.
+
+- P6 adds a quota-independent nine-species demo and responsive repository and focus sheets. Chromium verified zero demo API calls, no demo links and clean reload.
+
+- P6 supports public and demo query links, clipboard, native share when available and branded PNG export. Chromium verified direct loading, invalid routes, demo isolation, copying and export. Native OS sharing remains unverified.
+
+- P6 adds frame time and quality diagnostics only to development and diagnostic builds. Auto promotion now requires four fast intervals. Verified 67 tests and production exclusion.
+
+- P5.2 adds an instanced timber bridge, pond basin, transparent ripples, shore stones, lily pads and bounded koi. Verified 68 tests including planting clearance for 100 profiles.
+
+- P5.2 adds persisted light presets, High pond-floor caustics, sky tint, bridge light and banking wildlife. Captured morning, daylight, golden hour and night. The animation clock respects reduced motion.
+
+- After the live capture showed polygon fans at distance, replaced them with cached species sprays. Verified the new 32-project fixture, type checking, 68 tests, lint and build.
+
+- Updated the Chromium picking regression for the lower camera. The run selected both Golden Ginkgo and Cherry Blossom and verified the Orchard share URL before refresh.

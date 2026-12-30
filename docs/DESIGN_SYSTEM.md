@@ -4,7 +4,7 @@ PIVOT-01’s art amendment governs the environment. Aim for the richness of a st
 
 ## Connection screen
 
-Use the original AI-generated ginkgo illustration in `src/assets/ginkgo.webp` as decorative cover art. It represents no specific account or measured growth. The custom leaf mark, quiet green controls, Archivo Black and Inter frame one username field. The searchable collection exposes each project’s history status before the 3D world is implemented. Keep this list available as a keyboard-accessible selection surface.
+Use the original AI-generated ginkgo illustration in `src/assets/ginkgo.webp` as decorative cover art. It represents no specific account or measured growth. The custom leaf mark, quiet green controls, Archivo Black and Inter frame one username field. The searchable collection exposes each project’s history status alongside the 3D world. Keep this list available as a keyboard-accessible selection surface.
 
 ## Environmental art
 
@@ -31,3 +31,13 @@ Use cinematic directional lighting, sky fill, natural contact shadows and atmosp
 - Target 44px touch controls, visible focus, safe-area insets, dynamic viewport height and keyboard-safe forms. In short landscape keep controls reachable beside the world. Reduced motion replaces camera flights and bursts with immediate state changes.
 
 Review actual screenshots and interactions using [TESTING](TESTING.md). Species, material budgets and simulation belong in [WORLD_ENGINE](WORLD_ENGINE.md).
+
+P4.2 evaluates up to 16 camera directions against nearby crowns per focus. Direct hits outrank grazing canopy edges. Enter in repository search focuses the exact match or the first result. Search remains available for fully obscured roots.
+
+P4.2 uses a broken ochre trail edge, changing meadow greens across the slope, deeper bark grain, warm directional highlights, and small mushroom colonies beside mossy stones. All geometry and surface patterns are generated locally.
+
+Single-repository overview follows the persisted root and measured crown dimensions, including a lone survivor in a previously larger garden.
+
+P5.2 uses curved instanced leaves with a procedural nine-cell mask atlas. Rounded edges, veining and five-petal cherry blossoms carry surface detail. A small warm grazing-light contribution suggests transmission. Species-specific curl and bounded lateral forks vary silhouettes without replacing commit stages.
+
+The repository index is an ivory side sheet on desktop and a safe-area bottom sheet on phones. It pairs species labels with language, uses a pinned search field and reveals metadata on demand. The arboretum has no GitHub links and always identifies simulated activity.

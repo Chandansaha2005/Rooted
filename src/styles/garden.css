@@ -239,3 +239,70 @@ button.paper:hover {
     display: none;
   }
 }
+.garden .graphics button[aria-pressed] {
+  display:block; width:100%; min-height:55px; padding:10px 15px; text-align:left; border-radius:12px;
+}
+.graphics small {display:block; font-size:12px; font-weight:400}
+.graphics [aria-pressed=true] {background:#174e38; color:white}
+.graphics [aria-pressed=false]:hover {background:#e8efd9}
+@media (max-width:360px) { .garden-nav {gap:5px} .garden .browse {padding:0 11px} }
+
+.rooted .demo-link {margin:8px auto 0}
+.garden .connect-real {padding:13px 19px}
+.garden dialog.index, .garden dialog.graphics {
+  background:#f9f8ee;
+  box-shadow:0 22px 80px #081d2440;
+  scrollbar-color:#94ac8c transparent;
+  scrollbar-width:thin;
+  overscroll-behavior:contain;
+}
+.garden dialog.index {
+  margin:auto var(--inset) auto auto;
+  width:min(424px,94vw);
+  max-height:calc(100dvh - var(--top) - var(--bottom));
+  border-radius:28px;
+  padding:0 20px 24px;
+}
+.garden .index::backdrop {background:#0d291e36}
+.garden .index .dismiss {z-index:3}
+.garden .index .toolbar {padding:10px 42px 14px 0; border:none; justify-content:space-between}
+.garden .index .collection h1 {letter-spacing:-.06em;line-height:1.08}
+.garden .index .collection h2 {font-size:18px;margin-top:20px}
+.garden .index .search {position:sticky;top:6px;z-index:2;background:#f1f3e7;box-shadow:0 -10px 0 5px #f9f8ee}
+.index .entry summary {min-height:66px;gap:7px}
+.index .entry[open] {background:#e9efdf;border-radius:18px;border-color:transparent;padding:0 10px;margin:0 -10px}
+.index .entry-info {padding-left:4px}
+.index .entry-info .plain, .focus-panel a {background:#174e38;color:white;border-radius:24px;padding:0 17px;margin-top:9px;min-height:44px;justify-content:center}
+.index .metric {font-variant-numeric:tabular-nums;gap:3px}
+.index .entry[open] .fold {transform:rotate(180deg)}
+.sprig {width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#dce9cb;color:#365938;flex:none}
+.sprig[data-kind=HTML], .sprig[data-kind=Java] {background:#ffded7;color:#953a42}
+.sprig[data-kind=JavaScript], .sprig[data-kind=Rust] {background:#ffe8b8;color:#915414}
+.sprig[data-kind=TypeScript],.sprig[data-kind=CSS],.sprig[data-kind="C++"] {background:#e4e2fc;color:#554492}
+.garden .focus-panel {background:#f9f8ee;scrollbar-width:thin}
+.focus-panel .numbers {padding-block:10px;border-block:1px solid #dce3d3;font-variant-numeric:tabular-nums}
+.focus-panel .numbers span:nth-child(2) svg {color:#a96f08;fill:#ffdb77}
+@media (max-width:580px) {
+ .garden dialog.index {margin:auto 0 0;width:100vw;max-width:none;max-height:83dvh;padding:6px 16px max(20px,env(safe-area-inset-bottom));border-radius:25px 25px 0 0}
+ .index .entry small {font-size:11px}
+ .index .metric {font-size:11px}
+ .index .entry summary {gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .garden dialog[open],.garden .focus-panel,.entry[open] .entry-info,.garden .viewport {animation:arrive .26s ease-out}
+ .garden .paper,.fold {transition:transform .18s}
+ .garden button.paper:active {transform:scale(.965)}
+ @keyframes arrive {from{opacity:0;translate:0 12px}}
+}
+.share input {width:100%;margin-block:18px;padding:12px;border:1px solid #c7cfc0;border-radius:12px}
+.share .primary {margin-bottom:8px}
+.share input:focus-visible {outline:2px solid #256c51}
+@media(max-width:420px) {
+ .garden-nav .round {height:44px;width:44px}
+ .garden-nav {gap:6px;left:4px;right:4px}
+ .garden .browse {gap:5px;padding:0 10px;height:46px;font-size:13px}
+ .garden .browse span {margin:0;padding:3px 6px}
+}
+.graphics h3 {margin:16px 0 8px;font-size:19px;letter-spacing:-.045em}
+.graphics .lighting {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.garden .lighting button[aria-pressed] {min-height:44px;padding:8px;text-align:center;font-size:13px;border:1px solid #cad8bb}

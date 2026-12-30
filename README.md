@@ -3,13 +3,17 @@
 
 Your code. Your forest.
 
-ROOTED will turn a developer’s GitHub profile into one explorable 3D garden. Each repository grows in a stable location. Commits shape maturity, programming language shapes the species and stars bring golden fruit.
+ROOTED turns a developer’s GitHub profile into one explorable 3D garden. Each repository grows in a stable location. Commits shape maturity, programming language shapes the species and stars bring golden fruit.
 
 **Simple functionality. Complex beauty.**
 
 ## What runs today
 
-Enter a public GitHub username such as `octocat` and choose **Find repositories**. Search the owned repository list, expand a project for details and refresh or switch profiles. The last snapshot for each account stays in this browser’s IndexedDB. GitHub quotas may require multiple refreshes. Unknown counts remain distinct from empty repositories. Repository growth and the 3D garden are next.
+Enter a public GitHub username such as `octocat` and choose **Find repositories**. Tap a tree to focus it, or use **Find a tree** to search. Drag to orbit, right-drag or use two fingers to pan, scroll or pinch to zoom. The profile menu opens the searchable list and account switcher. WebGL failures leave that list available.
+
+The last public snapshot and layout for each profile stay in this browser’s IndexedDB. GitHub quotas may require multiple refreshes. An unknown count shows a closed silver bud. Only confirmed empty repositories get a seed.
+
+Use the sliders beside **Find a tree** to choose Auto, Low, Medium or High. Enter in search focuses the exact or first matching name. Birds and butterflies move independently. System reduced motion pauses ambient animation and camera flights.
 
 ## Local setup
 

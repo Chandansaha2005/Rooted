@@ -1,6 +1,6 @@
 # ROOTED. — PIVOT-01 roadmap
 
-The supplied Embarko deadline is **31 December 2026, 23:59 IST**. This roadmap supersedes all earlier phase assignments. PIVOT-01 is approved and P2.1–P2.2 are implemented. See [MEMORY](MEMORY.md) for existing code.
+The supplied Embarko deadline is **31 December 2026, 23:59 IST**. This roadmap supersedes all earlier phase assignments. PIVOT-01 is approved and P2 through P5.1 have working slices. See [MEMORY](MEMORY.md) for existing code.
 
 ## Shortest working path
 
@@ -10,13 +10,15 @@ Connect the smallest pieces of P2, P3 and P4 before completing any one subsystem
 |---|---|---|
 | PIVOT-01 · Approved | Migrate product, art direction, architecture, tests and release plan. Preserve P1 work | Documentation-only checkpoint reviewed and approved before coding |
 | P2.1–P2.2 · Implemented | Public lookup, paginated inventory, normalized IDs, default-branch counts, budgeted enrichment, persistent snapshots and comparisons | Real lookup plus fixture tests for empty, partial, offline, renamed and rate-limited results. Refresh cannot erase prior positions or invent changes |
-| P3 · Metaphors and species | Central mappings, seven configurable stages, continued bounded growth, star fruit and language registry | Start with Golden Ginkgo, Emerald Willow and Wildwood. Verify distinct silhouettes, deterministic identity and stage boundaries. Complete the remaining species as time permits |
-| P4 · Continuous garden | One canvas, connected terrain, stable slots, trails, vegetation, picking, overview and focus | New plants fit without moving established roots. Touch and keyboard focus work in the same scene. Dense collections stay navigable |
-| P5 · Living world | Painted surfaces, natural lighting, wind, wildlife, petals, blooms, fruit and atmosphere | Demonstrate autonomous life and reduced motion. Expand toward dynamic weather, day/night, additional animals, optional water, sound and haptics |
+| P3 · Implemented | Central mappings, seven configurable stages, continued bounded growth, star fruit and language registry | Start with Golden Ginkgo, Emerald Willow and Wildwood. Verify distinct silhouettes, deterministic identity and stage boundaries. Complete the remaining species as time permits |
+| P4.1 · Implemented | One canvas, connected terrain, stable slots, trails, vegetation, picking, overview and focus | New plants fit without moving established roots. Touch and keyboard focus work in the same scene. Dense collections stay navigable |
+| P4.2 · Implemented | Tier budgets, camera sight lines, direct search and terrain polish | Chromium fixtures and quality comparisons. Real-device validation is pending |
+| P5.1 · Implemented | Seeded birds and butterflies, motion pools and evidence-based reveals | Independent phase tests, scene captures and sync fixtures |
+| P5.2 · Later simulation | Painted surfaces, natural lighting, wind, wildlife, petals, blooms, fruit and atmosphere | Demonstrate autonomous life and reduced motion. Expand toward dynamic weather, day/night, additional animals, optional water, sound and haptics |
 | P6 · Release | Public image sharing if feasible, performance tuning, quality options, accessibility, cross-device checks and Embarko release | Document device measurements, rights and privacy review, verified public URL, demo and submission confirmation |
 
 ## Deadline cuts
 
 Protect live public lookup, honest coverage, shared terrain, commit-driven structure, distinct species, star feedback, stable placement, focus, refresh, basic life and a verified deployment. Label unmapped species as fallback while coverage is incomplete. Reduce scope first on authenticated access, webhook or local integrations, secondary metaphors, advanced simulation, water, sound and image export. Keep advanced art and world requirements in the product plan even if deferred from the demo.
 
-**Next task — P3.1.** Map the validated public snapshot into deterministic plant descriptors. Test unknown and stale counts, seven growth stages, stable seeds, language selection and bounded fruit before connecting the renderer.
+**Next task — P6 release rehearsal.** Check the production build on real mobile and laptop GPUs, measure a repeatable focus route, verify deployment rules and prepare the public demo before expanding wildlife or weather. No automatic merge or deployment.

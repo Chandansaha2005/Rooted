@@ -1,6 +1,6 @@
 # ROOTED. — Architecture
 
-P2 implements the public REST client, normalization, synchronization, persistence and connection UI. The world and sharing sections describe future work.
+P2 implements the public REST client, normalization, synchronization, persistence and connection UI. P3 and P4.1 implement the metaphor engine and the first shared world. P4.2 adds quality budgets and P5.1 adds a local habitat driven by the shared scene clock. Sharing remains planned.
 
 ## Inventory and transition
 
@@ -42,6 +42,12 @@ The P2 entry point isolates the financial prototype. Its complete prior shell re
 
 `gardenDb.ts` writes a validated snapshot and active profile ID together in `rooted_public_gardens` v1. It saves discovered inventory before enrichment and again after checks. A complete inventory can contain stale or unknown histories. A failed page leaves a previous complete inventory intact. First-time partial inventories are labeled. Compare complete lists by ID to expose newly listed IDs and net star changes. The first sync produces no deltas. One abort controller per sync guards UI updates and writes. Browser storage is local to the origin. There is no offline app shell or cross-tab writer coordination.
 
+## P3 and P4.1 data flow
+
+The storage layer extends the public snapshot with a separate versioned layout. On first save of an older P2 record, allocate its prior IDs before newcomers. Save the inventory, layout and active ID in one transaction. New IDs append to seeded square rings and existing slots remain reserved. Layout history belongs to the browser origin.
+
+Pure descriptors feed a lazy-loaded R3F scene. Pick against crown and trunk bounds or select the same ID from the searchable list. Rebuild detail around the camera target after eight world units. On new inventory comparisons, cue only confirmed new listings or net star gains with up to 48 points. A changed history reconciles geometry without claiming a push.
+
 ## Snapshot and change rules
 
 | User-facing state | Meaning |
@@ -60,3 +66,7 @@ Commit a validated inventory and placement changes atomically. Track enrichment 
 Public username lookup is the P2 path. Validate browser CORS, pagination headers, unauthenticated quotas and deployed-host behavior early. If blocked, show the precise condition and labeled cached or demo alternatives. Never embed privileged tokens in Vite variables, bundles, logs, IndexedDB or URLs.
 
 Defer authentication unless a secure server, callback hosting, permissions and review time are verified. A future GitHub App or OAuth service should enforce least privilege, server-side token storage, session isolation, revocation and verified webhook delivery. Partition private data by authenticated user and access scope. Purge inaccessible private caches on revocation or sign-out. Exclude private metadata, derived visuals and layouts from public sharing absent explicit authorization. The first exporter is public-only.
+
+P5.1 recognizes a verified growth transition only when the previous nonempty tip is a direct parent of the new tip with a larger count, or a confirmed empty branch gains history. Unknown history, branch switches and deeper unverified ancestry reconcile silently. New listings and net star gains use the complete-list comparison. A transient reveal isolates at most four nearby trees for 1.45 seconds before rebatching. Milestones get a larger growth transition. No persisted event log is replayed on startup.
+
+The in-memory arboretum uses negative presentation IDs. It bypasses the client and persistent store. Never submit demo records to the sync service or represent them as measured GitHub history.

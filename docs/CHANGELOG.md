@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-30 — P4.2 and P5.1
+- Established mandatory verified Git checkpoints on work. Preserved `ae34a3c`.
+- Added Auto, Low, Medium and High modes with persistent DPR budgets. Refined search, overlap selection, focus angles and single-tree framing.
+- Refined trail blending, grain, lighting, fruit highlights and mushroom colonies. Added seeded butterfly and bird behavior, airborne foliage and moving clouds.
+- Added bounded germination, growth, milestone and fruit cues for comparable observations. Added camera, flight, growth, graphics and sync regression coverage.
+
+## 2026-12-30 — P3 + P4.1 · Interactive garden
+- Preserved the recovered implementation at `78c860e` on `work`. Added seven growth stages, nine botanical species, star fruit, age, archive dormancy and explicit pending and cached history.
+- Integrated persistent placement, continuous textured terrain, wind, vegetation, orbit controls, picking, focused details, refresh cues and an accessible repository fallback.
+- Anchored ground cover to nine adjacent cells sharing GPU assets. Retain overlapping cells on pan, release retired instance buffers and attach fruit to stems.
+- Added deterministic geometry, placement and disposal tests and Chromium coverage for interaction, refresh, large inventories and WebGL recovery.
+
 ## 2026-12-30 — P2.1 and P2.2 · GitHub connection
 - Preserved the approved PIVOT-01 checkpoint `57f393c` and saved P1.6 separately at `dfbbe65`. Replaced the financial entry flow with public username lookup, a searchable repository collection, progress, cancellation, refresh and profile switching.
 - Added validated public inventory, stable seeds, per-branch commit observations, quota-aware scheduling, incremental comparisons and isolated persistent snapshots. Retained the legacy database and rendering modules.
@@ -47,3 +59,25 @@ The entries below describe earlier work. References to future phases and previou
 
 ## Entry template
 Date / phase — actual change summary; changed files; verification results; known limitations. Do not log planned features as shipped.
+
+## P5.2 and P6 checkpoints
+
+- P6 static candidate includes a branded card and font notices. Splitting Fiber left a 927 kB lazy chunk, so keep the original lazy bundle. Hosting remains unverified.
+
+- P5.2 replaces repeating terrain and conifers with layered noise, shaded ridges, clustered broadleaves, flower colonies and soft PCF lighting. Existing horizontal slots are unchanged.
+
+- P5.2 uses a generated foliage atlas, warm edge light, bark bump and wind, plus up to 38 lateral segments per detailed plant. Nine distinct blade shapes and reveal tests pass.
+
+- P6 adds a quota-independent nine-species demo and responsive repository and focus sheets. Chromium verified zero demo API calls, no demo links and clean reload.
+
+- P6 supports public and demo query links, clipboard, native share when available and branded PNG export. Chromium verified direct loading, invalid routes, demo isolation, copying and export. Native OS sharing remains unverified.
+
+- P6 adds frame time and quality diagnostics only to development and diagnostic builds. Auto promotion now requires four fast intervals. Verified 67 tests and production exclusion.
+
+- P5.2 adds an instanced timber bridge, pond basin, transparent ripples, shore stones, lily pads and bounded koi. Verified 68 tests including planting clearance for 100 profiles.
+
+- P5.2 adds persisted light presets, High pond-floor caustics, sky tint, bridge light and banking wildlife. Captured morning, daylight, golden hour and night. The animation clock respects reduced motion.
+
+- After the live capture showed polygon fans at distance, replaced them with cached species sprays. Verified the new 32-project fixture, type checking, 68 tests, lint and build.
+
+- Updated the Chromium picking regression for the lower camera. The run selected both Golden Ginkgo and Cherry Blossom and verified the Orchard share URL before refresh.

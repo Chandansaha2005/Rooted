@@ -47,7 +47,7 @@ export const habits: Record<Species, Habit> = {
     tier: 0.21,
   },
   Java: {
-    palette: ['#92113c', '#ed2735', '#ff8736'],
+    palette: ['#802144', '#ce4036', '#ff9953'],
     spread: 1,
     height: 0.97,
     girth: 0.94,
@@ -67,7 +67,7 @@ export const habits: Record<Species, Habit> = {
     tier: 0.32,
   },
   HTML: {
-    palette: ['#c94679', '#ff8eae', '#fff2df'],
+    palette: ['#d15480', '#ffaec2', '#fff4ea'],
     spread: 1.04,
     height: 0.87,
     girth: 1.03,
@@ -227,17 +227,72 @@ const outlines: Record<Species, [number, number][]> = {
     [-0.35, 0.4],
   ],
 };
+// Paint a padded, mipmapped atlas once. The leaf bends across the midrib
+// while the alpha cutout carries fine serrations, petal notches and veins.
+const kinds = Object.keys(outlines) as Species[];
+let atlas: HTMLCanvasElement | undefined;
+export function foliageMap() {
+  if (!atlas) {
+    atlas=document.createElement('canvas');
+    atlas.width=atlas.height=384;
+    const ctx=atlas.getContext('2d')!;
+    kinds.forEach((kind,i)=>{
+      ctx.save();
+      ctx.translate(64+i%3*128,116+Math.floor(i/3)*128);
+      ctx.scale(100,-100);
+      if (kind==='HTML') {
+        ctx.translate(0,.5);
+        for (let k=0;k<5;k++) {
+          ctx.rotate(tau/5);
+          const petal=ctx.createRadialGradient(0,0,.02,0,0,.5);
+          petal.addColorStop(0,'#ae4158');
+          petal.addColorStop(.53,'#ffe9e0');
+          petal.addColorStop(1,'#ffffff');
+          ctx.fillStyle=petal;
+          ctx.beginPath();
+          ctx.moveTo(0,0);
+          ctx.bezierCurveTo(-.43,.26,-.19,.6,0,.435);
+          ctx.bezierCurveTo(.19,.6,.43,.26,0,0);
+          ctx.fill();
+          ctx.fillStyle='#ffe986';
+          ctx.beginPath(); ctx.arc(0,.08,.023,0,tau); ctx.fill();
+        }
+      } else {
+        const grad=ctx.createLinearGradient(0,0,0,1);
+        grad.addColorStop(0,'#799478'); grad.addColorStop(.7,'#faf7da'); grad.addColorStop(1,'white');
+        ctx.fillStyle=grad;
+        const loop=outlines[kind];
+        ctx.beginPath(); ctx.moveTo(0,0);
+        loop.forEach(([x,y],k)=>{
+          const [a,b]=loop[(k+1)%loop.length];
+          const smoothing=kind==='Java'?.17:.42;
+          const [px,py]=loop[(k+loop.length-1)%loop.length];
+          ctx.lineTo(x+(px-x)*smoothing,y+(py-y)*smoothing);
+          ctx.quadraticCurveTo(x,y,x+(a-x)*smoothing,y+(b-y)*smoothing);
+        });
+        ctx.closePath(); ctx.fill(); ctx.clip();
+        ctx.lineWidth=.013; ctx.strokeStyle='rgba(255,255,215,.56)';
+        ctx.beginPath();
+        for(let k=-4;k<=4;k++) {
+          ctx.moveTo(0,kind==='JavaScript'?0:.14*Math.abs(k));
+          ctx.lineTo(.14*k,kind==='JavaScript'?1:.55+.13*Math.abs(k));
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+  return new T.CanvasTexture(atlas);
+}
+
 export function blade(kind: Species) {
-  const shape = new Shapes();
-  const points = outlines[kind].map(([x, y]) => v(x, y, -0.18 * y * y));
-  for (let i = 0; i < points.length; i++) {
-    shape.triangle(
-      points[i],
-      points[(i + 1) % points.length],
-      v(0, 0.43, 0.075),
-      tint('#ffffff', 0.91 + 0.31 * points[i].y),
-      tint('#dddddd'),
-    );
+  const shape=new Shapes(), index=kinds.indexOf(kind);
+  for(let j=0;j<=2;j++) for(let i=0;i<=2;i++) {
+    const x=i-1,y=j/2;
+    const form=habits[kind];
+    const p=v(.64*x,y,form.lean*(1-x*x)-(.18+form.arc)*y*y+form.tier*x*y*.22);
+    const id=shape.vertex(p,tint('#ffffff',.92+.24*y), (index%3+i/2)/3,1-(Math.floor(index/3)+1-y)/3);
+    if(i && j) shape.quad(id-4,id-3,id,id-1);
   }
   return shape.geometry();
 }
@@ -320,8 +375,20 @@ export function growTree(
       bark,
     );
   }
+  // Main stem and two primary orders are always stable. Add tapered lateral
+  // shoots only to mature crowns, spending at most 38 extra segments per plant.
+  let remaining = Math.min(38,Math.floor(detail*stage*7));
+  function fork(at:T.Vector3, a:number, length:number, depth:number) {
+    if (depth<1 || remaining<=0) return;
+    remaining--;
+    const lift = kind==='Python' ? -.58 : kind==='CSS' ? 1.3 : .48+form.arc;
+    const end=at.clone().add(polar(a,length,length*lift));
+    limb(wood,[at,at.clone().lerp(end,.53).add(polar(a+1.57,length*.17,.025)),end],length*.086,bark);
+    fork(end,a+.68,length*.64,depth-1);
+    fork(end,a-.82,length*.57,depth-1);
+  }
   const branches = 2 + stage * 2;
-  const sockets: T.Vector3[] = [];
+  const sockets: { anchor: T.Vector3; at: T.Vector3 }[] = [];
   const cluster = (center: T.Vector3, a: number, index: number, scale: number) => {
     const rand = createSeededRandom(seed + 1721 * (index + 1));
     const size = (0.24 + width * 0.245) * scale;
@@ -339,12 +406,12 @@ export function growTree(
         value < 0.5
           ? palette[0].clone().lerp(palette[1], value * 2)
           : palette[1].clone().lerp(palette[2], value * 2 - 1);
-      const length = size * (0.35 + 0.38 * rand()) * (detail < 1 ? 1.16 : 1);
+      const length = size * (0.38 + 0.39 * rand()) * (detail < 1 ? 1.16 : 1);
       const tilt = kind === 'CSS' ? rand() * 0.48 : 1.1 - 0.66 * y + 0.64 * rand();
       leaves.put(
         pivot,
         c.multiplyScalar(light),
-        v(length * 1.16, length, length),
+        v(length * (kind === "HTML" ? 1 : 1.16), length, length),
         -u + Math.PI / 2,
         tilt,
         rand() * 1.9 - 0.95,
@@ -368,7 +435,7 @@ export function growTree(
         }
       }
     }
-    sockets.push(center.clone().add(polar(a, size * 0.79, -size * 0.66)));
+    sockets.push({ anchor: center, at: center.clone().add(polar(a, size * 0.79, -size * 0.66)) });
   };
 
   cluster(trunk(0.83), angle, 0, 1.04);
@@ -400,43 +467,72 @@ export function growTree(
         radius * 0.23,
         bark,
       );
+      fork(tip,b+.5,reach*.23,Math.max(0,Math.floor((stage-2)*detail)));
       cluster(tip, b, 2 + i * 3 + j, 0.78);
     }
   }
   for (let i = 0; i < p.fruits; i++) {
-    const at = sockets[1 + (i % (sockets.length - 1))];
+    const { anchor, at } = sockets[1 + (i % (sockets.length - 1))];
+    const bend = at.clone().lerp(anchor, 0.22);
+    bend.y += 0.1;
+    limb(wood, [anchor, bend, at], 0.018, bark);
     const r = 0.085 + 0.102 * m;
     fruit.put(at, tint('#ffb007'), v(r, r * 1.08, r));
   }
 }
 
-// An instanced, folded crown silhouette for distant trees. Each species retains
-// its spread, tier spacing and palette while individual leaves drop out.
-export function distant(kind: Species) {
-  const shapes = new Shapes();
-  const form = habits[kind];
-  const palette = form.palette;
-  const random = createSeededRandom(kind.charCodeAt(0));
-  limb(shapes, [v(0, -0.05, 0), v(0.06, 0.34, 0.03), v(0, 0.88, 0)], 0.058 * form.girth, tint('#713f26'), true);
-  for (let i = 0; i < 7; i++) {
-    const a = 2.4 * i;
-    const center = polar(a, i === 6 ? 0 : 0.27 - i * 0.022, 0.85 - (1 - i / 6) * form.tier);
-    const top = center.clone().add(v(0, 0.18, 0));
-    const start = v(0.03, form.fork + 0.035 * i, 0);
-    shapes.triangle(start.clone().add(v(-0.03, 0, 0)), start.clone().add(v(0.03, 0, 0)), center, tint('#734530'));
-    for (let j = 0; j < 14; j++) {
-      const u = j * 2.4;
-      const pos = center.clone().add(polar(u, 0.14, random() * 0.15 - 0.075));
-      const tip = pos.clone().add(polar(u, 0.15, 0.1 * (random() - 0.4)));
-      const across = polar(u + 1.57, 0.09, 0);
-      shapes.triangle(pos.clone().sub(across), pos.clone().add(across), tip, tint(palette[1]), tint(palette[2]));
+// Bake small sprays from the same painted leaves for distant crowns.
+// Crossed curved sprays retain negative space between branches at orbit angles.
+let cachedSprays:HTMLCanvasElement | undefined;
+export function sprayMap() {
+  if(cachedSprays) return new T.CanvasTexture(cachedSprays);
+  const source=foliageMap();
+  const sheet=document.createElement('canvas');
+  sheet.width=sheet.height=768;
+  const ctx=sheet.getContext('2d')!;
+  const random=createSeededRandom(71);
+  kinds.forEach((kind,i)=>{
+    const x=256*(i%3), y=256*Math.floor(i/3);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x+2,y+2,252,252); ctx.clip();
+    for(let j=0;j<56;j++){
+      const a=j*2.4, r=78*Math.sqrt(random());
+      ctx.save();
+      ctx.translate(x+128+Math.cos(a)*r,y+128+Math.sin(a)*r);
+      ctx.rotate(kind==='Python'?Math.PI+random()-.5:a+1.57);
+      const length=50+random()*34;
+      ctx.drawImage(source.image,i%3*128,Math.floor(i/3)*128,128,128,-length*.5,-length*.5,length,length);
+      ctx.restore();
     }
-    const base = center.clone().add(v(0, kind === 'Python' ? -0.39 : -0.135, 0));
-    for (let j = 0; j < 7; j++) {
-      const rim = (n: number) => center.clone().add(polar((n * tau) / 7, 0.24, 0.04 * Math.sin((n * tau) / 7)));
-      shapes.triangle(rim(j), rim(j + 1), top, tint(palette[1]), tint(palette[2]));
-      shapes.triangle(rim(j + 1), rim(j), base, tint(palette[1]), tint(palette[0]));
+    ctx.restore();
+  });
+  source.dispose();
+  cachedSprays=sheet;
+  return new T.CanvasTexture(sheet);
+}
+
+export function distant(kind: Species) {
+  const wood=new Shapes(), leaves=new Shapes(), leaf=blade(kind);
+  const form=habits[kind], palette=form.palette;
+  const stem=createTaperedBranchGeometry([v(0,-.06,0),v(.035,.33,.02),v(0,.85,0)],.056*form.girth,.012,
+    {radialSegments:5,tubularSegments:4,rootFlare:.028});
+  wood.add(stem,tint('#713f26'));
+  stem.dispose();
+  const matrix=new T.Matrix4(),rotation=new T.Quaternion();
+  for(let i=0;i<8;i++){
+    const a=i*2.4;
+    const center=polar(a,i===7?0:.27-i*.023,.84-(1-i/7)*form.tier);
+    const start=v(.03,form.fork+.032*i,0);
+    wood.triangle(start.clone().add(v(-.03,0,0)),start.clone().add(v(.03,0,0)),center,tint('#734530'));
+    for(let j=0;j<3;j++){
+      const girth=.48-.09*i/7;
+      const scale=v(girth,kind==='Python'?.76:girth*.89,girth);
+      rotation.setFromEuler(new T.Euler(j===2?1.27:.29,a+j*1.71,.23*Math.sin(a),'YXZ'));
+      const anchor=center.clone().sub(v(0,scale.y*(kind==='Python'?.68:.49),0).applyQuaternion(rotation));
+      const color=tint(palette[1]).lerp(tint(palette[2]),.05+.32*i/7);
+      leaves.add(leaf,color,matrix.compose(anchor,rotation,scale));
     }
   }
-  return shapes.geometry();
+  leaf.dispose();
+  return {wood:wood.geometry(),leaves:leaves.geometry()};
 }

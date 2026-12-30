@@ -11,14 +11,22 @@ export type Slot = Layout['slots'][number];
 export function trail(z: number) {
   return 3.9 + 1.25 * Math.sin(z * 0.32) + 0.36 * Math.sin(z * 0.69);
 }
-export function elevation(x: number, z: number, profile: number) {
-  const phase = profile % 79;
-  return (
-    0.54 * Math.sin(x * 0.21 + phase) * Math.cos(z * 0.24) +
-    0.26 * Math.sin(z * 0.42 + x * 0.16 + phase) +
-    0.1 * Math.sin(z * 0.71 - x * 0.47) +
-    0.85 * Math.sin((x - z) * 0.085 + phase)
-  );
+// Cubic lattice noise keeps terrain heights and normals continuous across cells.
+export function noise(x: number, z: number, seed = 0) {
+  const at = (i: number, j: number) => {
+    let h = Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ seed;
+    h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+    return (h ^ (h >>> 16)) / 2147483648;
+  };
+  const i = Math.floor(x), j = Math.floor(z);
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const u = smooth(x-i), w = smooth(z-j);
+  const row = (k: number) => at(i,k)*(1-u) + at(i+1,k)*u;
+  return row(j)*(1-w) + row(j+1)*w;
+}
+function hill(x: number, z: number, profile: number) {
+  return 1.48*noise(x*.073,z*.073,profile) + .45*noise(x*.18,z*.18,profile+91)
+    + .105*noise(x*.41,z*.41,profile+44);
 }
 
 // Square rings with the trail running between two columns. The append order is
@@ -45,4 +53,20 @@ export function extendLayout(profile: number, ids: number[], previous?: Layout):
     occupied.add(id);
   }
   return { version: 1, slots };
+}
+
+// The pond occupies the gap between the first four slots, never a planting site.
+export function shore(x:number,z:number) {
+  const r=Math.hypot((x-4)/3.6,(z-4)/2.93);
+  return r>1.6 ? r : r+.083*noise(x*.76,z*.76,23)+.064*noise(x*.31,z*.31,39);
+}
+export function pondLevel(profile:number) {
+  return hill(4,4,profile)-.18;
+}
+export function elevation(x:number,z:number,profile:number) {
+  const r=shore(x,z);
+  if (r>=1.4) return hill(x,z,profile);
+  const floor=pondLevel(profile)+Math.max(-.85,(r-1)*1.73);
+  const t=Math.max(0,(r-1.14)/.26);
+  return floor+(hill(x,z,profile)-floor)*t*t*(3-2*t);
 }

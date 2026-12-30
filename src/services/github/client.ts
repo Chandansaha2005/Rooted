@@ -85,7 +85,7 @@ export class GithubClient {
     }
   }
 
-  async history(repo: Repository, signal: AbortSignal): Promise<Repository['commits']> {
+  async history(repo: Repository, signal: AbortSignal, onExtension?: () => void): Promise<Repository['commits']> {
     if (!repo.branch) return null;
     const url = new URL('/repositories/' + repo.id + '/commits', origin);
     url.searchParams.set('sha', repo.branch);
@@ -115,6 +115,10 @@ export class GithubClient {
     if (last.pathname !== url.pathname || last.searchParams.get('per_page') !== '1' ||
         last.searchParams.get('sha') !== repo.branch || !Number.isSafeInteger(total) ||
         total < 1 || (total === 1) !== (head.parents.length === 0)) return null;
+    const old = repo.commits;
+    if (old?.tip && total > old.count && head.parents.some(parent => parent.sha === old.tip)) {
+      onExtension?.();
+    }
     return { tip: head.sha, count: total, checkedAt };
   }
 }

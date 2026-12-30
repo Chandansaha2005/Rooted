@@ -81,12 +81,20 @@ def check(page):
     rendered()
     positions = saved()
     assert len(positions) == count
-    page.mouse.click(400, 223)
+    # The lower camera puts the cherry crown over the former ginkgo hit point.
+    page.mouse.click(410, 181)
     panel = page.locator(".focus-panel")
     expect(panel).to_contain_text("Golden Ginkgo")
     expect(panel).to_contain_text("Flourishing Tree")
     page.keyboard.press("Escape")
     expect(panel).to_have_count(0)
+    page.mouse.click(358, 269)
+    expect(panel).to_contain_text("Cherry Blossom")
+    page.keyboard.press("Escape")
+    expect(panel).to_have_count(0)
+    page.get_by_role("button",name="Share garden").click()
+    expect(page.get_by_label("Garden link")).to_have_value(url.rstrip("/") + "/?garden=Orchard")
+    page.keyboard.press("Escape")
     # Pixel comparisons use the same reduced-motion frame, without ambient wind.
     def pixels():
         page.wait_for_timeout(500)
@@ -104,7 +112,9 @@ def check(page):
     page.mouse.wheel(0, -290)
     assert before != pixels()
     page.get_by_role("button", name="Reset view").click()
-    focus("Hearth")
+    page.locator(".browse").click()
+    page.get_by_role("searchbox").fill("Hearth")
+    page.keyboard.press("Enter")
     expect(panel).to_contain_text("Unknown")
     page.keyboard.press("Escape")
     updated = True
@@ -122,10 +132,15 @@ def check(page):
     expect(panel).to_contain_text("Ancient Tree")
     expect(panel).to_contain_text("100 stars")
     page.keyboard.press("Escape")
+    page.get_by_label("Graphics settings").click()
+    page.locator("button[aria-pressed]").filter(has_text="Low").click()
+    expect(canvas).to_have_attribute("data-quality", "Low")
     count = 1000
     page.locator(".garden-head .round").click()
     rendered()
     assert saved()[:9] == positions and len(saved()) == count
+    expect(canvas).to_have_attribute("data-quality", "Low")
+    assert canvas.evaluate("c => Math.abs(c.width / c.clientWidth - .85) < .01")
     focus("Sundial111")
     expect(panel).to_contain_text("Unknown")
     page.keyboard.press("Escape")

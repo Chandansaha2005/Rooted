@@ -2,6 +2,21 @@
 
 These are planned acceptance checks for the GitHub garden. Record each result as passed, failed or unverified with revision, environment and evidence. Existing prototype checks cannot establish garden readiness.
 
+## P4.2 + P5.1 evidence · 2026-12-30
+
+- Through 1e278c7, typecheck, 66 unit tests, standalone Oxlint across 41 files and production build passed. The lazy Three chunk still triggers a size warning.
+- Chromium with SwiftShader passed garden interaction, Enter search, inventory changes, persistence, focus, context recovery and Low DPR retention through refresh to 1,000 repositories (55 calls, 479,972 triangles at 0.85 DPR). The disabled-WebGL browser flow also passed. Captures include 1, 8, 9 and 100 repository fixtures plus 32 real public repositories for Chandansaha2005.
+- Nine mature species, 1280 × 800, reduced motion, single renderer samples in calls / triangles. Baseline 62 / 547,820. Low 54 / 175,117. Medium and initial Auto 75 / 406,617. High 75 / 558,314. Shadow refresh and framing affect samples. These are workload observations, not frame-rate benchmarks.
+- Wildlife motion capture at 620 × 560 Low recorded 28 animation callbacks in 12.08 s under concurrent software rendering. Physical phone and laptop frame times, touch gestures, thermals and sustained Auto transitions remain unverified.
+
+## P3 + P4.1 evidence · 2026-12-30
+
+- TypeScript, 62 Vitest tests, standalone Oxlint (37 files, no diagnostics) and production build passed. Vite warns about the lazy Three.js chunk at 947.07 kB minified and 248.44 kB gzip.
+- With the production preview on port 4173, run `python tests/garden_browser.py` and `python tests/github_browser.py`. Both use controlled public API responses. The former uses Chromium SwiftShader with reduced motion at 800×500. It passed picking, drag suppression, orbit, pan, zoom, focus, stage and star refresh, reload, slot retention, expansion to 1,000 repositories, empty inventory, WebGL context loss and retry. The latter disables WebGL and checks profile and storage recovery.
+- Prior to ground-cell tuning, live Chromium checks on production preview resolved 8 repositories for octocat and 32 for Chandansaha2005, including all default-branch counts. Desktop and mobile captures used 1280×800 and 390×844 viewports. Final art checks used a controlled nine-species fixture.
+- A headless software-rendered Chromium sample with motion enabled at 390×844 delivered seven animation callbacks over 12.07 seconds with DPR reduced to 0.8. This was slow, with concurrent checks on the cloud CPU. Reduced motion renders on demand. The 1,000-item test demonstrates reachability and storage, not smooth navigation. Physical GPU performance and deployed-host behavior remain unverified.
+- Check dense crowns for occlusion, LOD changes when panning and touch gestures on target phones. Selection uses approximate crown and trunk bounds. No claim of pixel-perfect picking.
+
 ## P2 evidence · 2026-12-30
 
 - `npm run typecheck`, `npm test` (46 tests), and `npm run build` passed. No lint script exists. Standalone `npx --yes oxlint@1.100.0 -f json src vite.config.ts vitest.config.ts` found zero diagnostics across 28 files. No project dependencies changed.
@@ -34,3 +49,7 @@ Run typecheck, applicable tests and production build. Check the deployed URL on 
 ## Historical baseline
 
 The P1.6 working copy used `npm run typecheck`, `npm test`, `npm run build` and a Python Playwright check at `tests/money_browser.py` against `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`. That check disabled WebGL and covered only the previous interface. It is outside the PIVOT-01 documentation commit.
+
+### P6 workload capture
+
+Use the development server or a local `npm run build -- --mode diagnostics` preview. Inspect `document.querySelector('canvas').dataset.render` after two seconds for quality, FPS, mean frame milliseconds, calls, triangles, DPR and resource counts. Demand rendering reports null frame timing. Run the normal production build again before packaging. Auto requires four consecutive fast windows before promoting a tier.

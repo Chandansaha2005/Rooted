@@ -1,4 +1,9 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { lighting, type Atmosphere } from '../../engine/garden/light.ts';
+import { pond } from './pond.ts';
+import { reveal } from './reveal.ts';
+import { habitat } from './life.ts';
+import { adaptiveTier, tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
+import { memo, useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -7,11 +12,13 @@ import type { GardenSnapshot } from '../../services/storage/gardenDb.ts';
 import { describe } from '../../engine/garden/plant.ts';
 import { elevation, extendLayout } from '../../engine/garden/layout.ts';
 import { dimensions, type Planted } from './botany.ts';
-import { landscape, understory } from './landscape.ts';
-import { grove, pick } from './grove.ts';
+import { cellSize, groundAssets, landscape, retirePatch, understory } from './landscape.ts';
+import { clearView, grove, pick } from './grove.ts';
 import { disposeGroup, v } from './mesh.ts';
 
 interface Props {
+  atmosphere:Atmosphere;
+  quality: Quality;
   garden: GardenSnapshot;
   cached: boolean;
   changes?: InventoryChanges;
@@ -36,8 +43,11 @@ function plantsFor(garden: GardenSnapshot, cached: boolean) {
   });
 }
 
-function Scene({ garden, cached, changes, selected, reset, select, failed }: Props) {
-  const { scene, gl, size, setDpr, invalidate } = useThree();
+function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, select, failed, auto, setAuto }:
+  Props & { auto:Tier; setAuto:(tier:Tier)=>void }) {
+  const sky=lighting[atmosphere];
+  const budget = tiers[quality === 'Auto' ? auto : quality];
+  const { scene, gl, size, invalidate } = useThree();
   const camera = useThree((state) => state.camera) as T.PerspectiveCamera;
   const plants = useMemo(() => plantsFor(garden, cached), [garden, cached]);
   const profile = garden.profile.id;
@@ -47,22 +57,51 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
   const flight = useRef({ active: false, position: v(), target: v(), x: 0, y: 0 });
   const ready = useRef(false);
   const reduced = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)'), []);
-  const detail = useRef<{ center: T.Vector3; trees: T.Group; grass: T.Group } | null>(null);
-  const perf = useRef({ elapsed: 0, frames: 0 });
+  const detail = useRef<{ center: T.Vector3; trees: T.Group } | null>(null);
+  const assets = useMemo(() => groundAssets(climate), [climate]);
+  useLayoutEffect(() => () => assets.dispose(), [assets]);
+  const cells = useRef(new Map<string, T.Group>());
+  const perf = useRef({ elapsed: 0, frames: 0, streak:0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
+  const pool=useMemo(()=>pond(profile,budget,climate),[profile,budget,climate]);
+  useLayoutEffect(()=>{
+    scene.add(pool.group);
+    return ()=>disposeGroup(pool.group);
+  },[pool,scene]);
+  const life = useMemo(() => habitat(profile,budget), [profile,budget]);
+  useLayoutEffect(() => {
+    scene.add(life.group);
+    return () => disposeGroup(life.group);
+  },[scene,life]);
   const light = useRef<T.DirectionalLight>(null);
+  useLayoutEffect(()=>{
+    const capture=(event:Event)=>{
+      if(gl.getContext().isContextLost()) return;
+      gl.render(scene,camera);
+      event.preventDefault();
+    };
+    gl.domElement.addEventListener('rooted-capture',capture);
+    return ()=>gl.domElement.removeEventListener('rooted-capture',capture);
+  },[gl,scene,camera]);
+  useLayoutEffect(()=>{
+    const sun=light.current!;
+    sun.position.copy(sun.target.position).add(v().fromArray(sky.position));
+    gl.shadowMap.needsUpdate=true;
+    invalidate();
+  },[sky,gl,invalidate]);
   const current = plants.find((p) => p.id === selected);
 
   useLayoutEffect(() => {
     const controls = new OrbitControls(camera, gl.domElement);
-    controls.minDistance = 2.1;
+    controls.minDistance = 1.85;
     controls.minPolarAngle = 0.12;
     controls.maxPolarAngle = Math.PI * 0.455;
     controls.enableDamping = !reduced.matches;
     controls.dampingFactor = 0.105;
     controls.screenSpacePanning = false;
-    controls.zoomSpeed = 0.96;
+    controls.zoomSpeed = 0.84;
+    controls.rotateSpeed = .72;
     controls.addEventListener('change', () => invalidate());
     controls.addEventListener('start', () => {
       flight.current.active = false;
@@ -105,10 +144,13 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       const id = pick(ray.ray, plants);
       if (id !== undefined) select(id);
     };
+    const cancel = () => { down = undefined; };
+    canvas.addEventListener('pointercancel', cancel);
     canvas.addEventListener('pointerdown', start);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', end);
     return () => {
+      canvas.removeEventListener('pointercancel', cancel);
       canvas.removeEventListener('pointerdown', start);
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', end);
@@ -116,7 +158,11 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
   }, [plants, camera, gl, select]);
 
   useLayoutEffect(() => {
-    const world = landscape(profile, edge);
+    gl.domElement.dataset.quality = quality === 'Auto' ? auto : quality;
+  },[budget,quality,gl,auto]);
+
+  useLayoutEffect(() => {
+    const world = landscape(profile,edge,budget,climate);
     scene.add(world);
     const sun = light.current!;
     scene.add(sun.target);
@@ -127,41 +173,70 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       disposeGroup(world);
       sun.target.removeFromParent();
     };
-  }, [profile, scene, edge, camera]);
+  }, [profile, scene, edge, camera,budget,climate]);
 
-  function updateDetail(center: T.Vector3) {
-    const previous = detail.current;
-    const trees = grove(plants, center, climate);
-    const grass = understory(profile, center, edge, climate);
-    scene.add(trees, grass);
-    if (previous) {
-      disposeGroup(previous.trees);
-      disposeGroup(previous.grass);
+  useLayoutEffect(() => {
+    const patches = cells.current;
+    return () => {
+      patches.forEach(retirePatch);
+      patches.clear();
+    };
+  }, [profile, edge,budget]);
+
+  const consumed = useRef(changes);
+  const activeReveal = useRef<ReturnType<typeof reveal>>(undefined);
+  function updateDetail(center: T.Vector3, cue?:InventoryChanges) {
+    const col = Math.round(center.x / cellSize);
+    const row = Math.round(center.z / cellSize);
+    const visible = new Set<string>();
+    for (let x = col - 1; x <= col + 1; x++) {
+      for (let z = row - 1; z <= row + 1; z++) {
+        const key = x + ',' + z;
+        visible.add(key);
+        if (cells.current.has(key)) continue;
+        const patch = understory(profile, x, z, edge, assets,budget);
+        scene.add(patch);
+        cells.current.set(key, patch);
+      }
     }
-    detail.current = { center: center.clone(), trees, grass };
+    for (const [key, patch] of cells.current) {
+      if (visible.has(key)) continue;
+      retirePatch(patch);
+      cells.current.delete(key);
+    }
+    life.relocate(center,cells.current);
+    activeReveal.current = cue && reveal(plants,center,climate,budget,cue);
+    const trees = activeReveal.current?.group ?? grove(plants,center,climate,budget);
+    scene.add(trees);
+    if (detail.current) disposeGroup(detail.current.trees);
+    detail.current = { center: center.clone(), trees };
     const sun = light.current!;
-    sun.position.copy(center).add(v(-14, 20, 9));
+    sun.position.copy(center).add(v().fromArray(sky.position));
     sun.target.position.copy(center);
     gl.shadowMap.needsUpdate = true;
     invalidate();
   }
 
   useLayoutEffect(() => {
-    updateDetail(control.current!.target);
+    const fresh = changes && changes !== consumed.current && !reduced.matches;
+    updateDetail(control.current!.target,fresh ? changes : undefined);
+    consumed.current = changes;
     gl.domElement.dataset.plants = String(plants.length);
     return () => {
       if (!detail.current) return;
       disposeGroup(detail.current.trees);
-      disposeGroup(detail.current.grass);
       detail.current = null;
     };
-  }, [plants, scene, gl, edge, profile, climate]);
+  }, [plants, scene, gl, edge, profile, climate,budget]);
 
+  const celebrated = useRef(changes);
   // Only complete comparisons can trigger a short arrival or net star gain cue.
   useLayoutEffect(() => {
-    if (!changes || reduced.matches) return;
+    if (!changes || reduced.matches || changes === celebrated.current) return;
+    celebrated.current = changes;
     const ids = new Set([
       ...changes.newlyListed,
+      ...(changes.growth ?? []).map(g=>g.id),
       ...changes.starDeltas.filter((s) => s.delta > 0).map((s) => s.id),
     ]);
     const points: number[] = [];
@@ -199,6 +274,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
   const targetWidth = current?.width;
   const root = current?.root;
   const smallCollection = plants.length <= 1;
+  const solo = plants.length === 1 ? plants[0] : undefined;
   const groundY = elevation(0, 0, profile);
   useLayoutEffect(() => {
     const { width: w, height: h } = size;
@@ -216,20 +292,14 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
         (targetHeight * 0.72 + 0.32) / (half * (side ? 0.86 : 1 - panel / h)),
         (targetWidth * 1.45 + 0.45) / (half * aspect * (side ? 1 - panel / w : 0.92)),
       );
-      // Look down the diagonal aisle, approaching perimeter plants from outside.
-      const dx = root.x < -3 ? -1 : 1;
-      const dz = root.z < -3 ? -1 : 1;
-      goal.position.copy(goal.target).add(
-        v(dx, side ? 0.52 : 0.96, dz)
-          .normalize()
-          .multiplyScalar(distance),
-      );
+      goal.position.copy(clearView(goal.target,root,plants,distance,side));
     } else {
-      const span = smallCollection ? 11 : Math.min(edge * 1.61, 29);
+      const span = solo ? Math.max(6,solo.h*2.26,solo.width*3.55) : smallCollection ? 11 : Math.min(edge * 1.61, 29);
       const distance = Math.max(span, Math.min(1.34 * span, (span * 1.22) / aspect));
-      goal.target.set(0, groundY + 1.9, smallCollection ? 0 : 1.2);
+      if (solo) goal.target.copy(solo.root).add(v(0,solo.h*.56,0));
+      else goal.target.set(0, groundY + 1.9, smallCollection ? 0 : 1.2);
       goal.position.copy(goal.target).add(
-        v(0.24, smallCollection ? 0.34 : 0.66, 1)
+        v(0.24, smallCollection ? 0.31 : 0.47, 1)
           .normalize()
           .multiplyScalar(distance),
       );
@@ -253,7 +323,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
     root?.z,
     targetHeight,
     targetWidth,
-    smallCollection,
+    smallCollection, solo?.h, solo?.width, solo?.id,
     groundY,
     camera,
     reduced,
@@ -263,6 +333,9 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
     const controls = control.current!;
     const goal = flight.current;
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
+    if (activeReveal.current?.step()) updateDetail(controls.target);
+    pool.swim();
+    life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
     if (burst.current?.visible) {
       const age = (climate.value - burstStart.current) / 1.6;
       burst.current.position.y = age * 1.42;
@@ -270,7 +343,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       if (age >= 1) burst.current.visible = false;
     }
     if (goal.active) {
-      const alpha = 1 - Math.exp(-Math.min(0.12, dt) * 6.8);
+      const alpha = 1 - Math.exp(-Math.min(0.4, dt) * 6.8);
       camera.position.lerp(goal.position, alpha);
       controls.target.lerp(goal.target, alpha);
       if (
@@ -318,9 +391,13 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
     if (perfWindow.elapsed > 2 || reduced.matches) {
       const fps = perfWindow.frames / perfWindow.elapsed;
       const resolution = gl.getPixelRatio();
-      if (!reduced.matches && fps < 28 && resolution > 0.8) setDpr(Math.max(0.8, resolution - 0.2));
-      if (!reduced.matches && fps > 55 && resolution < Math.min(devicePixelRatio, 1.6))
-        setDpr(Math.min(resolution + 0.1, devicePixelRatio, 1.6));
+      if (!reduced.matches && quality === 'Auto' && perfWindow.elapsed < 12) {
+        const next=adaptiveTier(auto,fps,perfWindow.streak);
+        perfWindow.streak=next.streak;
+        if(next.tier!==auto) setAuto(next.tier);
+      } else perfWindow.streak=0;
+      perfWindow.frames = perfWindow.elapsed = 0;
+      if (!import.meta.env.DEV && import.meta.env.MODE!=='diagnostics') return;
       // Record counters after this frame's draws, including resource changes on sync.
       const previous = scene.onAfterRender;
       scene.onAfterRender = function (...args) {
@@ -328,6 +405,8 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
         previous.apply(this, args);
         gl.domElement.dataset.render = JSON.stringify({
           fps: reduced.matches ? null : +fps.toFixed(1),
+          frameMs: reduced.matches ? null : +(1000/fps).toFixed(2),
+          quality: gl.domElement.dataset.quality,
           calls: gl.info.render.calls,
           triangles: gl.info.render.triangles,
           geometries: gl.info.memory.geometries,
@@ -335,23 +414,23 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
           dpr: resolution,
         });
       };
-      perfWindow.frames = perfWindow.elapsed = 0;
     }
   });
 
   return (
     <>
-      <color attach="background" args={['#82dafa']} />
-      <fog attach="fog" args={['#c4edf1', Math.max(24, edge), Math.max(67, edge * 2.8)]} />
-      <hemisphereLight args={['#e4f5ff', '#ffc582', 1.45]} />
+      <color attach="background" args={[sky.sky]} />
+      <fog attach="fog" args={[sky.fog, Math.max(24, edge), Math.max(83, edge * 3.1)]} />
+      <hemisphereLight args={[sky.fill,sky.bounce,sky.ambient]} />
       <directionalLight
+        key={budget.shadows}
         ref={light}
-        castShadow
-        intensity={2.05}
-        color="#fff0cd"
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-normalBias={0.025}
+        castShadow={budget.shadows > 0}
+        intensity={sky.power}
+        color={sky.sun}
+        shadow-mapSize-width={budget.shadows || 1}
+        shadow-mapSize-height={budget.shadows || 1}
+        shadow-radius={2.6} shadow-bias={-0.00022} shadow-normalBias={0.043}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}
@@ -359,6 +438,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
         shadow-camera-near={0.2}
         shadow-camera-far={60}
       />
+      {atmosphere==='Nighttime' && <pointLight position={[5.2,elevation(4,4,profile)+3.3,4]} intensity={19} color="#ffac4e" distance={8}/>}
       {current && <Marker tree={current} />}
     </>
   );
@@ -373,17 +453,21 @@ function Marker({ tree }: { tree: Planted }) {
   );
 }
 
-export default function World(props: Props) {
+function World(props: Props) {
+  const [auto,setAuto] = useState<Tier>('Medium');
+  const budget = tiers[props.quality === 'Auto' ? auto : props.quality];
   return (
     <Canvas
       frameloop={matchMedia('(prefers-reduced-motion: reduce)').matches ? 'demand' : 'always'}
-      shadows="basic"
+      shadows="percentage"
       flat
-      dpr={[1, 1.6]}
+      dpr={Math.min(devicePixelRatio,budget.dpr)}
       camera={{ fov: 44, near: 0.07, far: 180, position: [6, 10, 22] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
     >
-      <Scene {...props} />
+      <Scene {...props} auto={auto} setAuto={setAuto} />
     </Canvas>
   );
 }
+
+export default memo(World);

@@ -188,3 +188,18 @@ it('stops before the next page when the last request uses all primary quota', as
   expect(result.warning).toMatch(/limit/);
   expect(mock).toHaveBeenCalledTimes(2);
 });
+
+it('emits growth only for a verified extension or confirmed germination', async () => {
+  const active = { ...repo, archived: false };
+  const child = [{ sha: 'a'.repeat(40), parents: [{ sha: tip }] }];
+  const update = (history:Response) => [reply(account),reply([active]),history];
+  serve(...update(reply(root)), ...update(reply(child,last(2))), ...update(reply(merge,last(8))),
+    ...update(reply({message:'Git Repository is empty.'},{},409)), ...update(reply(root)));
+  const before = await run();
+  expect(before.changes).toBeUndefined();
+  const after = await run(before.snapshot);
+  expect(after.changes?.growth).toEqual([{id:7,from:1}]);
+  expect((await run(after.snapshot)).changes?.growth).toBeUndefined();
+  const empty = await run();
+  expect((await run(empty.snapshot)).changes?.growth).toEqual([{id:7,from:0}]);
+});

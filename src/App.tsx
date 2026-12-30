@@ -1,6 +1,8 @@
+import { lighting, savedLight, type Atmosphere } from './engine/garden/light.ts';
+import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, CircleHelp, GitCommitHorizontal,
+  Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
   GitFork, LoaderCircle, LockKeyhole, RefreshCw, Search, Star, X,
 } from 'lucide-react';
 import { useGarden } from './store/useGarden.ts';
@@ -12,6 +14,7 @@ import { CanvasErrorBoundary } from './three/components/CanvasErrorBoundary.tsx'
 import { describe } from './engine/garden/plant.ts';
 import type { GardenSnapshot } from './services/storage/gardenDb.ts';
 
+import { savedQuality, type Quality } from './engine/garden/quality.ts';
 const World = lazy(() => import('./three/garden/World.tsx'));
 
 const date = (value: string) => new Date(value).toLocaleString(undefined, {
@@ -38,7 +41,7 @@ function Help() {
       <button aria-label="Close" className="plain close" onClick={() => ref.current?.close()}><X /></button>
       <h2 id="help-heading" className="font-display">Your code. Your forest.</h2>
       <p>Enter a public GitHub username to see the repositories that belong to that account, including forks and archived projects.</p>
-      <p>Each repository is a future tree. Its language determines the species, commits shape its growth and stars add golden fruit.</p>
+      <p>Each repository grows into a tree. Its language determines the species, commits shape its growth and stars add golden fruit.</p>
       <p>Counts include all authors on the default branch. GitHub limits public requests, so some counts may take another refresh.</p>
       <p>ROOTED saves public snapshots in this browser. Clear site data to remove them.</p>
     </dialog>
@@ -55,7 +58,7 @@ function Connection() {
     {switching && garden && <button className="plain back" type="button" disabled={!!progress}
       onClick={() => switchProfile(false)}><ArrowLeft size={17}/> Back to @{garden.profile.login}</button>}
     <h1 className="font-display">{switching ? 'Switch profiles' : <>Every commit<br/>grows something<span>.</span></>}</h1>
-    <p className="intro">Enter a GitHub username to discover the public repositories behind your garden.</p>
+    <p className="intro">Your code. Your forest. Each public GitHub repository becomes a tree. Commits shape its growth and stars add golden fruit.</p>
     <label htmlFor="login">GitHub username</label>
     <div className="login-field">
       <span aria-hidden="true">@</span>
@@ -72,27 +75,31 @@ function Connection() {
     </button>
     {progress ? <button type="button" onClick={cancel} className="plain center">Cancel</button> :
       <small><LockKeyhole size={14}/> Public data only. No sign-in required.</small>}
+    {!progress && <button type="button" className="plain demo-link" onClick={useGarden.getState().preview}><Trees size={18}/> Explore a demo garden</button>}
   </form>;
 }
 
 function Entry({ repo, focus }: { repo: Repository; focus?: (id:number) => void }) {
   const count = repo.commits?.count;
+  const plant=describe(repo,repo.updatedAt,false);
   return <details className="entry">
     <summary>
-      <BookMarked size={19}/>
-      <span className="name">{repo.name}<small>{repo.language ?? 'Language unknown'}
+      <span className="sprig" data-kind={plant.kind}><Trees size={17}/></span>
+      <span className="name">{repo.name}<small>{repo.language ?? 'Language unknown'} · {plant.species}
         {repo.fork && ' · Fork'}{repo.archived && ' · Archived'}</small></span>
       <span className="metric" title="GitHub stars"><Star size={15} aria-label="Stars"/>{repo.stars.toLocaleString()}</span>
       <span className="metric" title="Default-branch commits"><GitCommitHorizontal size={17} aria-label="Commits"/>
         {count === undefined ? 'Unknown' : count.toLocaleString()}{repo.stale && ' (cached)'}</span>
+      <ChevronDown className="fold" size={15}/>
     </summary>
     <div className="entry-info">
+      <strong>{plant.stage}</strong>
       {repo.description && <p>{repo.description}</p>}
       <p><GitFork size={14}/> {repo.forks.toLocaleString()} forks · {repo.branch ?? 'Branch unknown'}</p>
-      <p>Created {date(repo.createdAt)}<br/>Updated {date(repo.updatedAt)}</p>
-      <p>{repo.commits ? 'History checked ' + date(repo.commits.checkedAt) : 'Commit count unavailable'}</p>
+      {repo.id>0 && <><p>Created {date(repo.createdAt)}<br/>Updated {date(repo.updatedAt)}</p>
+      <p>{repo.commits ? 'History checked ' + date(repo.commits.checkedAt) : 'Commit count unavailable'}</p></>}
       {focus && <button className="plain" onClick={() => focus(repo.id)}><Scan size={16}/> Focus tree</button>}
-      <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>
+      {repo.url && <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>}
     </div>
   </details>;
 }
@@ -110,20 +117,25 @@ function Collection({ garden, focus }: { garden: Snapshot; focus?: (id:number) =
       <button className="plain" disabled={!!progress} onClick={() => switchProfile(true)}>
         <ArrowLeft size={16}/> Switch profile
       </button>
-      <button className="plain" onClick={() => progress ? cancel() : void connect(profile.login)}>
+      {profile.id>0 && <button className="plain" onClick={() => progress ? cancel() : void connect(profile.login)}>
         {progress ? <><X size={16}/> Cancel</> : <><RefreshCw size={16}/> Refresh</>}
-      </button>
+      </button>}
     </div>
     <h1 className="font-display">{profile.name || profile.login}</h1>
-    <a href={'https://github.com/' + profile.login} target="_blank" rel="noreferrer">@{profile.login} <ArrowUpRight size={15}/></a>
-    <p className="sync" role="status">{progress ? <><LoaderCircle size={15} className="spin"/>{progress}</> :
+    {profile.id>0 && <a href={'https://github.com/' + profile.login} target="_blank" rel="noreferrer">@{profile.login} <ArrowUpRight size={15}/></a>}
+    <p className="sync" role="status">{profile.id<0 ? "Demo · Simulated activity" : progress ? <><LoaderCircle size={15} className="spin"/>{progress}</> :
       <>{cached ? 'Cached' : 'Live'}{incomplete && ' · Incomplete'} · {date(garden.observedAt)}</>}</p>
     {warning && <p className="warning" role="alert">{warning}</p>}
     {!!changes?.newlyListed.length && <p className="caption">{changes.newlyListed.length} newly listed since your last sync.</p>}
     <h2 className="font-display">Repositories <span>{repositories.length}{!garden.complete && ' of ' + profile.public_repos + ' reported'}</span></h2>
-    <p className="caption">Public repositories owned by @{profile.login}. Commit counts cover all authors on each default branch.</p>
+    <p className="caption">{profile.id<0 ? 'Nine example projects. Choose a tree to inspect its growth.' : 'Counts cover all authors on the default branch.'}</p>
     {repositories.length > 0 && <div className="search"><Search size={17}/>
-      <input type="search" placeholder="Find a repository" aria-label="Find a repository" value={query} onChange={e => setQuery(e.target.value)}/>
+      <input type="search" placeholder="Find a repository" aria-label="Find a repository" value={query}
+        onKeyDown={e => {
+          if (e.key !== 'Enter' || e.nativeEvent.isComposing || !focus) return;
+          const match = results.find(r => r.name.toLowerCase() === query.trim().toLowerCase()) ?? results[0];
+          if (match) focus(match.id);
+        }} onChange={e => setQuery(e.target.value)}/>
     </div>}
     {!repositories.length ? <p>{garden.complete ? 'This profile has no public repositories.' : 'Repository discovery is incomplete.'}</p> :
       !results.length ? <p>No matching repositories.</p> :
@@ -162,9 +174,9 @@ function Focus({ repo, garden, close }: { repo: Repository; garden: Snapshot; cl
       <span><Star size={15}/>{repo.stars.toLocaleString()} stars</span>
       <span><GitFork size={15}/>{repo.forks.toLocaleString()} forks</span>
     </div>
-    <p className="caption">{repo.branch ?? 'Branch unknown'} · {repo.commits
-      ? (plant.history === 'cached' ? 'Cached ' : 'Checked ') + date(repo.commits.checkedAt) : 'History unavailable'}</p>
-    <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>
+    {repo.id<0 ? <p className="caption">Demo · Simulated activity</p> : <p className="caption">{repo.branch ?? 'Branch unknown'} · {repo.commits
+      ? (plant.history === 'cached' ? 'Cached ' : 'Checked ') + date(repo.commits.checkedAt) : 'History unavailable'}</p>}
+    {repo.url && <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>}
   </aside>;
 }
 
@@ -173,6 +185,9 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   const { progress, cached, warning, connect, cancel, changes } = useGarden();
   const [selected,select] = useState<number>();
   const [reset,setReset] = useState(0);
+  const [light,setLight]=useState(savedLight);
+  const [quality,setQuality] = useState(savedQuality);
+  const settings = useRef<HTMLDialogElement>(null);
   const [lost,setLost] = useState(false);
   const [attempt,retry] = useState(0);
   const failed = useCallback(() => setLost(true),[]);
@@ -182,7 +197,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
     setBrowsing(true);
     panel.current?.showModal();
   };
-  const focus = (id:number) => { panel.current?.close(); select(id); };
+  const focus = (id:number) => { panel.current?.close(); select(id); setReset(n => n+1); };
   const repo = repositories.find(r => r.id === selected);
   const status = !garden.complete || repositories.some(r => !r.commits || r.stale) ? ' · Incomplete' : '';
   const overview = () => { select(undefined); setReset(n => n+1); };
@@ -203,21 +218,41 @@ function Garden({garden}: {garden: GardenSnapshot}) {
     {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
       <div className="viewport" aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
         <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
-          <World garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
+          <World atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
         </Suspense>
       </div>
       <div className="garden-head">
         <button className="paper identity" onClick={inspect} aria-label="Profile and repositories">
           <Brand/><span className="account">@{profile.login}<ChevronDown size={14}/></span>
         </button>
-        <button className="paper round" aria-label={progress ? 'Cancel' : 'Refresh'} title={progress ? 'Cancel' : 'Refresh'}
+        {profile.id<0 ? <button className="paper connect-real" onClick={()=>useGarden.getState().switchProfile(true)}>Connect</button> : <button className="paper round" aria-label={progress ? 'Cancel' : 'Refresh'} title={progress ? 'Cancel' : 'Refresh'}
           onClick={() => progress ? cancel() : void connect(profile.login)}>
           {progress ? <X size={18}/> : <RefreshCw size={18}/>}
-        </button>
+        </button>}
       </div>
+      <dialog className="graphics" ref={settings} aria-label="Garden settings">
+        <button className="plain dismiss" aria-label="Close settings" onClick={() => settings.current?.close()}><X size={20}/></button>
+        <h2 className="font-display">Graphics</h2>
+        <p>Adjust detail for this device.</p>
+        {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) =>
+          <button key={name} aria-pressed={quality===name} onClick={()=>{
+            setQuality(name);
+            try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
+            settings.current?.close();
+          }}>{name}<small>{['Adapt to frame rate','Light foliage and contact shadows','Balanced detail','Dense foliage and fine shadows'][i]}</small></button>)}
+        <h3 className="font-display">Light</h3>
+        <div className="lighting">
+          {(Object.keys(lighting) as Atmosphere[]).map(key=>
+            <button key={key} aria-pressed={key===light} onClick={()=>{
+              setLight(key);
+              try {localStorage.setItem('rooted.light',key);} catch { /* Optional storage */ }
+              settings.current?.close();
+            }}>{key}</button>)}
+        </div>
+      </dialog>
       <div className="world-status">
         <button className="paper" onClick={inspect}>
-          <span role="status">{progress || ((cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt))}</span>
+          <span role="status">{profile.id<0 ? "Demo · Simulated activity" : progress || ((cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt))}</span>
         </button>
         {warning && <button className="paper warning" onClick={inspect}>{warning}</button>}
       </div>
@@ -228,13 +263,15 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       </div>}
       {repo ? <Focus repo={repo} garden={garden} close={overview}/> :
       <nav className="garden-nav" aria-label="Garden controls">
+        <button className="paper round" aria-label="Graphics settings" onClick={() => settings.current?.showModal()}><Settings2 size={20}/></button>
         <button className="paper browse" onClick={inspect}><Search size={19}/> Find a tree <span>{repositories.length}</span></button>
         <button className="paper round" onClick={overview} aria-label="Reset view" title="Reset view"><Scan size={21}/></button>
+        <Share login={profile.login} demo={profile.id<0}/>
       </nav>}
       <dialog ref={panel} onClose={() => setBrowsing(false)} className="index" aria-label="Profile and repositories">
         <button className="plain dismiss" onClick={() => panel.current?.close()} aria-label="Close"><X size={20}/></button>
         {browsing && <Collection garden={garden} focus={focus}/>}
-        <p className="caption">Drag to orbit. Use two fingers or right-drag to pan. Pinch or scroll to zoom. Tap a tree to focus.</p>
+        <p className="caption">Press Enter in search to focus a match. Drag to orbit. Use two fingers or right-drag to pan. Pinch or scroll to zoom. Tap a tree to focus.</p>
       </dialog>
     </CanvasErrorBoundary>}
   </main>;

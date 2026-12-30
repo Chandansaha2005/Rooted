@@ -4,6 +4,7 @@ import { normalize, readProfile, username, type Snapshot, type Repository } from
 export type Progress = (label: string, data?: Snapshot) => void | Promise<void>;
 export interface InventoryChanges {
   newlyListed: number[];
+  growth?: { id: number; from: number }[];
   starDeltas: { id: number; delta: number }[];
 }
 export type Result = { snapshot: Snapshot; warning?: string; changes?: InventoryChanges };
@@ -98,8 +99,13 @@ export async function synchronize(
     progress('Checking history · ' + (++checked) + ' of ' + queue.length);
     repo.attemptedAt = new Date().toISOString();
     try {
-      const commits = await client.history(repo, signal);
+      let extendsTip = false;
+      const commits = await client.history(repo, signal, () => { extendsTip = true; });
       if (commits) {
+        if (changes && repo.commits && !repo.archived &&
+            (extendsTip || (repo.commits.count === 0 && commits.count > 0))) {
+          (changes.growth ??= []).push({ id: repo.id, from: repo.commits.count });
+        }
         repo.commits = commits;
         repo.stale = false;
       }

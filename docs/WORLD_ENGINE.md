@@ -1,6 +1,10 @@
-# Living garden — Proposed world engine
+# Living garden — World engine
 
 One active Three.js scene in React Three Fiber contains all the profile’s plants on one explorable surface. Keep terrain, sky, lighting, camera and simulation shared. A repository never gets its own canvas, pedestal, island or separate focus scene.
+
+## P4.1 implementation
+
+P4.2 supersedes the fixed P4.1 budgets. The nearest ten detailed plants use the tier’s full density and remaining detailed plants use thinner clusters. Remaining plants use instanced species silhouettes or buds. Distant detail and fruit return on approach. A three-by-three window of 15-unit ground cells shares meshes and materials. Terrain uses a profile height field, painted vertex colours and tiled grain. The statically updated directional shadow map covers the local clearing. Reduced motion requests frames on demand. Normal rendering follows the graphics tier below. Time of day and weather remain future work.
 
 ## Terrain and persistent placement
 
@@ -51,3 +55,27 @@ Group instanced ground cover, leaves and repeated props by sector for frustum cu
 | Auto | Start conservatively, adapt DPR and detail using sustained frame time and cooldowns, allow manual override |
 
 Keep species, data and focus available at every quality level. Verify preset feasibility before exposing options. On WebGL failure or context loss provide accessible repository information, timestamps, links and retry. [Testing](TESTING.md) defines the measurement plan. No garden performance figures are verified.
+
+### P4.2 graphics budgets
+
+The garden settings button stores a local quality preference. Auto starts at Medium and reacts to sampled frame rate. Low, Medium and High cap detailed trees at 6, 14 and 32 respectively. DPR ceilings are 0.85, 1.2 and 1.65. Low uses contact shadows, Medium and High use 768 and 1536 pixel local shadow maps. No tier changes inventory or slots.
+
+### P5.1 habitat
+
+Seeded agents choose local flower heads or ground destinations. Independent flight, landing and rest phases drive articulated wings in the shared frame loop. Low, Medium and High cap butterflies at 3/6/10 and birds at 1/2/3. A bounded pool of leaf, petal and pollen flecks follows the local clearing. Cloud banks turn slowly above the distant ridges. Reduced motion freezes ambient time. The habitat accepts local geometry, time and a rendering budget only. No GitHub events or writes occur here.
+
+The Canvas owns the active DPR cap so progress renders cannot reset it. Memoize the world across unchanged scene props.
+
+### P5.2 landscape
+
+Layout v1 retains every x/z slot. Multi-scale smooth lattice noise drives terrain height, slope, moss, flower colonies and woodland variation. Three continuous ridge bands and broadleaf stands frame the playable terrain. Standard materials reuse the same tile as bump and albedo. Soft PCF shadows run only above Low.
+
+### P5.2 pond
+
+The space around (4,4) is a depression in the same ground mesh. The shoreline field also excludes meadow plants. Depth tint, a transparent ripple shader and Fresnel sky tint approximate water without a reflection pass. The surface does not refract geometry. One instanced timber batch supplies the arched bridge. Two, four or six koi follow timed loops under the surface. The shared motion clock freezes for reduced motion.
+
+### P5.2 light
+
+Morning, Daytime, Golden hour (default) and Nighttime use separate directional, hemisphere, background and fog values. Shadow updates follow changes to the light or camera focus. Night adds one local pool light. High uses a shallow caustic pattern on the submerged ground. All tiers reuse the sky tint for the pond. Reduced motion freezes the shared ripple and koi time. There is no automatic clock or weather service.
+
+Far repository trees use curved sprays baked from the same leaf silhouettes. Their shared CPU canvas is cached across camera moves. Low reduces the woodland and outer terrain tessellation. The near budget remains 6, 14 and 32 by tier.
