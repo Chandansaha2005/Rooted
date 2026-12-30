@@ -22,3 +22,7 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 ## Next
 
 **Release rehearsal.** Test a production build on a physical phone and laptop. Confirm touch focus and tier stability using the public 32-project profile, measure animation frame times and check hosting, font notices and Embarko requirements before deploying. The supplied deadline is 31 December 2026, 23:59 IST.
+
+## P5.2 and P6 checkpoints
+
+- P6 static candidate includes a branded card and font notices. Splitting Fiber left a 927 kB lazy chunk, so keep the original lazy bundle. Hosting remains unverified.

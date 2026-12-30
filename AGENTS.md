@@ -16,3 +16,5 @@ Read only what the task needs. Use [PRODUCT](docs/PRODUCT.md) for meaning and sc
 - Verify each coherent implementation change and immediately commit it with a descriptive message and the corresponding documentation. Do not batch a whole phase. Never include secrets, unauthorized assets, proprietary fonts or unnecessary generated files.
 - Push every checkpoint to GitHub and verify the remote work ref matches local HEAD. Keep work synchronized throughout development. Resolve divergence without overwriting remote changes.
 - If interrupted, preserve current work in a clearly marked checkpoint describing remaining work. Never report incomplete or unverified functionality as complete.
+
+Capture comparable running garden views for visual milestones. Keep release evidence separate from device and hosting claims. Never publish account snapshots or mix demo inventory with the public cache.

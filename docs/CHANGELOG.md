@@ -59,3 +59,7 @@ The entries below describe earlier work. References to future phases and previou
 
 ## Entry template
 Date / phase — actual change summary; changed files; verification results; known limitations. Do not log planned features as shipped.
+
+## P5.2 and P6 checkpoints
+
+- P6 static candidate includes a branded card and font notices. Splitting Fiber left a 927 kB lazy chunk, so keep the original lazy bundle. Hosting remains unverified.
