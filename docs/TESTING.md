@@ -2,6 +2,13 @@
 
 These are planned acceptance checks for the GitHub garden. Record each result as passed, failed or unverified with revision, environment and evidence. Existing prototype checks cannot establish garden readiness.
 
+## P4.2 + P5.1 evidence · 2026-12-30
+
+- Through 1e278c7, typecheck, 66 unit tests, standalone Oxlint across 41 files and production build passed. The lazy Three chunk still triggers a size warning.
+- Chromium with SwiftShader passed garden interaction, Enter search, inventory changes, persistence, focus, context recovery and Low DPR retention through refresh to 1,000 repositories (55 calls, 479,972 triangles at 0.85 DPR). The disabled-WebGL browser flow also passed. Captures include 1, 8, 9 and 100 repository fixtures plus 32 real public repositories for Chandansaha2005.
+- Nine mature species, 1280 × 800, reduced motion, single renderer samples in calls / triangles. Baseline 62 / 547,820. Low 54 / 175,117. Medium and initial Auto 75 / 406,617. High 75 / 558,314. Shadow refresh and framing affect samples. These are workload observations, not frame-rate benchmarks.
+- Wildlife motion capture at 620 × 560 Low recorded 28 animation callbacks in 12.08 s under concurrent software rendering. Physical phone and laptop frame times, touch gestures, thermals and sustained Auto transitions remain unverified.
+
 ## P3 + P4.1 evidence · 2026-12-30
 
 - TypeScript, 62 Vitest tests, standalone Oxlint (37 files, no diagnostics) and production build passed. Vite warns about the lazy Three.js chunk at 947.07 kB minified and 248.44 kB gzip.

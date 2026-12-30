@@ -4,7 +4,7 @@ One active Three.js scene in React Three Fiber contains all the profile’s plan
 
 ## P4.1 implementation
 
-The nearest 12 plants use full foliage and the next 20 use thinner clusters. Remaining plants use instanced species silhouettes or buds. Distant detail and fruit return on approach. A three-by-three window of 15-unit ground cells shares meshes and materials. Terrain uses a profile height field, painted vertex colours and tiled grain. The statically updated directional shadow map covers the local clearing. Reduced motion requests frames on demand. Normal rendering adapts DPR between 0.8 and 1.6. Time of day and weather remain future work.
+P4.2 supersedes the fixed P4.1 budgets. The nearest ten detailed plants use the tier’s full density and remaining detailed plants use thinner clusters. Remaining plants use instanced species silhouettes or buds. Distant detail and fruit return on approach. A three-by-three window of 15-unit ground cells shares meshes and materials. Terrain uses a profile height field, painted vertex colours and tiled grain. The statically updated directional shadow map covers the local clearing. Reduced motion requests frames on demand. Normal rendering follows the graphics tier below. Time of day and weather remain future work.
 
 ## Terrain and persistent placement
 

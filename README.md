@@ -13,6 +13,8 @@ Enter a public GitHub username such as `octocat` and choose **Find repositories*
 
 The last public snapshot and layout for each profile stay in this browser’s IndexedDB. GitHub quotas may require multiple refreshes. An unknown count shows a closed silver bud. Only confirmed empty repositories get a seed.
 
+Use the sliders beside **Find a tree** to choose Auto, Low, Medium or High. Enter in search focuses the exact or first matching name. Birds and butterflies move independently. System reduced motion pauses ambient animation and camera flights.
+
 ## Local setup
 
 Use Node 24 and npm 11. From the repository root, run `npm ci` and then `npm run dev`. Public lookup needs no credentials or proprietary fonts. Browser storage is origin-specific.

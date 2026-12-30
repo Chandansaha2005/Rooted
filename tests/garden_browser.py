@@ -124,10 +124,15 @@ def check(page):
     expect(panel).to_contain_text("Ancient Tree")
     expect(panel).to_contain_text("100 stars")
     page.keyboard.press("Escape")
+    page.get_by_label("Graphics settings").click()
+    page.locator("button[aria-pressed]").filter(has_text="Low").click()
+    expect(canvas).to_have_attribute("data-quality", "Low")
     count = 1000
     page.locator(".garden-head .round").click()
     rendered()
     assert saved()[:9] == positions and len(saved()) == count
+    expect(canvas).to_have_attribute("data-quality", "Low")
+    assert canvas.evaluate("c => Math.abs(c.width / c.clientWidth - .85) < .01")
     focus("Sundial111")
     expect(panel).to_contain_text("Unknown")
     page.keyboard.press("Escape")

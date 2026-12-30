@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — P4.2 and P5.1
+- Established mandatory verified Git checkpoints on work. Preserved `ae34a3c`.
+- Added Auto, Low, Medium and High modes with persistent DPR budgets. Refined search, overlap selection, focus angles and single-tree framing.
+- Refined trail blending, grain, lighting, fruit highlights and mushroom colonies. Added seeded butterfly and bird behavior, airborne foliage and moving clouds.
+- Added bounded germination, growth, milestone and fruit cues for comparable observations. Added camera, flight, growth, graphics and sync regression coverage.
+
 ## 2026-12-30 — P3 + P4.1 · Interactive garden
 - Preserved the recovered implementation at `78c860e` on `work`. Added seven growth stages, nine botanical species, star fruit, age, archive dormancy and explicit pending and cached history.
 - Integrated persistent placement, continuous textured terrain, wind, vegetation, orbit controls, picking, focused details, refresh cues and an accessible repository fallback.

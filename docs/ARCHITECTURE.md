@@ -1,6 +1,6 @@
 # ROOTED. — Architecture
 
-P2 implements the public REST client, normalization, synchronization, persistence and connection UI. P3 and P4.1 implement the metaphor engine and the first shared world. Simulation and sharing remain planned.
+P2 implements the public REST client, normalization, synchronization, persistence and connection UI. P3 and P4.1 implement the metaphor engine and the first shared world. P4.2 adds quality budgets and P5.1 adds a local habitat driven by the shared scene clock. Sharing remains planned.
 
 ## Inventory and transition
 
