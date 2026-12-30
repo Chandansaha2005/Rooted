@@ -1,7 +1,7 @@
 import { reveal } from './reveal.ts';
 import { habitat } from './life.ts';
 import { tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
-import { useState, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -40,10 +40,10 @@ function plantsFor(garden: GardenSnapshot, cached: boolean) {
   });
 }
 
-function Scene({ quality, garden, cached, changes, selected, reset, select, failed }: Props) {
-  const [auto, setAuto] = useState<Tier>('Medium');
+function Scene({ quality, garden, cached, changes, selected, reset, select, failed, auto, setAuto }:
+  Props & { auto:Tier; setAuto:(tier:Tier)=>void }) {
   const budget = tiers[quality === 'Auto' ? auto : quality];
-  const { scene, gl, size, setDpr, invalidate } = useThree();
+  const { scene, gl, size, invalidate } = useThree();
   const camera = useThree((state) => state.camera) as T.PerspectiveCamera;
   const plants = useMemo(() => plantsFor(garden, cached), [garden, cached]);
   const profile = garden.profile.id;
@@ -134,9 +134,8 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   }, [plants, camera, gl, select]);
 
   useLayoutEffect(() => {
-    setDpr(Math.min(devicePixelRatio,budget.dpr));
     gl.domElement.dataset.quality = quality === 'Auto' ? auto : quality;
-  },[budget,quality,gl,setDpr,auto]);
+  },[budget,quality,gl,auto]);
 
   useLayoutEffect(() => {
     const world = landscape(profile, edge,budget);
@@ -319,7 +318,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       if (age >= 1) burst.current.visible = false;
     }
     if (goal.active) {
-      const alpha = 1 - Math.exp(-Math.min(0.12, dt) * 6.8);
+      const alpha = 1 - Math.exp(-Math.min(0.4, dt) * 6.8);
       camera.position.lerp(goal.position, alpha);
       controls.target.lerp(goal.target, alpha);
       if (
@@ -425,17 +424,21 @@ function Marker({ tree }: { tree: Planted }) {
   );
 }
 
-export default function World(props: Props) {
+function World(props: Props) {
+  const [auto,setAuto] = useState<Tier>('Medium');
+  const budget = tiers[props.quality === 'Auto' ? auto : props.quality];
   return (
     <Canvas
       frameloop={matchMedia('(prefers-reduced-motion: reduce)').matches ? 'demand' : 'always'}
       shadows="basic"
       flat
-      dpr={[1, 1.6]}
+      dpr={Math.min(devicePixelRatio,budget.dpr)}
       camera={{ fov: 44, near: 0.07, far: 180, position: [6, 10, 22] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
     >
-      <Scene {...props} />
+      <Scene {...props} auto={auto} setAuto={setAuto} />
     </Canvas>
   );
 }
+
+export default memo(World);
