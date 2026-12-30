@@ -79,3 +79,10 @@ The space around (4,4) is a depression in the same ground mesh. The shoreline fi
 Morning, Daytime, Golden hour (default) and Nighttime use separate directional, hemisphere, background and fog values. Shadow updates follow changes to the light or camera focus. Night adds one local pool light. High uses a shallow caustic pattern on the submerged ground. All tiers reuse the sky tint for the pond. Reduced motion freezes the shared ripple and koi time. There is no automatic clock or weather service.
 
 Far repository trees use curved sprays baked from the same leaf silhouettes. Their shared CPU canvas is cached across camera moves. Low reduces the woodland and outer terrain tessellation. The near budget remains 6, 14 and 32 by tier.
+
+### P5.2 final visual pass
+
+- Single-draw-call procedural sky dome (`sky.ts`) renders zenith-to-horizon gradients, horizon haze, sun/moon glow and twinkling Nighttime stars behind fog-tinted vertex-shaded cumulus clouds (`life.ts`). `<Canvas>` uses ACES Filmic tone mapping with per-preset exposure (`light.ts`) and antialiasing enabled.
+- Two sculpted Japanese stone lanterns (`toro`), stepping stones and bronze post finials frame the pond footbridge (`pond.ts`). Dual warm point lights illuminate the bridge at Nighttime; bounded dusk/night fireflies (`20`/`34`/`54` by tier) hover above the pond and clearing. Bridge wood uses real lighting without emissive glow. Understory rocks, mushrooms and grass clear the bridge footprint.
+- Koi use `vertexColors: true` for calico/kohaku/gold markings; shore stones use procedural bump mapping and the pond surface blends a subtle shoreline foam ring. High pond-floor caustics require submerged depth above `0.06` units.
+- Rolling alpine ridge bands replace steep spikes. Distant woodland combines broadleaf and soft-tiered cedar silhouettes with upward-biased normals. Meadow grass uses 4-blade fanned curved tufts per instance. Buttress roots seat deeper, Cherry Blossom petals are smaller/denser blush clusters, golden fruits are warm-gold tucked closer to branches, and Seed/Unknown buds omit `vertexColors` so instance colors render cleanly.

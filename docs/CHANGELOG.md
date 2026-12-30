@@ -95,3 +95,10 @@ Date / phase — actual change summary; changed files; verification results; kno
 - Switched `<Canvas>` to ACES Filmic tone mapping with calibrated exposure and palettes for Morning, Daytime, Golden hour and Nighttime (`light.ts`, `World.tsx`).
 - Shaded clouds from active atmosphere color (`life.ts`) and added sculpted Japanese stone lanterns (`toro`), stepping stones and warm dual lantern lighting at the pond bridge (`pond.ts`, `World.tsx`).
 - Verified typecheck, 68 unit tests, production build and Chromium screenshots across all four presets, pond close-up, export PNG and 32-repo fixture.
+
+## 2026-12-31 — Rolling terrain, woodland, grass tufts, foliage and release verification
+- Replaced sharp distant ridge peaks with smooth rolling alpine silhouettes and varied three woodland variants with upward-biased canopy normals (`landscape.ts`).
+- Upgraded meadow grass to 4-blade fanned curved tufts without extra draw calls and tightened High caustic depth threshold (`landscape.ts`).
+- Seated buttress roots deeper, softened and densified Cherry Blossom petals, and refined golden fruits to warm gold tucked closer to branches (`botany.ts`, `grove.ts`).
+- Added bump-mapped river-pebble shore stones and subtle shoreline foam (`pond.ts`), plus clamped repo description and `(all authors)` branch attribution in focus panel (`App.tsx`, `garden.css`).
+- Verified `typecheck`, 68/68 unit tests, `oxlint@1.100.0` (47 files, 0 diagnostics), production build, font-leak audit, diagnostics gating, `github_browser.py`, `garden_browser.py`, live `Chandansaha2005` lookup (32 repos, 20 HTTP 200 calls), diagnostics workload metrics and responsive captures. Updated `TESTING.md`, `DEPLOYMENT.md`, `WORLD_ENGINE.md`, `DESIGN_SYSTEM.md`, `ROADMAP.md` and `MEMORY.md`.
