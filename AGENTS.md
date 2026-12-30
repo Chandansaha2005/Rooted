@@ -9,3 +9,10 @@ Read only what the task needs. Use [PRODUCT](docs/PRODUCT.md) for meaning and sc
 - Keep GitHub observations, deterministic metaphors and rendering separate. Label cached, incomplete and demo data. Never invent activity or infer deletion from missing results.
 - Use strict TypeScript and existing infrastructure where practical. Keep credentials out of client code and private information out of public exports. Verify usage and redistribution rights for every external asset.
 - Deliver small complete slices. Run relevant checks and the production build for code changes. Report actual results and gaps. Update MEMORY and CHANGELOG after meaningful work and DECISIONS for material choices.
+
+## Permanent checkpoint workflow
+
+- Develop on `work` in Chandansaha2005/Rooted. Preserve history. Never force-push or automatically merge unfinished changes into main.
+- Verify each coherent implementation change and immediately commit it with a descriptive message and the corresponding documentation. Do not batch a whole phase. Never include secrets, unauthorized assets, proprietary fonts or unnecessary generated files.
+- Push every checkpoint to GitHub and verify the remote work ref matches local HEAD. Keep work synchronized throughout development. Resolve divergence without overwriting remote changes.
+- If interrupted, preserve current work in a clearly marked checkpoint describing remaining work. Never report incomplete or unverified functionality as complete.
