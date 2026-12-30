@@ -121,6 +121,13 @@ export function breeze(clock: { value: number }, amount: number) {
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.windTime = clock;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      #ifdef USE_MAP
+        float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+        outgoingLight += diffuseColor.rgb*vec3(1.,.78,.46)*(.16+.29*rim);
+      #endif
+      #include <opaque_fragment>
+    `);
     shader.vertexShader =
       'uniform float windTime;\n' +
       shader.vertexShader.replace(
@@ -129,7 +136,10 @@ export function breeze(clock: { value: number }, amount: number) {
       #include <begin_vertex>
       #ifdef USE_INSTANCING
         vec3 root = instanceMatrix[3].xyz;
-        transformed.x += position.y * ${amount} * sin(windTime * 1.55 + root.x * .84 + root.z * .53);
+        #ifdef USE_MAP
+          transformed.x+=.002*pow(max(0.,root.y-1.4),2.)*sin(.93*windTime+.28*root.x+.22*root.z)/max(.12,length(instanceMatrix[0].xyz));
+        #endif
+        transformed.x += position.y * ${amount} * (sin(windTime * 1.55 + root.x * .84 + root.z * .53)+.38*sin(2.25*windTime+root.y*3.));
       #endif`,
       );
   };

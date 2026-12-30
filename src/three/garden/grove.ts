@@ -1,9 +1,10 @@
+import { surface } from './landscape.ts';
 import type { Budget } from '../../engine/garden/quality.ts';
 import * as T from 'three';
 import type { Species } from '../../engine/garden/plant.ts';
 import { createContactShadowTexture } from '../geometry/taperedTube.ts';
-import { type Planted, blade, distant, growTree } from './botany.ts';
-import { Instances, Shapes, breeze, grain, tint, v } from './mesh.ts';
+import { type Planted, blade, foliageMap, distant, growTree } from './botany.ts';
+import { Instances, Shapes, breeze, tint, v } from './mesh.ts';
 
 function batch(map: Map<Species, Instances>, key: Species) {
   const list = map.get(key) ?? new Instances();
@@ -44,11 +45,22 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
 
   const bark = new T.Mesh(
     wood.geometry(),
-    new T.MeshLambertMaterial({ vertexColors: true, map: grain(true), side: T.DoubleSide }),
+    surface(true,!!budget.shadows),
   );
+  bark.material.onBeforeCompile = shader => {
+    shader.uniforms.windTime=clock;
+    shader.vertexShader='uniform float windTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      transformed.x+=.002*pow(max(0.,position.y-1.4),2.)*sin(.93*windTime+.28*position.x+.22*position.z);
+    `);
+  };
   bark.castShadow = bark.receiveShadow = true;
   group.add(bark);
   const leafMaterial = breeze(clock, 0.079);
+  if (foliage.size && typeof document !== 'undefined') {
+    leafMaterial.map = foliageMap();
+    leafMaterial.alphaTest = .36;
+  }
   for (const [kind, leaves] of foliage) {
     const crown = leaves.mesh(blade(kind), leafMaterial);
     crown.castShadow = true;

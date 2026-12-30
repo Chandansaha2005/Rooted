@@ -47,7 +47,7 @@ export const habits: Record<Species, Habit> = {
     tier: 0.21,
   },
   Java: {
-    palette: ['#92113c', '#ed2735', '#ff8736'],
+    palette: ['#802144', '#ce4036', '#ff9953'],
     spread: 1,
     height: 0.97,
     girth: 0.94,
@@ -67,7 +67,7 @@ export const habits: Record<Species, Habit> = {
     tier: 0.32,
   },
   HTML: {
-    palette: ['#c94679', '#ff8eae', '#fff2df'],
+    palette: ['#d15480', '#ffaec2', '#fff4ea'],
     spread: 1.04,
     height: 0.87,
     girth: 1.03,
@@ -227,17 +227,72 @@ const outlines: Record<Species, [number, number][]> = {
     [-0.35, 0.4],
   ],
 };
+// Paint a padded, mipmapped atlas once. The leaf bends across the midrib
+// while the alpha cutout carries fine serrations, petal notches and veins.
+const kinds = Object.keys(outlines) as Species[];
+let atlas: HTMLCanvasElement | undefined;
+export function foliageMap() {
+  if (!atlas) {
+    atlas=document.createElement('canvas');
+    atlas.width=atlas.height=384;
+    const ctx=atlas.getContext('2d')!;
+    kinds.forEach((kind,i)=>{
+      ctx.save();
+      ctx.translate(64+i%3*128,116+Math.floor(i/3)*128);
+      ctx.scale(100,-100);
+      if (kind==='HTML') {
+        ctx.translate(0,.5);
+        for (let k=0;k<5;k++) {
+          ctx.rotate(tau/5);
+          const petal=ctx.createRadialGradient(0,0,.02,0,0,.5);
+          petal.addColorStop(0,'#ae4158');
+          petal.addColorStop(.53,'#ffe9e0');
+          petal.addColorStop(1,'#ffffff');
+          ctx.fillStyle=petal;
+          ctx.beginPath();
+          ctx.moveTo(0,0);
+          ctx.bezierCurveTo(-.43,.26,-.19,.6,0,.435);
+          ctx.bezierCurveTo(.19,.6,.43,.26,0,0);
+          ctx.fill();
+          ctx.fillStyle='#ffe986';
+          ctx.beginPath(); ctx.arc(0,.08,.023,0,tau); ctx.fill();
+        }
+      } else {
+        const grad=ctx.createLinearGradient(0,0,0,1);
+        grad.addColorStop(0,'#799478'); grad.addColorStop(.7,'#faf7da'); grad.addColorStop(1,'white');
+        ctx.fillStyle=grad;
+        const loop=outlines[kind];
+        ctx.beginPath(); ctx.moveTo(0,0);
+        loop.forEach(([x,y],k)=>{
+          const [a,b]=loop[(k+1)%loop.length];
+          const smoothing=kind==='Java'?.17:.42;
+          const [px,py]=loop[(k+loop.length-1)%loop.length];
+          ctx.lineTo(x+(px-x)*smoothing,y+(py-y)*smoothing);
+          ctx.quadraticCurveTo(x,y,x+(a-x)*smoothing,y+(b-y)*smoothing);
+        });
+        ctx.closePath(); ctx.fill(); ctx.clip();
+        ctx.lineWidth=.013; ctx.strokeStyle='rgba(255,255,215,.56)';
+        ctx.beginPath();
+        for(let k=-4;k<=4;k++) {
+          ctx.moveTo(0,kind==='JavaScript'?0:.14*Math.abs(k));
+          ctx.lineTo(.14*k,kind==='JavaScript'?1:.55+.13*Math.abs(k));
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+  return new T.CanvasTexture(atlas);
+}
+
 export function blade(kind: Species) {
-  const shape = new Shapes();
-  const points = outlines[kind].map(([x, y]) => v(x, y, -0.18 * y * y));
-  for (let i = 0; i < points.length; i++) {
-    shape.triangle(
-      points[i],
-      points[(i + 1) % points.length],
-      v(0, 0.43, 0.075),
-      tint('#ffffff', 0.91 + 0.31 * points[i].y),
-      tint('#dddddd'),
-    );
+  const shape=new Shapes(), index=kinds.indexOf(kind);
+  for(let j=0;j<=2;j++) for(let i=0;i<=2;i++) {
+    const x=i-1,y=j/2;
+    const form=habits[kind];
+    const p=v(.64*x,y,form.lean*(1-x*x)-(.18+form.arc)*y*y+form.tier*x*y*.22);
+    const id=shape.vertex(p,tint('#ffffff',.92+.24*y), (index%3+i/2)/3,1-(Math.floor(index/3)+1-y)/3);
+    if(i && j) shape.quad(id-4,id-3,id,id-1);
   }
   return shape.geometry();
 }
@@ -320,6 +375,18 @@ export function growTree(
       bark,
     );
   }
+  // Main stem and two primary orders are always stable. Add tapered lateral
+  // shoots only to mature crowns, spending at most 38 extra segments per plant.
+  let remaining = Math.min(38,Math.floor(detail*stage*7));
+  function fork(at:T.Vector3, a:number, length:number, depth:number) {
+    if (depth<1 || remaining<=0) return;
+    remaining--;
+    const lift = kind==='Python' ? -.58 : kind==='CSS' ? 1.3 : .48+form.arc;
+    const end=at.clone().add(polar(a,length,length*lift));
+    limb(wood,[at,at.clone().lerp(end,.53).add(polar(a+1.57,length*.17,.025)),end],length*.086,bark);
+    fork(end,a+.68,length*.64,depth-1);
+    fork(end,a-.82,length*.57,depth-1);
+  }
   const branches = 2 + stage * 2;
   const sockets: { anchor: T.Vector3; at: T.Vector3 }[] = [];
   const cluster = (center: T.Vector3, a: number, index: number, scale: number) => {
@@ -339,12 +406,12 @@ export function growTree(
         value < 0.5
           ? palette[0].clone().lerp(palette[1], value * 2)
           : palette[1].clone().lerp(palette[2], value * 2 - 1);
-      const length = size * (0.35 + 0.38 * rand()) * (detail < 1 ? 1.16 : 1);
+      const length = size * (0.38 + 0.39 * rand()) * (detail < 1 ? 1.16 : 1);
       const tilt = kind === 'CSS' ? rand() * 0.48 : 1.1 - 0.66 * y + 0.64 * rand();
       leaves.put(
         pivot,
         c.multiplyScalar(light),
-        v(length * 1.16, length, length),
+        v(length * (kind === "HTML" ? 1 : 1.16), length, length),
         -u + Math.PI / 2,
         tilt,
         rand() * 1.9 - 0.95,
@@ -400,6 +467,7 @@ export function growTree(
         radius * 0.23,
         bark,
       );
+      fork(tip,b+.5,reach*.23,Math.max(0,Math.floor((stage-2)*detail)));
       cluster(tip, b, 2 + i * 3 + j, 0.78);
     }
   }
