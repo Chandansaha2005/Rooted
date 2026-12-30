@@ -34,3 +34,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P6 adds a quota-independent nine-species demo and responsive repository and focus sheets. Chromium verified zero demo API calls, no demo links and clean reload.
 
 - P6 supports public and demo query links, clipboard, native share when available and branded PNG export. Chromium verified direct loading, invalid routes, demo isolation, copying and export. Native OS sharing remains unverified.
+
+- P6 adds frame time and quality diagnostics only to development and diagnostic builds. Auto promotion now requires four fast intervals. Verified 67 tests and production exclusion.

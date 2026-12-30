@@ -49,3 +49,7 @@ Run typecheck, applicable tests and production build. Check the deployed URL on 
 ## Historical baseline
 
 The P1.6 working copy used `npm run typecheck`, `npm test`, `npm run build` and a Python Playwright check at `tests/money_browser.py` against `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`. That check disabled WebGL and covered only the previous interface. It is outside the PIVOT-01 documentation commit.
+
+### P6 workload capture
+
+Use the development server or a local `npm run build -- --mode diagnostics` preview. Inspect `document.querySelector('canvas').dataset.render` after two seconds for quality, FPS, mean frame milliseconds, calls, triangles, DPR and resource counts. Demand rendering reports null frame timing. Run the normal production build again before packaging. Auto requires four consecutive fast windows before promoting a tier.

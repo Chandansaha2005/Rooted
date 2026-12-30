@@ -1,6 +1,6 @@
 import { reveal } from './reveal.ts';
 import { habitat } from './life.ts';
-import { tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
+import { adaptiveTier, tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
 import { memo, useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
@@ -57,7 +57,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   const assets = useMemo(() => groundAssets(climate), [climate]);
   useLayoutEffect(() => () => assets.dispose(), [assets]);
   const cells = useRef(new Map<string, T.Group>());
-  const perf = useRef({ elapsed: 0, frames: 0 });
+  const perf = useRef({ elapsed: 0, frames: 0, streak:0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
   const life = useMemo(() => habitat(profile,budget), [profile,budget]);
@@ -376,10 +376,12 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       const fps = perfWindow.frames / perfWindow.elapsed;
       const resolution = gl.getPixelRatio();
       if (!reduced.matches && quality === 'Auto' && perfWindow.elapsed < 12) {
-        if (fps < 24 && auto !== 'Low') setAuto('Low');
-        else if (fps > 54 && auto === 'Medium') setAuto('High');
-        else if (fps > 48 && auto === 'Low') setAuto('Medium');
-      }
+        const next=adaptiveTier(auto,fps,perfWindow.streak);
+        perfWindow.streak=next.streak;
+        if(next.tier!==auto) setAuto(next.tier);
+      } else perfWindow.streak=0;
+      perfWindow.frames = perfWindow.elapsed = 0;
+      if (!import.meta.env.DEV && import.meta.env.MODE!=='diagnostics') return;
       // Record counters after this frame's draws, including resource changes on sync.
       const previous = scene.onAfterRender;
       scene.onAfterRender = function (...args) {
@@ -387,6 +389,8 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
         previous.apply(this, args);
         gl.domElement.dataset.render = JSON.stringify({
           fps: reduced.matches ? null : +fps.toFixed(1),
+          frameMs: reduced.matches ? null : +(1000/fps).toFixed(2),
+          quality: gl.domElement.dataset.quality,
           calls: gl.info.render.calls,
           triangles: gl.info.render.triangles,
           geometries: gl.info.memory.geometries,
@@ -394,7 +398,6 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
           dpr: resolution,
         });
       };
-      perfWindow.frames = perfWindow.elapsed = 0;
     }
   });
 

@@ -14,3 +14,11 @@ export function savedQuality(): Quality {
   } catch { /* Storage is optional. */ }
   return 'Auto';
 }
+
+// Require sustained headroom before promoting. Slow frames can cut detail immediately.
+export function adaptiveTier(tier:Tier, fps:number, streak:number): {tier:Tier; streak:number} {
+  if (fps<24) return {tier:'Low',streak:0};
+  if (tier==='High' || fps<=(tier==='Low'?48:54)) return {tier,streak:0};
+  if (streak<3) return {tier,streak:streak+1};
+  return {tier:tier==='Low'?'Medium':'High',streak:0};
+}
