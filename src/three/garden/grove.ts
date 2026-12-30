@@ -67,6 +67,7 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
         metalness: .34,
       }),
     );
+    apples.name = 'fruit';
     group.add(apples);
     const glints = new Instances();
     for (const matrix of fruits.matrices) {
@@ -79,7 +80,9 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
         v(0.26, 0.25, 0.24).multiplyScalar(scale),
       );
     }
-    group.add(glints.mesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial()));
+    const highlights = glints.mesh(new T.OctahedronGeometry(1), new T.MeshBasicMaterial());
+    highlights.name = 'fruit';
+    group.add(highlights);
   }
   group.add(
     contacts.mesh(

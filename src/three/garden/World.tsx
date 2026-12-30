@@ -1,3 +1,4 @@
+import { reveal } from './reveal.ts';
 import { habitat } from './life.ts';
 import { tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
 import { useState, useLayoutEffect, useMemo, useRef } from 'react';
@@ -159,7 +160,9 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     };
   }, [profile, edge,budget]);
 
-  function updateDetail(center: T.Vector3) {
+  const consumed = useRef(changes);
+  const activeReveal = useRef<ReturnType<typeof reveal>>(undefined);
+  function updateDetail(center: T.Vector3, cue?:InventoryChanges) {
     const col = Math.round(center.x / cellSize);
     const row = Math.round(center.z / cellSize);
     const visible = new Set<string>();
@@ -179,7 +182,8 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       cells.current.delete(key);
     }
     life.relocate(center,cells.current);
-    const trees = grove(plants, center, climate,budget);
+    activeReveal.current = cue && reveal(plants,center,climate,budget,cue);
+    const trees = activeReveal.current?.group ?? grove(plants,center,climate,budget);
     scene.add(trees);
     if (detail.current) disposeGroup(detail.current.trees);
     detail.current = { center: center.clone(), trees };
@@ -191,7 +195,9 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   }
 
   useLayoutEffect(() => {
-    updateDetail(control.current!.target);
+    const fresh = changes && changes !== consumed.current && !reduced.matches;
+    updateDetail(control.current!.target,fresh ? changes : undefined);
+    consumed.current = changes;
     gl.domElement.dataset.plants = String(plants.length);
     return () => {
       if (!detail.current) return;
@@ -200,11 +206,14 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     };
   }, [plants, scene, gl, edge, profile, climate,budget]);
 
+  const celebrated = useRef(changes);
   // Only complete comparisons can trigger a short arrival or net star gain cue.
   useLayoutEffect(() => {
-    if (!changes || reduced.matches) return;
+    if (!changes || reduced.matches || changes === celebrated.current) return;
+    celebrated.current = changes;
     const ids = new Set([
       ...changes.newlyListed,
+      ...(changes.growth ?? []).map(g=>g.id),
       ...changes.starDeltas.filter((s) => s.delta > 0).map((s) => s.id),
     ]);
     const points: number[] = [];
@@ -301,6 +310,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     const controls = control.current!;
     const goal = flight.current;
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
+    if (activeReveal.current?.step()) updateDetail(controls.target);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
     if (burst.current?.visible) {
       const age = (climate.value - burstStart.current) / 1.6;

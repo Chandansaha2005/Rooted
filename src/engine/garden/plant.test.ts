@@ -179,3 +179,19 @@ it('seeds independent flights and lands before a new journey', async () => {
   }
   expect(states.size).toBe(2);
 });
+
+it('anchors temporary germination to the root and stops when the reveal finishes', async () => {
+  const { reveal } = await import('../../three/garden/reveal.ts');
+  const clock = { value: 12 };
+  const tree = dimensions(plant(),v(4,2,3));
+  const effect = reveal([tree],v(),clock,tiers.Low,{newlyListed:[tree.id],starDeltas:[]})!;
+  const branch = effect.group.children[0];
+  expect(effect.step()).toBe(false);
+  expect(branch.scale.y).toBeLessThan(.1);
+  expect(branch.localToWorld(tree.root.clone()).distanceTo(tree.root)).toBeLessThan(.001);
+  clock.value += 2;
+  expect(effect.step()).toBe(true);
+  expect(branch.scale.y).toBe(1);
+  disposeGroup(effect.group);
+  expect(reveal([tree],v(),clock,tiers.Low,{newlyListed:[],starDeltas:[]})).toBeUndefined();
+});
