@@ -124,7 +124,12 @@ function Collection({ garden, focus }: { garden: Snapshot; focus?: (id:number) =
     <h2 className="font-display">Repositories <span>{repositories.length}{!garden.complete && ' of ' + profile.public_repos + ' reported'}</span></h2>
     <p className="caption">Public repositories owned by @{profile.login}. Commit counts cover all authors on each default branch.</p>
     {repositories.length > 0 && <div className="search"><Search size={17}/>
-      <input type="search" placeholder="Find a repository" aria-label="Find a repository" value={query} onChange={e => setQuery(e.target.value)}/>
+      <input type="search" placeholder="Find a repository" aria-label="Find a repository" value={query}
+        onKeyDown={e => {
+          if (e.key !== 'Enter' || e.nativeEvent.isComposing || !focus) return;
+          const match = results.find(r => r.name.toLowerCase() === query.trim().toLowerCase()) ?? results[0];
+          if (match) focus(match.id);
+        }} onChange={e => setQuery(e.target.value)}/>
     </div>}
     {!repositories.length ? <p>{garden.complete ? 'This profile has no public repositories.' : 'Repository discovery is incomplete.'}</p> :
       !results.length ? <p>No matching repositories.</p> :
@@ -185,7 +190,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
     setBrowsing(true);
     panel.current?.showModal();
   };
-  const focus = (id:number) => { panel.current?.close(); select(id); };
+  const focus = (id:number) => { panel.current?.close(); select(id); setReset(n => n+1); };
   const repo = repositories.find(r => r.id === selected);
   const status = !garden.complete || repositories.some(r => !r.commits || r.stale) ? ' · Incomplete' : '';
   const overview = () => { select(undefined); setReset(n => n+1); };
@@ -249,7 +254,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       <dialog ref={panel} onClose={() => setBrowsing(false)} className="index" aria-label="Profile and repositories">
         <button className="plain dismiss" onClick={() => panel.current?.close()} aria-label="Close"><X size={20}/></button>
         {browsing && <Collection garden={garden} focus={focus}/>}
-        <p className="caption">Drag to orbit. Use two fingers or right-drag to pan. Pinch or scroll to zoom. Tap a tree to focus.</p>
+        <p className="caption">Press Enter in search to focus a match. Drag to orbit. Use two fingers or right-drag to pan. Pinch or scroll to zoom. Tap a tree to focus.</p>
       </dialog>
     </CanvasErrorBoundary>}
   </main>;

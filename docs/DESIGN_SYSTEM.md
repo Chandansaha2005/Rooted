@@ -31,3 +31,5 @@ Use cinematic directional lighting, sky fill, natural contact shadows and atmosp
 - Target 44px touch controls, visible focus, safe-area insets, dynamic viewport height and keyboard-safe forms. In short landscape keep controls reachable beside the world. Reduced motion replaces camera flights and bursts with immediate state changes.
 
 Review actual screenshots and interactions using [TESTING](TESTING.md). Species, material budgets and simulation belong in [WORLD_ENGINE](WORLD_ENGINE.md).
+
+P4.2 evaluates up to 16 camera directions against nearby crowns per focus. Direct hits outrank grazing canopy edges. Enter in repository search focuses the exact match or the first result. Search remains available for fully obscured roots.

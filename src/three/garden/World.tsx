@@ -9,7 +9,7 @@ import { describe } from '../../engine/garden/plant.ts';
 import { elevation, extendLayout } from '../../engine/garden/layout.ts';
 import { dimensions, type Planted } from './botany.ts';
 import { cellSize, groundAssets, landscape, retirePatch, understory } from './landscape.ts';
-import { grove, pick } from './grove.ts';
+import { clearView, grove, pick } from './grove.ts';
 import { disposeGroup, v } from './mesh.ts';
 
 interface Props {
@@ -63,13 +63,14 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
 
   useLayoutEffect(() => {
     const controls = new OrbitControls(camera, gl.domElement);
-    controls.minDistance = 2.1;
+    controls.minDistance = 1.85;
     controls.minPolarAngle = 0.12;
     controls.maxPolarAngle = Math.PI * 0.455;
     controls.enableDamping = !reduced.matches;
     controls.dampingFactor = 0.105;
     controls.screenSpacePanning = false;
-    controls.zoomSpeed = 0.96;
+    controls.zoomSpeed = 0.84;
+    controls.rotateSpeed = .72;
     controls.addEventListener('change', () => invalidate());
     controls.addEventListener('start', () => {
       flight.current.active = false;
@@ -112,10 +113,13 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       const id = pick(ray.ray, plants);
       if (id !== undefined) select(id);
     };
+    const cancel = () => { down = undefined; };
+    canvas.addEventListener('pointercancel', cancel);
     canvas.addEventListener('pointerdown', start);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', end);
     return () => {
+      canvas.removeEventListener('pointercancel', cancel);
       canvas.removeEventListener('pointerdown', start);
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', end);
@@ -248,14 +252,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
         (targetHeight * 0.72 + 0.32) / (half * (side ? 0.86 : 1 - panel / h)),
         (targetWidth * 1.45 + 0.45) / (half * aspect * (side ? 1 - panel / w : 0.92)),
       );
-      // Look down the diagonal aisle, approaching perimeter plants from outside.
-      const dx = root.x < -3 ? -1 : 1;
-      const dz = root.z < -3 ? -1 : 1;
-      goal.position.copy(goal.target).add(
-        v(dx, side ? 0.52 : 0.96, dz)
-          .normalize()
-          .multiplyScalar(distance),
-      );
+      goal.position.copy(clearView(goal.target,root,plants,distance,side));
     } else {
       const span = smallCollection ? 11 : Math.min(edge * 1.61, 29);
       const distance = Math.max(span, Math.min(1.34 * span, (span * 1.22) / aspect));

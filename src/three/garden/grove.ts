@@ -110,7 +110,9 @@ export function pick(ray: T.Ray, plants: Planted[]) {
       sphere.center.y += tree.h * y;
       sphere.radius = radius;
       if (ray.intersectSphere(sphere, point)) {
-        const distance = point.distanceToSquared(ray.origin);
+        // Prefer a direct trunk or crown hit over the sparse outer edge of a closer canopy.
+        const grazing = ray.distanceToPoint(sphere.center) / radius;
+        const distance = point.distanceTo(ray.origin) + 14 * grazing ** 5;
         if (distance < nearest) {
           nearest = distance;
           selected = tree.id;
@@ -119,4 +121,26 @@ export function pick(ray: T.Ray, plants: Planted[]) {
     }
   }
   return selected;
+}
+
+// Compare a fan of sight lines on selection only, never in the render loop.
+export function clearView(target: T.Vector3, root: T.Vector3, plants: Planted[], distance: number, side: boolean) {
+  const segment = new T.Line3(target, v());
+  const point = v(), closest = v(), best = v();
+  const preferred = Math.atan2(root.z < -3 ? -1 : 1,root.x < -3 ? -1 : 1);
+  const nearby = plants.filter(p => p.root !== root && p.root.distanceTo(root) < distance + 5);
+  let min = Infinity;
+  for (let i=0; i<16; i++) {
+    const angle = preferred + i*Math.PI/8;
+    segment.end.set(Math.cos(angle),side ? .38 : .68,Math.sin(angle)).normalize().multiplyScalar(distance).add(target);
+    let penalty = (1-Math.cos(angle-preferred))*.2;
+    for (const tree of nearby) {
+      point.copy(tree.root).y += tree.h*.69;
+      segment.closestPointToPoint(point,true,closest);
+      penalty += Math.max(0, tree.width*1.18+1.4-point.distanceTo(closest))**2;
+    }
+    if (penalty < min) { min = penalty; best.copy(segment.end); }
+    if (!min) break;
+  }
+  return best;
 }

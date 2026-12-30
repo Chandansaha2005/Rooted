@@ -104,7 +104,9 @@ def check(page):
     page.mouse.wheel(0, -290)
     assert before != pixels()
     page.get_by_role("button", name="Reset view").click()
-    focus("Hearth")
+    page.locator(".browse").click()
+    page.get_by_role("searchbox").fill("Hearth")
+    page.keyboard.press("Enter")
     expect(panel).to_contain_text("Unknown")
     page.keyboard.press("Escape")
     updated = True

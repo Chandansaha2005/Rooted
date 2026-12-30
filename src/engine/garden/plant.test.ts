@@ -155,3 +155,13 @@ it('pins ground cover to world cells and keeps shared geometry alive across evic
   assets.dispose();
   expect(releases).toBe(1);
 });
+
+it('chooses a different focus angle when a foreground crown blocks the default view', async () => {
+  const {clearView} = await import('../../three/garden/grove.ts');
+  const root = v(), target = v(0,3,0);
+  const view = clearView(target,root,[],13,true);
+  const obstacle = dimensions(plant(), v(6,0,6));
+  const clear = clearView(target,root,[obstacle],13,true);
+  expect(clear.distanceTo(view)).toBeGreaterThan(3);
+  expect(clear.distanceTo(target)).toBeCloseTo(13);
+});
