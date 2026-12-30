@@ -77,3 +77,5 @@ The space around (4,4) is a depression in the same ground mesh. The shoreline fi
 ### P5.2 light
 
 Morning, Daytime, Golden hour (default) and Nighttime use separate directional, hemisphere, background and fog values. Shadow updates follow changes to the light or camera focus. Night adds one local pool light. High uses a shallow caustic pattern on the submerged ground. All tiers reuse the sky tint for the pond. Reduced motion freezes the shared ripple and koi time. There is no automatic clock or weather service.
+
+Far repository trees use curved sprays baked from the same leaf silhouettes. Their shared CPU canvas is cached across camera moves. Low reduces the woodland and outer terrain tessellation. The near budget remains 6, 14 and 32 by tier.

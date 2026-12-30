@@ -3,7 +3,7 @@ import type { Budget } from '../../engine/garden/quality.ts';
 import * as T from 'three';
 import type { Species } from '../../engine/garden/plant.ts';
 import { createContactShadowTexture } from '../geometry/taperedTube.ts';
-import { type Planted, blade, foliageMap, distant, growTree } from './botany.ts';
+import { type Planted, blade, foliageMap, sprayMap, distant, growTree } from './botany.ts';
 import { Instances, Shapes, breeze, tint, v } from './mesh.ts';
 
 function batch(map: Map<Species, Instances>, key: Species) {
@@ -67,7 +67,14 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
     group.add(crown);
   }
   const simple = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
-  for (const [kind, trees] of far) group.add(trees.mesh(distant(kind), simple));
+  if(far.size){
+    const sprays=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,alphaTest:.35,
+      map:typeof document==='undefined'?null:sprayMap()});
+    for (const [kind, trees] of far) {
+      const geometry=distant(kind);
+      group.add(trees.mesh(geometry.wood,simple),trees.mesh(geometry.leaves,sprays));
+    }
+  }
   if (buds.matrices.length) group.add(buds.mesh(new T.IcosahedronGeometry(1, 1), simple));
   if (fruits.matrices.length) {
     const apples = fruits.mesh(

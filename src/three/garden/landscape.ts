@@ -18,7 +18,7 @@ export function landscape(profile: number, edge: number, budget: Budget, clock:{
   const random = createSeededRandom(profile);
   const earth = new Shapes();
   const size = edge + Math.max(50, edge * 0.45);
-  const steps = Math.min(360, Math.max(202, Math.ceil(size * 2.1)));
+  const steps = budget.shadows ? Math.min(340,Math.max(188,Math.ceil(size*2))) : Math.min(260,Math.max(150,Math.ceil(size*1.68)));
   // Allocate extra samples around the shoreline without tessellating the entire map.
   const axis=(i:number)=>{
     const t=i/steps*2-1, w=Math.abs(t);
@@ -100,7 +100,7 @@ export function landscape(profile: number, edge: number, budget: Budget, clock:{
     for(let j=0;j<8;j++) {
       const t=j/7, w=(.27-.105*t)*(1.2-variant*.23);
       const center=polar(j*2.4+variant,(1-t)*w,.35+.59*t);
-      const lobe=new T.IcosahedronGeometry(1,1);
+      const lobe=new T.IcosahedronGeometry(1,budget.shadows && j%2===0 ? 1 : 0);
       const pos=lobe.attributes.position, colors=[];
       for(let k=0;k<pos.count;k++){
         const x=pos.getX(k), y=pos.getY(k), z=pos.getZ(k);
@@ -115,7 +115,7 @@ export function landscape(profile: number, edge: number, budget: Budget, clock:{
     }
     const g=crown.geometry();
     g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
-    for(let i=0;i<budget.pines/3;i++){
+    for(let i=0;i<budget.woodland/3;i++){
       const a=random()*tau;
       const pos=polar(a,edge+4+random()*14,0);
       pos.y=height(pos.x,pos.z,profile,edge)-.28;

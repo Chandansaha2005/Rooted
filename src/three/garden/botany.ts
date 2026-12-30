@@ -481,33 +481,58 @@ export function growTree(
   }
 }
 
-// An instanced, folded crown silhouette for distant trees. Each species retains
-// its spread, tier spacing and palette while individual leaves drop out.
-export function distant(kind: Species) {
-  const shapes = new Shapes();
-  const form = habits[kind];
-  const palette = form.palette;
-  const random = createSeededRandom(kind.charCodeAt(0));
-  limb(shapes, [v(0, -0.05, 0), v(0.06, 0.34, 0.03), v(0, 0.88, 0)], 0.058 * form.girth, tint('#713f26'), true);
-  for (let i = 0; i < 7; i++) {
-    const a = 2.4 * i;
-    const center = polar(a, i === 6 ? 0 : 0.27 - i * 0.022, 0.85 - (1 - i / 6) * form.tier);
-    const top = center.clone().add(v(0, 0.18, 0));
-    const start = v(0.03, form.fork + 0.035 * i, 0);
-    shapes.triangle(start.clone().add(v(-0.03, 0, 0)), start.clone().add(v(0.03, 0, 0)), center, tint('#734530'));
-    for (let j = 0; j < 14; j++) {
-      const u = j * 2.4;
-      const pos = center.clone().add(polar(u, 0.14, random() * 0.15 - 0.075));
-      const tip = pos.clone().add(polar(u, 0.15, 0.1 * (random() - 0.4)));
-      const across = polar(u + 1.57, 0.09, 0);
-      shapes.triangle(pos.clone().sub(across), pos.clone().add(across), tip, tint(palette[1]), tint(palette[2]));
+// Bake small sprays from the same painted leaves for distant crowns.
+// Crossed curved sprays retain negative space between branches at orbit angles.
+let cachedSprays:HTMLCanvasElement | undefined;
+export function sprayMap() {
+  if(cachedSprays) return new T.CanvasTexture(cachedSprays);
+  const source=foliageMap();
+  const sheet=document.createElement('canvas');
+  sheet.width=sheet.height=768;
+  const ctx=sheet.getContext('2d')!;
+  const random=createSeededRandom(71);
+  kinds.forEach((kind,i)=>{
+    const x=256*(i%3), y=256*Math.floor(i/3);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x+2,y+2,252,252); ctx.clip();
+    for(let j=0;j<56;j++){
+      const a=j*2.4, r=78*Math.sqrt(random());
+      ctx.save();
+      ctx.translate(x+128+Math.cos(a)*r,y+128+Math.sin(a)*r);
+      ctx.rotate(kind==='Python'?Math.PI+random()-.5:a+1.57);
+      const length=50+random()*34;
+      ctx.drawImage(source.image,i%3*128,Math.floor(i/3)*128,128,128,-length*.5,-length*.5,length,length);
+      ctx.restore();
     }
-    const base = center.clone().add(v(0, kind === 'Python' ? -0.39 : -0.135, 0));
-    for (let j = 0; j < 7; j++) {
-      const rim = (n: number) => center.clone().add(polar((n * tau) / 7, 0.24, 0.04 * Math.sin((n * tau) / 7)));
-      shapes.triangle(rim(j), rim(j + 1), top, tint(palette[1]), tint(palette[2]));
-      shapes.triangle(rim(j + 1), rim(j), base, tint(palette[1]), tint(palette[0]));
+    ctx.restore();
+  });
+  source.dispose();
+  cachedSprays=sheet;
+  return new T.CanvasTexture(sheet);
+}
+
+export function distant(kind: Species) {
+  const wood=new Shapes(), leaves=new Shapes(), leaf=blade(kind);
+  const form=habits[kind], palette=form.palette;
+  const stem=createTaperedBranchGeometry([v(0,-.06,0),v(.035,.33,.02),v(0,.85,0)],.056*form.girth,.012,
+    {radialSegments:5,tubularSegments:4,rootFlare:.028});
+  wood.add(stem,tint('#713f26'));
+  stem.dispose();
+  const matrix=new T.Matrix4(),rotation=new T.Quaternion();
+  for(let i=0;i<8;i++){
+    const a=i*2.4;
+    const center=polar(a,i===7?0:.27-i*.023,.84-(1-i/7)*form.tier);
+    const start=v(.03,form.fork+.032*i,0);
+    wood.triangle(start.clone().add(v(-.03,0,0)),start.clone().add(v(.03,0,0)),center,tint('#734530'));
+    for(let j=0;j<3;j++){
+      const girth=.48-.09*i/7;
+      const scale=v(girth,kind==='Python'?.76:girth*.89,girth);
+      rotation.setFromEuler(new T.Euler(j===2?1.27:.29,a+j*1.71,.23*Math.sin(a),'YXZ'));
+      const anchor=center.clone().sub(v(0,scale.y*(kind==='Python'?.68:.49),0).applyQuaternion(rotation));
+      const color=tint(palette[1]).lerp(tint(palette[2]),.05+.32*i/7);
+      leaves.add(leaf,color,matrix.compose(anchor,rotation,scale));
     }
   }
-  return shapes.geometry();
+  leaf.dispose();
+  return {wood:wood.geometry(),leaves:leaves.geometry()};
 }

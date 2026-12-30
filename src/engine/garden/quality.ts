@@ -1,7 +1,7 @@
 export const tiers = {
-  Low: { dpr: .85, shadows: 0, near: 6, leaves: .38, patches: 48, pines: 97, butterflies: 3 },
-  Medium: { dpr: 1.2, shadows: 768, near: 14, leaves: .65, patches: 86, pines: 175, butterflies: 6 },
-  High: { dpr: 1.65, shadows: 1536, near: 32, leaves: 1, patches: 131, pines: 280, butterflies: 10 },
+  Low: { dpr: .85, shadows: 0, near: 6, leaves: .38, patches: 48, woodland: 97, butterflies: 3 },
+  Medium: { dpr: 1.2, shadows: 768, near: 14, leaves: .65, patches: 86, woodland: 175, butterflies: 6 },
+  High: { dpr: 1.65, shadows: 1536, near: 32, leaves: 1, patches: 131, woodland: 280, butterflies: 10 },
 };
 export type Tier = keyof typeof tiers;
 export type Quality = Tier | 'Auto';
