@@ -294,3 +294,12 @@ button.paper:hover {
  .garden button.paper:active {transform:scale(.965)}
  @keyframes arrive {from{opacity:0;translate:0 12px}}
 }
+.share input {width:100%;margin-block:18px;padding:12px;border:1px solid #c7cfc0;border-radius:12px}
+.share .primary {margin-bottom:8px}
+.share input:focus-visible {outline:2px solid #256c51}
+@media(max-width:420px) {
+ .garden-nav .round {height:44px;width:44px}
+ .garden-nav {gap:6px;left:4px;right:4px}
+ .garden .browse {gap:5px;padding:0 10px;height:46px;font-size:13px}
+ .garden .browse span {margin:0;padding:3px 6px}
+}

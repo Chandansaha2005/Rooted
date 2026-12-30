@@ -147,6 +147,16 @@ def check_connection(page):
     held[0].fulfill(json=[], headers={"Access-Control-Allow-Origin": "*"})
     page.reload()
     expect(page.locator(".no-webgl h1")).to_have_text("Empty")
+    base = page.url.split("?")[0]
+    mode = "normal"
+    page.goto(base+"?garden=Garden")
+    expect(page.locator(".no-webgl h1")).to_have_text("Garden Owner")
+    page.goto(base+"?garden=bad--name")
+    expect(page.get_by_role("alert")).to_contain_text("single hyphens")
+    page.goto(base+"?demo=1")
+    expect(sync).to_contain_text("Simulated")
+    page.goto(base)
+    expect(page.locator(".no-webgl h1")).to_have_text("Garden Owner")
     assert not errors, errors
     print("Passed connection, layout, history, pagination, persistence, offline, switch and cancellation checks.")
 

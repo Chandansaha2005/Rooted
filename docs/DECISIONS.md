@@ -59,3 +59,7 @@ A separate tip lookup for every project would use much of the anonymous quota be
 The minute picker produced ties that UUID ordering could replay in reverse. Keep the original timestamp precision and store an optional sequence on new entries. Sort by timestamp, sequence and ID in both the ledger and growth engine. Retain ID ordering for older tied records because their original order is unknown. No Dexie index or migration is needed.
 
 Serialize writes within the current store and publish the resulting state only after persistence succeeds. This avoids rolling back unrelated changes and lets users retry failed saves. Independent tabs are still separate writers.
+
+## P6 · Public sharing
+
+Share only a validated public login or the explicit demo flag. Generate links from a fresh URL without inheriting query data. Redraw synchronously for export so normal rendering does not require preserved drawing buffers. Authenticated inventories would require a separate public projection before sharing.

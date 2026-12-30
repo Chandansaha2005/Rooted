@@ -1,3 +1,4 @@
+import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
@@ -254,6 +255,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
         <button className="paper round" aria-label="Graphics settings" onClick={() => settings.current?.showModal()}><Settings2 size={20}/></button>
         <button className="paper browse" onClick={inspect}><Search size={19}/> Find a tree <span>{repositories.length}</span></button>
         <button className="paper round" onClick={overview} aria-label="Reset view" title="Reset view"><Scan size={21}/></button>
+        <Share login={profile.login} demo={profile.id<0}/>
       </nav>}
       <dialog ref={panel} onClose={() => setBrowsing(false)} className="index" aria-label="Profile and repositories">
         <button className="plain dismiss" onClick={() => panel.current?.close()} aria-label="Close"><X size={20}/></button>

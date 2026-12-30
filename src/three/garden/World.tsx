@@ -66,6 +66,15 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     return () => disposeGroup(life.group);
   },[scene,life]);
   const light = useRef<T.DirectionalLight>(null);
+  useLayoutEffect(()=>{
+    const capture=(event:Event)=>{
+      if(gl.getContext().isContextLost()) return;
+      gl.render(scene,camera);
+      event.preventDefault();
+    };
+    gl.domElement.addEventListener('rooted-capture',capture);
+    return ()=>gl.domElement.removeEventListener('rooted-capture',capture);
+  },[gl,scene,camera]);
   const current = plants.find((p) => p.id === selected);
 
   useLayoutEffect(() => {

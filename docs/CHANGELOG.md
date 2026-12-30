@@ -69,3 +69,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P5.2 uses a generated foliage atlas, warm edge light, bark bump and wind, plus up to 38 lateral segments per detailed plant. Nine distinct blade shapes and reveal tests pass.
 
 - P6 adds a quota-independent nine-species demo and responsive repository and focus sheets. Chromium verified zero demo API calls, no demo links and clean reload.
+
+- P6 supports public and demo query links, clipboard, native share when available and branded PNG export. Chromium verified direct loading, invalid routes, demo isolation, copying and export. Native OS sharing remains unverified.
