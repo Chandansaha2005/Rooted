@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Share2, X } from 'lucide-react';
 
-export function Share({login, demo}: {login:string; demo:boolean}) {
+export function Share({login, demo, statusLabel}: {login:string; demo:boolean; statusLabel?:string}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status,setStatus]=useState('');
   const url = new URL(location.pathname,location.origin);
@@ -28,12 +28,19 @@ export function Share({login, demo}: {login:string; demo:boolean}) {
     const request=new CustomEvent('rooted-capture',{cancelable:true});
     if(source.dispatchEvent(request)) return failure();
     ctx.drawImage(source,0,0);
-    const size=Math.max(12, Math.round(output.width*.023));
+    const size=Math.max(12, Math.round(output.width*.022));
+    const bar=size*2.5;
     ctx.fillStyle='#f9f8ee';
-    ctx.fillRect(0,output.height-size*2.4,output.width,size*2.4);
+    ctx.fillRect(0,output.height-bar,output.width,bar);
     ctx.fillStyle='#174e38';
-    ctx.font='bold '+size+'px sans-serif';
-    ctx.fillText('ROOTED.   /   '+(demo?'Demo · Simulated activity':'@'+login),size,output.height-size*.86,output.width-size*2);
+    ctx.font='700 '+size+'px sans-serif';
+    const caption=demo?'Demo · Simulated activity':'@'+login+(statusLabel?'  ·  '+statusLabel:'');
+    ctx.fillText('ROOTED.   /   '+caption,size,output.height-size*.88,output.width*0.66);
+    ctx.fillStyle='#5b685e';
+    ctx.font='500 '+Math.round(size*.72)+'px sans-serif';
+    ctx.textAlign='right';
+    ctx.fillText('Every commit grows something.',output.width-size,output.height-size*.94,output.width*0.3);
+    ctx.textAlign='left';
     output.toBlob(blob=>{
       if(!blob) return failure();
       const anchor=document.createElement('a');

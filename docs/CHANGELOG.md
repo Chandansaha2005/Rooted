@@ -81,3 +81,11 @@ Date / phase — actual change summary; changed files; verification results; kno
 - After the live capture showed polygon fans at distance, replaced them with cached species sprays. Verified the new 32-project fixture, type checking, 68 tests, lint and build.
 
 - Updated the Chromium picking regression for the lower camera. The run selected both Golden Ginkgo and Cherry Blossom and verified the Orchard share URL before refresh.
+
+## 2026-12-30 — Handover recovery and bug fixes
+- Fixed pitch-black Seed and Unknown buds by removing `vertexColors: true` from uncolored bud geometry (`grove.ts`).
+- Enabled `vertexColors: true` on koi fish and removed artificial orange bridge emissive glow (`pond.ts`).
+- Excluded the bridge footprint from understory rocks, mushrooms and tall grass (`landscape.ts`).
+- Called `camera.updateMatrixWorld()` after reduced-motion camera snaps (`World.tsx`) so immediate clicks after `Escape` raycast against the overview camera; lifted selection marker slightly.
+- Included freshness/status labels and tagline in exported PNG captions (`Share.tsx`, `App.tsx`) and loosened `h2` letter-spacing (`connect.css`).
+- Verified typecheck, 68 unit tests, production build, `tests/github_browser.py` and `tests/garden_browser.py`.

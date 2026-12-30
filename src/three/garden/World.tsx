@@ -311,6 +311,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
       control.current!.target.copy(goal.target);
       camera.setViewOffset(w, h, goal.x, goal.y, w, h);
       control.current!.update();
+      camera.updateMatrixWorld();
       goal.active = false;
     }
   }, [
@@ -446,9 +447,9 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
 
 function Marker({ tree }: { tree: Planted }) {
   return (
-    <mesh position={[tree.root.x, tree.root.y + 0.11, tree.root.z]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.76, 0.8, 64]} />
-      <meshBasicMaterial color="#fff6bb" side={T.DoubleSide} />
+    <mesh position={[tree.root.x, tree.root.y + 0.16, tree.root.z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.76, 0.81, 64]} />
+      <meshBasicMaterial color="#fff6bb" side={T.DoubleSide} transparent opacity={0.92} depthWrite={false} />
     </mesh>
   );
 }

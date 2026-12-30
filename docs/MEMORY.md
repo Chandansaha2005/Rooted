@@ -44,3 +44,7 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - After the live capture showed polygon fans at distance, replaced them with cached species sprays. Verified the new 32-project fixture, type checking, 68 tests, lint and build.
 
 - Updated the Chromium picking regression for the lower camera. The run selected both Golden Ginkgo and Cherry Blossom and verified the Orchard share URL before refresh.
+
+## Recovery & polish checkpoints (2026-12-30/31)
+
+- Recovered `work` at `02c613a` (matching `origin/work`; `main`/`testing` at `afe0f0d` is PR #2 merging `02c613a` with identical tree). Fixed pitch-black Seed/Unknown buds (`grove.ts`), missing koi vertex colors (`pond.ts`), neon orange bridge emissive (`pond.ts`), boulders spawning in the bridge entrance (`landscape.ts`), reduced-motion camera matrix snap race after `Escape` (`World.tsx`), selection ring elevation (`World.tsx`), PNG export status caption & tagline (`Share.tsx`, `App.tsx`) and cramped `h2` tracking (`connect.css`). Verified typecheck, 68 tests, production build, `github_browser.py` and `garden_browser.py` (including 1,000-repo Low DPR and WebGL context recovery).

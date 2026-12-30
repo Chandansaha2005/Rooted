@@ -61,7 +61,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
     }
   }
   const map=grain(true);
-  const bridge=boards.mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,emissive:'#72341a',emissiveIntensity:.38,roughness:.88,bumpMap:map,bumpScale:.027}));
+  const bridge=boards.mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,roughness:.84,bumpMap:map,bumpScale:.032}));
   bridge.castShadow=bridge.receiveShadow=true;
   group.add(bridge);
   const stones=new Instances(), pads=new Instances();
@@ -90,7 +90,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
     fish.triangle(v(0,0,-.32),v(.12*side,0,-.44),v(0,.01,-.22),tint('#ff9755'));
     fish.triangle(v(0,0,.13),v(.19*side,0,-.08),v(0,.01,0),tint('#fff2bb'));
   }
-  const koi=new T.InstancedMesh(fish.geometry(),new T.MeshLambertMaterial({side:T.DoubleSide,emissive:'#f37923',emissiveIntensity:.22}),rich?6:budget.shadows?4:2);
+  const koi=new T.InstancedMesh(fish.geometry(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:'#ff9c47',emissiveIntensity:.08}),rich?6:budget.shadows?4:2);
   koi.frustumCulled=false;
   group.add(koi);
   const frame=new T.Matrix4();

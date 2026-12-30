@@ -165,7 +165,7 @@ export function understory(profile: number, col: number, row: number, edge: numb
   for (let i = 0; i < budget.patches; ++i) {
     const x = (col + random() - .5) * cellSize,
       z = (row + random() - .5) * cellSize;
-    if(shore(x,z)<1.09) continue;
+    if(shore(x,z)<1.09 || (x>3.65 && x<6.45 && z>-.3 && z<8.3)) continue;
     const d = pathDistance(x, z);
     const origin = sample(x, z);
     if (d < 1.1 || i % 17 === 0) {
