@@ -75,7 +75,7 @@ export function MoneyTreeScene({
   lastEffect,
   onTreeTap,
 }: MoneyTreeSceneProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const treeGroupRef = useRef<THREE.Group | null>(null);
   const leafInstRef = useRef<THREE.InstancedMesh | null>(null);
@@ -363,19 +363,33 @@ export function MoneyTreeScene({
     })),
   );
 
-  // Trigger camera framing whenever stage changes
+  // Fit the plinth and the full orbit of the seeded crown. A leaf extends
+  // up to about 0.8 local units from its stem. Reserve a margin for sway.
+  const elevation = stage === 1 ? 0.45 : 0.28;
+  const targetY = built.config.cameraTargetY;
+  const aspect = size.width / Math.max(1, size.height);
+  const halfFov = THREE.MathUtils.degToRad(camera instanceof THREE.PerspectiveCamera ? camera.fov / 2 : 18);
+  const distance = useMemo(() => {
+    const horizontal = Math.atan(Math.tan(halfFov) * Math.max(aspect, 0.25) * 0.9);
+    const projectedRadius = Math.hypot(Math.cos(elevation), 1 / Math.tan(horizontal));
+    let fit = Math.max(built.config.cameraDistance * 1.12, 1.75 * projectedRadius);
+    for (const { position, scale } of built.leaves) {
+      const radius = Math.hypot(position.x, position.z) + scale * 0.8;
+      const height = position.y + scale * 0.8 - targetY;
+      fit = Math.max(fit, radius * projectedRadius + height * Math.sin(elevation));
+    }
+    return fit;
+  }, [aspect, built, elevation, halfFov, targetY]);
+
   useEffect(() => {
-    const dist = built.config.cameraDistance;
-    const targetY = built.config.cameraTargetY;
     const azimuth = camera.position.lengthSq() > 0.01
       ? Math.atan2(camera.position.x, camera.position.z)
       : 0.62;
-    const elevation = stage <= 1 ? 0.5 : 0.34;
     anim.current.cameraGoalTarget.set(0, targetY, 0);
     anim.current.cameraGoalPos.set(
-      Math.sin(azimuth) * Math.cos(elevation) * dist,
-      targetY + Math.sin(elevation) * dist * 0.82,
-      Math.cos(azimuth) * Math.cos(elevation) * dist,
+      Math.sin(azimuth) * Math.cos(elevation) * distance,
+      targetY + Math.sin(elevation) * distance,
+      Math.cos(azimuth) * Math.cos(elevation) * distance,
     );
 
     if (reducedMotion) {
@@ -397,7 +411,7 @@ export function MoneyTreeScene({
         anim.current.wobbleVel += 2.2;
       }
     }
-  }, [built.config.cameraDistance, built.config.cameraTargetY, camera, reducedMotion, stage]);
+  }, [distance, targetY, elevation, camera, reducedMotion, stage]);
 
   // Trigger ambient light goal by mood
   useEffect(() => {
@@ -419,13 +433,11 @@ export function MoneyTreeScene({
     anim.current.lastEffectId = lastEffect.id;
 
     if (lastEffect.type === 'reset-camera') {
-      const dist = built.config.cameraDistance;
-      const targetY = built.config.cameraTargetY;
       anim.current.cameraGoalTarget.set(0, targetY, 0);
       anim.current.cameraGoalPos.set(
-        Math.sin(0.55) * dist * 0.92,
-        targetY + dist * 0.36,
-        Math.cos(0.55) * dist * 0.92,
+        Math.sin(0.55) * Math.cos(elevation) * distance,
+        targetY + Math.sin(elevation) * distance,
+        Math.cos(0.55) * Math.cos(elevation) * distance,
       );
       anim.current.cameraGoalActive = !reducedMotion;
       if (reducedMotion) {
@@ -515,7 +527,7 @@ export function MoneyTreeScene({
         b.scale = 0.18 + Math.random() * 0.14;
       }
     }
-  }, [built.config.branchSpread, built.config.cameraDistance, built.config.cameraTargetY, built.config.canopyTopY, camera, lastEffect, reducedMotion, stage]);
+  }, [built.config.branchSpread, distance, elevation, targetY, built.config.canopyTopY, camera, lastEffect, reducedMotion, stage]);
 
   // Frame loop — zero React state updates
   useFrame((_state, rawDelta) => {
@@ -857,7 +869,7 @@ export function MoneyTreeScene({
         enableDamping
         dampingFactor={0.07}
         minDistance={2.8}
-        maxDistance={13.5}
+        maxDistance={Math.max(13.5, distance * 1.4)}
         minPolarAngle={0.28}
         maxPolarAngle={Math.PI * 0.49}
         target={[0, built.config.cameraTargetY, 0]}

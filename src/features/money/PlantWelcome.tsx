@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { parseInrToMinor } from '../../utils/format.ts';
 
 interface PlantWelcomeProps {
-  onPlant: (input: { name: string; openingBalanceMinor: number; goalMinor: number }) => Promise<void>;
+  onPlant: (input: { name: string; openingBalanceMinor: number; goalMinor: number }) => Promise<boolean>;
 }
 
 export function PlantWelcome({ onPlant }: PlantWelcomeProps) {

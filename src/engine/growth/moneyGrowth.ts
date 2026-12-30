@@ -17,18 +17,19 @@ const STAGE_UNLOCKS: readonly string[] = [
   'golden-aura',
 ];
 
+function compareActivities(a: Activity, b: Activity): number {
+  // Legacy v1 entries have no sequence. Preserve their previous ID order.
+  return a.timestamp - b.timestamp ||
+    (a.sequence ?? 0) - (b.sequence ?? 0) ||
+    a.id.localeCompare(b.id);
+}
+
 export function sortActivitiesChronological(activities: readonly Activity[]): Activity[] {
-  return [...activities].sort((a, b) => {
-    if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp;
-    return a.id.localeCompare(b.id);
-  });
+  return [...activities].sort(compareActivities);
 }
 
 export function sortActivitiesNewestFirst(activities: readonly Activity[]): Activity[] {
-  return [...activities].sort((a, b) => {
-    if (a.timestamp !== b.timestamp) return b.timestamp - a.timestamp;
-    return b.id.localeCompare(a.id);
-  });
+  return [...activities].sort((a, b) => compareActivities(b, a));
 }
 
 export function clamp01(value: number): number {

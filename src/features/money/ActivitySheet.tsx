@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
 import type { Activity, ActivityKind } from '../../types/domain.ts';
 import { MONEY_CATEGORIES } from '../../types/schemas.ts';
@@ -16,8 +16,8 @@ interface ActivitySheetProps {
     description: string;
     category?: string;
     timestamp: number;
-  }) => Promise<void>;
-  onDelete?: (id: string) => Promise<void>;
+  }) => Promise<boolean>;
+  onDelete?: (id: string) => Promise<boolean>;
 }
 
 const INCOME_PRESETS = ['500', '1000', '2500', '5000', '10000'];
@@ -35,6 +35,7 @@ export function ActivitySheet({
   const [amountRaw, setAmountRaw] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('');
+  const initialTimestamp = useRef(0);
   const [dateLocal, setDateLocal] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -45,19 +46,19 @@ export function ActivitySheet({
     setError(null);
     setConfirmDelete(false);
     setSubmitting(false);
+    initialTimestamp.current = editingActivity?.timestamp ?? Date.now();
+    setDateLocal(toDateTimeLocalValue(initialTimestamp.current));
 
     if (editingActivity) {
       setKind(editingActivity.kind);
       setAmountRaw(minorToInputString(editingActivity.valueMinor));
       setDescription(editingActivity.description);
       setCategory(editingActivity.category ?? '');
-      setDateLocal(toDateTimeLocalValue(editingActivity.timestamp));
     } else {
       setKind(initialKind);
       setAmountRaw('');
       setDescription('');
       setCategory('');
-      setDateLocal(toDateTimeLocalValue(Date.now()));
     }
   }, [editingActivity, initialKind, open]);
 
@@ -71,22 +72,27 @@ export function ActivitySheet({
       return;
     }
 
-    const parsedTime = dateLocal ? new Date(dateLocal).getTime() : Date.now();
-    if (!Number.isFinite(parsedTime)) {
-      setError('Enter a valid date and time.');
+    // Preserve hidden seconds even if the minute changes while the form is open.
+    const original = initialTimestamp.current;
+    const parsedTime = dateLocal === toDateTimeLocalValue(original)
+      ? original
+      : new Date(dateLocal).getTime();
+    if (!Number.isFinite(parsedTime) || parsedTime <= 0 || toDateTimeLocalValue(parsedTime) !== dateLocal) {
+      setError('Enter a valid date and time after 1 January 1970.');
       return;
     }
 
+    setError(null);
     setSubmitting(true);
     try {
-      await onSave({
+      const saved = await onSave({
         kind,
         valueMinor: parsedMinor,
         description: description.trim(),
         category: category || undefined,
         timestamp: parsedTime,
       });
-      onClose();
+      if (saved) onClose();
     } finally {
       setSubmitting(false);
     }
@@ -100,8 +106,8 @@ export function ActivitySheet({
     }
     setSubmitting(true);
     try {
-      await onDelete(editingActivity.id);
-      onClose();
+      const saved = await onDelete(editingActivity.id);
+      if (saved) onClose();
     } finally {
       setSubmitting(false);
     }
@@ -245,7 +251,10 @@ export function ActivitySheet({
             id="entry-date"
             type="datetime-local"
             value={dateLocal}
-            onChange={(e) => setDateLocal(e.target.value)}
+            onChange={(e) => {
+              setDateLocal(e.target.value);
+              setError(null);
+            }}
             className="font-tabular h-11 w-full rounded-[12px] border border-[var(--color-line)] bg-white/60 px-3.5 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-forest)]"
           />
         </div>

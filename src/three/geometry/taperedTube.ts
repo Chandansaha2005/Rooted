@@ -193,7 +193,7 @@ export function createSoilMoundGeometry(): THREE.BufferGeometry {
     new THREE.Vector2(1.62, 0.06),
     new THREE.Vector2(0, 0.02),
   ];
-  const geometry = new THREE.LatheGeometry(pts, 48);
+  const geometry = new THREE.LatheGeometry(pts.reverse(), 48);
   geometry.computeVertexNormals();
   return geometry;
 }

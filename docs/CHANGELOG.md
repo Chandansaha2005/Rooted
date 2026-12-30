@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-30 — P2.1 and P2.2 · GitHub connection
+- Preserved the approved PIVOT-01 checkpoint `57f393c` and saved P1.6 separately at `dfbbe65`. Replaced the financial entry flow with public username lookup, a searchable repository collection, progress, cancellation, refresh and profile switching.
+- Added validated public inventory, stable seeds, per-branch commit observations, quota-aware scheduling, incremental comparisons and isolated persistent snapshots. Retained the legacy database and rendering modules.
+- Added an original generated ginkgo cover, a custom leaf icon, REST fixtures and Chromium checks. Verified octocat live and tested recovery after partial discovery, offline refresh and reload. See [testing](TESTING.md).
+
+## 2026-12-30 — PIVOT-01 documentation review
+- Realigned AGENTS, README and all ten project documents around a GitHub-only garden. Incorporated the art amendment, revised P2–P6, proposed data and rendering contracts, and updated verification and Embarko release plans.
+- Recorded D16–D18 and marked superseded choices. Preserved prior entries and the P1.6 working copy. No garden implementation, dependency changes or deployment.
+
+## Historical development record
+
+The entries below describe earlier work. References to future phases and previous handoffs in those entries are historical. Follow the current ROADMAP and MEMORY.
+
+## 2026-12-30 — P1.6 Money Tree stabilization
+- Preserved timestamp precision and persisted entry order for tied transactions. Legacy v1 entries remain readable.
+- Tightened INR and date handling. Serialized local writes before publishing changes and kept forms available for retry.
+- Moved milestone feedback into the scene, added short-screen landscape controls, fitted the camera to the crown and plinth, and corrected soil normals.
+- Added money, store and Chromium regression coverage. See MEMORY for verification and remaining limits.
+
+## 2026-12-30 — P1.5 handover and verification
+- Updated README, ROADMAP, DESIGN_SYSTEM and MEMORY to reflect the working Money Tree, setup commands, font fallback and verification gaps at `bd00472`. No application changes.
+- Clean install, typecheck, 10 Vitest tests and production build passed. Reviewed five target sizes, seven stages, camera controls, ledger persistence and WebGL fallback in Chromium. No lint script.
+- Reproduced same-minute milestone loss, unsaved balance changes, malformed amount acceptance, landscape controls offscreen and scene clipping. See MEMORY before P2.
+
 ## 2026-12-30 — P1 Money Tree vertical slice (implementation & automated verification)
 - Added `.gitignore` excluding `font/`, `node_modules/`, `dist/`; untracked `font/Gatur-Black.*` from Git HEAD while keeping files on disk (`6ae12b9`). Noted historical commit `0a9af28` still contains `font/`.
 - Scaffolded React 19, strict TypeScript, Vite 8, Tailwind v4, Three.js, React Three Fiber v9, Drei v10, Zustand, Dexie, Zod, Lucide, Vitest, `@fontsource/inter`, and `@fontsource/archivo-black`.

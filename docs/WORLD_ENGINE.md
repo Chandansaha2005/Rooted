@@ -1,22 +1,53 @@
-# Living world and 3D engine
+# Living garden — Proposed world engine
 
-## Rendering
-Real-time Three.js via React Three Fiber; one active canvas. Original procedural geometry or licensed GLB/GLTF assets. Seeded variation, curved tapered trunk, natural branches, layered foliage, species-specific silhouettes, matte materials, soft lighting. Avoid cone trees, random sphere stacks, excessive bloom and mismatched art.
+One active Three.js scene in React Three Fiber contains all the profile’s plants on one explorable surface. Keep terrain, sky, lighting, camera and simulation shared. A repository never gets its own canvas, pedestal, island or separate focus scene.
 
-## Growth
-Seven stages: Seed, Sprout, Sapling, Young, Mature, Flourishing, Ancient. Distinct geometry, not just scaling. Continuous subtle development between thresholds; major milestone animation. Suggested environmental unlocks: soil/grass, small plants, butterflies, animal, flowers/birds, fruits, rare effects. Growth and temporary condition separate. No permanent death for inactivity or ordinary spending. After maximum stage, optional seasonal rewards.
+## Terrain and persistent placement
 
-## Worlds
-Golden ginkgo/squirrel; indigo bonsai/fireflies; cherry blossom/rabbit; oak/deer/butterflies; autumn maple/fox. Reuse one scene system with species configuration. Start with one exceptional tree and one animal, expand only after quality gate.
+- Derive terrain from profile ID and a versioned world seed. Sample a continuous height field across cell seams. Blend organic slopes, clearings, trails and optional water. Reserve path, water and steep regions before assigning trees.
+- Start near a recognizable clearing. For an initial batch sort stable repository IDs, then use seeded candidates in widening rings. Check the spatial index for collisions using mature crown clearance. Place new arrivals near occupied areas and expand the perimeter only when needed.
+- Persist each profile’s repository ID → slot and coordinates with the layout version. Keep existing roots pinned on refresh, rename, language change, archive and pagination reorder. Reserve unavailable slots. Never silently regenerate the map during a layout upgrade. Seeded reconstruction on another device may differ without the saved placement history.
+- Position roots at the terrain height. Plant grass, moss, flowers, mushrooms and textured stones in clusters along path edges and around trunks. Keep routes and sight lines clear. Render nearby sectors at higher detail while retaining every plant’s world location.
 
-## Ambient simulation
-Time-based local day/night, sunrise/sunset, sunny/cloudy/rainy/windy conditions (simulated, not actual weather). Branch sway, falling leaves/petals, grass motion, clouds, fireflies and butterflies. Animal finite-state machine: idle, wander, eat, sleep, react; bounded navigation, seeded timing, touch reaction. Simulate only while active; reconstruct state on resume without claiming background execution.
+## Species registry
 
-## Feedback
-Positive log: water/particles toward roots, pulse through trunk, new foliage. Milestone: camera reframing and transformation. Budget setback: temporary clouds/leaf loss; rest days neutral. Tap tree: gentle sway; tap animal: reaction. Orbit and zoom constrained; explicit alternatives for accessibility.
+These are configurable visual targets. Start with distinct representative silhouettes and expand the registry under [ROADMAP](ROADMAP.md). Use ID-seeded variation in lean, branching rhythm, crown spread and leaf clusters within each species. Keep identity stable through growth.
 
-## Historical replay (stretch)
-Recompute growth from timestamped activities and milestone events using deterministic seed/configuration; reconstruct recorded progress, not invented historical weather. Timeline changes must not mutate live state.
+| Primary language | Species | Distinguishing geometry and colour |
+|---|---|---|
+| JavaScript | Golden Ginkgo | Upright forks, layered sprays of notched gold fans |
+| TypeScript | Blue Jacaranda | Broad airy umbrella, fine compound leaves and blue-violet sprays |
+| Python | Emerald Willow | Arching limbs and long cascading green fronds |
+| Java | Crimson Maple | Spreading tiers and pointed red palmate leaves |
+| C++ | Violet Oak | Heavy twisting limbs, deeply lobed leaves and a broad violet crown |
+| HTML | Cherry Blossom | Low spreading forks and clusters of pale pink flowers |
+| CSS | Lavender Tree | Slender upright stems and lavender flower spikes |
+| Rust | Copperwood | Furrowed tapering trunk, angular limbs and copper leaf clusters |
+| Other or unknown | Wildwood | Irregular native branching, mixed green leaf shapes and an open crown |
 
-## Performance
-Adaptive DPR, instancing, reusable geometry/materials, limited lights/shadow maps, bounded particles, lazy assets, resource disposal, pause hidden rendering, reduced-motion/low quality. Target 60 FPS capable devices, usable 30 FPS lower tier; measure before claiming. WebGL failure/context loss fallback preserves tracking. Avoid simultaneous live canvases in forest previews.
+Use [PRODUCT](PRODUCT.md) as the single threshold and metaphor reference. Vary taper, height, branch count and order, canopy tiers and foliage density across stages. Add small interpolated changes and bounded late maturity. Keep the trunk and major limbs recognizable as a plant grows. Avoid uniform mesh scaling and primitive stacks.
+
+Use deterministic fruit sockets. The first star adds a visible golden fruit where growth permits. For a seed, use a gold glint until it can support fruit. Higher totals unlock clustered fruit, gold edging and brief particle accents. Use capped tiers for fruit, branches, flowers and effects. Show exact counts in focus. Keep species colours distinguishable from awards.
+
+## Navigation and life
+
+Select by hit testing visible trees or choosing an accessible repository name. Map instance IDs to repository IDs. Frame bounds using viewport aspect ratio, terrain occlusion and sheet insets. Move the same camera from overview to crown and roots. Allow cancel, orbit, zoom, pan, return and reset. Preserve context when synchronizing.
+
+Start with wind waves through grass and leaves, drifting petals and a small butterfly population. Expand to squirrels, rabbits, birds and butterflies with independent wander, rest, feed, perch and react states. Use bounded navigation, seeded timing, obstacle avoidance and distance-based update frequency. Wildlife and weather require no user maintenance.
+
+Drive sunrise, day, sunset and night from local time. Blend directional sun, sky fill, natural shadows, moving clouds, mist, rain and fireflies. Weather is simulated. Animate water with small ripples where present. Coordinate foliage wind, falling leaves, germination, branching, blooms and fruit emergence with the shared clock. Keep ambient motion separate from GitHub evidence. No death for inactivity or archival. Pause hidden work, reconstruct ambient state on resume and avoid queued bursts. Provide reduced motion, opt-in environmental audio and optional supported haptics.
+
+## Rendering experiments
+
+Follow [art direction](DESIGN_SYSTEM.md). Share material and geometry variants. Test texture atlases with mip padding, compressed textures with compatible fallbacks, painted or procedural albedo, selective normal maps, vertex tint, roughness variation and blended terrain by slope. Use simple wind deformation with trunk anchors, stylized foliage shading and low-cost animated water. Check transparency overdraw, texture memory and shader cost on mobile.
+
+Group instanced ground cover, leaves and repeated props by sector for frustum culling. Use distance LOD with hysteresis and keep silhouettes and selection IDs stable. Pool particles, cap shadow casters by distance, reuse static shadows where practical and dispose unused sector resources. Never allocate per-repository lights or animation loops.
+
+| Proposed setting | Rendering policy to measure |
+|---|---|
+| Low | Lower DPR, early LOD, clustered vegetation, contact shadows, minimal particles and simplified water |
+| Medium | Moderate DPR and draw range, nearby directional shadows and layered vegetation |
+| High | Richer ground cover, longer LOD range, higher shadow detail and atmospheric effects within measured limits |
+| Auto | Start conservatively, adapt DPR and detail using sustained frame time and cooldowns, allow manual override |
+
+Keep species, data and focus available at every quality level. Verify preset feasibility before exposing options. On WebGL failure or context loss provide accessible repository information, timestamps, links and retry. [Testing](TESTING.md) defines the measurement plan. No garden performance figures are verified.

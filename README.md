@@ -1,19 +1,26 @@
 # ROOTED.
-**Small victories deserve a world.**
+**Every commit grows something.**
 
-A mobile-first web application where real-life progress nourishes interactive 3D trees. Money, coding, study, health and custom goals share one growth engine. Each tree is a living miniature ecosystem.
+Your code. Your forest.
 
-## Status
-Planning only. No application code, dependencies, tests or deployment have been verified.
+ROOTED will turn a developer’s GitHub profile into one explorable 3D garden. Each repository grows in a stable location. Commits shape maturity, programming language shapes the species and stars bring golden fruit.
 
-## Proposed stack
-React, TypeScript, Vite, Tailwind, Three.js, React Three Fiber, Drei, Motion, Zustand, IndexedDB/Dexie, Vitest and Playwright. Select compatible versions during setup.
+**Simple functionality. Complex beauty.**
 
-## Setup
-Once scaffolded, document actual install, dev, test and build commands here. Expected npm scripts: `npm install`, `npm run dev`, `npm run test`, `npm run build` (not yet configured).
+## What runs today
 
-## Documentation
-Start with AGENTS.md and docs/MEMORY.md. Product, design, architecture, world engine, roadmap, decisions, changelog, testing and deployment are in docs/.
+Enter a public GitHub username such as `octocat` and choose **Find repositories**. Search the owned repository list, expand a project for details and refresh or switch profiles. The last snapshot for each account stays in this browser’s IndexedDB. GitHub quotas may require multiple refreshes. Unknown counts remain distinct from empty repositories. Repository growth and the 3D garden are next.
 
-## Competition
-Embarko Student Challenge 2026; supplied deadline 31 December 2026, 11:59 PM IST. Public deployment and demo required; verify official rules before submission.
+## Local setup
+
+Use Node 24 and npm 11. From the repository root, run `npm ci` and then `npm run dev`. Public lookup needs no credentials or proprietary fonts. Browser storage is origin-specific.
+
+Run `npm run typecheck`, `npm test` and `npm run build`. Use `npm run preview` for the generated `dist/`. No lint script is configured. See [Testing](docs/TESTING.md) for the scope of existing checks.
+
+The current stack includes React 19, strict TypeScript, Vite 8, Tailwind 4, Three.js, React Three Fiber, Drei, Zustand, Dexie, Zod and Vitest.
+
+## Project guide
+
+Start with [AGENTS](AGENTS.md) and the [handoff](docs/MEMORY.md). Read the [product specification](docs/PRODUCT.md), [visual direction](docs/DESIGN_SYSTEM.md), [world engine](docs/WORLD_ENGINE.md), [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) as needed.
+
+The supplied Embarko Student Challenge deadline is **31 December 2026, 23:59 IST**. See [deployment](docs/DEPLOYMENT.md) for outstanding checks.

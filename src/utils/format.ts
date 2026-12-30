@@ -50,17 +50,14 @@ export function formatInrMinor(minor: number, options?: { compact?: boolean; sig
  * Returns null if invalid.
  */
 export function parseInrToMinor(raw: string, options?: { allowNegative?: boolean; allowZero?: boolean }): number | null {
-  const cleaned = raw.trim().replace(/[₹,\s]/g, '');
-  if (!cleaned) return null;
-
-  const isNeg = cleaned.startsWith('-') || cleaned.startsWith('−');
+  // Only remove separators after validating their positions.
+  const match = /^([+−-]?)(?:₹\s*)?(\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.(\d{1,2}))?$/.exec(raw.trim());
+  if (!match) return null;
+  const [, sign, wholePart, fracPart = ''] = match;
+  const isNeg = sign === '-' || sign === '−';
   if (isNeg && !options?.allowNegative) return null;
 
-  const unsigned = cleaned.replace(/^[+\-−]/, '');
-  if (!/^\d+(\.\d{1,2})?$/.test(unsigned)) return null;
-
-  const [wholePart, fracPart = ''] = unsigned.split('.');
-  const rupees = Number.parseInt(wholePart, 10);
+  const rupees = Number.parseInt(wholePart.replaceAll(',', ''), 10);
   const paise = Number.parseInt(fracPart.padEnd(2, '0'), 10);
   if (!Number.isSafeInteger(rupees) || !Number.isSafeInteger(paise)) return null;
 

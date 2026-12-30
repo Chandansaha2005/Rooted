@@ -1,0 +1,241 @@
+.rooted.garden {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #e4efda;
+}
+.viewport {
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.viewport:active {
+  cursor: grabbing;
+}
+.preparing,
+.empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.garden .paper {
+  color: #153d2c;
+  background: #fffef5;
+  box-shadow:
+    0 3px 18px #182f2529,
+    0 1px 3px #22362214;
+  border-radius: 26px;
+}
+.garden-head,
+.garden-nav,
+.identity,
+.account,
+.round,
+.browse,
+.numbers,
+.numbers span,
+.botanical {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.garden-head,
+.garden-nav,
+.world-status {
+  position: absolute;
+  left: var(--inset);
+  right: var(--inset);
+  pointer-events: none;
+}
+.garden {
+  --inset: clamp(14px, 2.5vw, 32px);
+  --top: max(env(safe-area-inset-top), var(--inset));
+  --bottom: max(env(safe-area-inset-bottom), var(--inset));
+}
+.garden-head {
+  top: var(--top);
+  justify-content: space-between;
+}
+.garden button {
+  pointer-events: auto;
+  font-size: 14px;
+  font-weight: 600;
+}
+.garden button:focus-visible {
+  outline: 3px solid #156dff;
+  outline-offset: 2px;
+}
+.garden .identity {
+  padding: 0 17px;
+  height: 50px;
+  gap: 16px;
+  min-width: 0;
+}
+.identity .brand {
+  font-size: 20px;
+}
+.identity .brand svg {
+  width: 25px;
+}
+.account {
+  min-width: 0;
+  border-left: 1px solid #c7d1c6;
+  padding-left: 15px;
+  gap: 5px;
+  overflow: hidden;
+}
+.round {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  justify-content: center;
+}
+button.paper:hover {
+  background: #f2f5df;
+}
+.world-status {
+  top: calc(var(--top) + 58px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.world-status button {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.world-status .warning {
+  color: #873b1c;
+  max-width: 350px;
+  margin: 0;
+  text-align: left;
+  border-radius: 14px;
+}
+.garden-nav {
+  justify-content: center;
+  bottom: var(--bottom);
+}
+.browse {
+  height: 52px;
+  padding: 0 14px 0 21px;
+}
+.browse span {
+  background: #e3edda;
+  color: #355431;
+  border-radius: 18px;
+  padding: 3px 9px;
+  font-size: 13px;
+  margin-left: 8px;
+}
+.garden .dismiss {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 44px;
+  justify-content: center;
+}
+.garden dialog.index {
+  width: min(580px, 95vw);
+  max-height: 88dvh;
+  padding: 45px 22px 24px;
+}
+.garden .index p {
+  margin: 4px 0;
+}
+.garden .index .collection h1 {
+  font-size: 32px;
+}
+.garden .index .toolbar {
+  padding-bottom: 5px;
+}
+.focus-panel,
+.empty {
+  position: absolute;
+  padding: 21px 24px 14px;
+}
+.focus-panel {
+  left: var(--inset);
+  bottom: var(--bottom);
+  width: min(350px, 42vw);
+  max-height: calc(100dvh - 135px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.garden .focus-panel h2 {
+  line-height: 1.12;
+  margin: 6px 0;
+  font-size: 25px;
+}
+.botanical {
+  font-size: 13px;
+  color: #466f3a;
+  font-weight: 600;
+  padding-right: 25px;
+  gap: 6px;
+}
+.numbers {
+  margin: 12px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+.numbers span {
+  gap: 4px;
+}
+.empty {
+  width: min(320px, 86vw);
+}
+.empty h1 {
+  margin-bottom: 9px;
+  font-size: 29px;
+}
+.no-webgl {
+  height: 100%;
+  overflow: auto;
+  padding: 10px var(--inset) 40px;
+}
+.no-webgl header,
+.no-webgl > p,
+.no-webgl > button {
+  padding: 0;
+  max-width: 700px;
+  margin: auto;
+}
+@media (max-width: 759px) and (orientation: portrait), (max-width: 579px) {
+  .focus-panel {
+    width: auto;
+    right: var(--inset);
+    max-height: 39dvh;
+    padding: 16px 18px 9px;
+  }
+  .garden .identity {
+    gap: 10px;
+    padding: 0 13px;
+  }
+  .identity .brand {
+    font-size: 17px;
+  }
+  .account {
+    padding-left: 10px;
+    font-size: 12px;
+  }
+  .numbers {
+    margin: 7px 0;
+  }
+  .garden .focus-panel h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 400px) {
+  .identity .account {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .identity .account svg {
+    display: none;
+  }
+}

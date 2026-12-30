@@ -1,16 +1,36 @@
-# Testing and quality gates
+# Verification plan
 
-## Unit tests
-Money integer arithmetic, negative balance, opening balance, income/expense edits/deletes; ordered thresholds, boundary equality, max stage, progress fractions; milestone retention after spending vs correction replay; distinct coding days, streaks, duplicate imports, timezone boundaries; study duration and custom units; invalid inputs/import schema; deterministic replay.
+These are planned acceptance checks for the GitHub garden. Record each result as passed, failed or unverified with revision, environment and evidence. Existing prototype checks cannot establish garden readiness.
 
-## Integration
-Create/switch/rename/archive/delete trees; activity logging and history; refresh persistence; demo isolation; export/import round trip; storage failure; GitHub success, unavailable profile, rate limit, offline and deduplication; no secrets in client bundle.
+## P2 evidence · 2026-12-30
 
-## UI / E2E
-Onboarding, log sheet, keyboard, touch orbit/pinch, explicit controls, milestone feedback, reduced motion, sound toggle, WebGL fallback. Test 320/360/375/390/414/430/768/1024/1440 widths; portrait/landscape; keyboard navigation and contrast. Inspect screenshots for overflow, clipping and hierarchy.
+- `npm run typecheck`, `npm test` (46 tests), and `npm run build` passed. No lint script exists. Standalone `npx --yes oxlint@1.100.0 -f json src vite.config.ts vitest.config.ts` found zero diagnostics across 28 files. No project dependencies changed.
+- Run `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` and `python tests/github_browser.py` with Playwright and Chromium installed. This passed using intercepted GitHub fixtures and real IndexedDB. Coverage includes invalid input, 404, pagination, verified one and zero, cached counts, failed page two, refresh, reload, search, profile switching, cancellation and GitHub offline. Checked horizontal fit at seven viewport sizes from 320×568 to 1440×900 including landscape.
+- Live Chromium against the production preview reached GitHub over HTTPS outside the restricted sandbox. The sandbox browser rejected the certificate. Ten GETs returned 200 for `octocat` (ID 583231), one owner page and eight history requests. All eight histories resolved. Reload displayed Cached. A separate small-history check of `octocat/Hello-World` confirmed three commits including a merge. Both one-commit repositories returned last page 1 with a parentless tip. Pagination across multiple inventory pages and quota exhaustion were simulated.
+- Unverified cases include deployed-host access, offline cold launch, multi-tab contention and physical devices. Upcoming world checks below remain planned.
 
-## Performance
-Measure frame rate and responsiveness on available devices; target 60 FPS capable, 30 FPS lower tier. Test hidden tab pause, context loss, scene switching and memory/resource cleanup. Report actual device/browser and results, not assumptions.
+## Data integrity
 
-## Release gate
-Run configured unit tests and production build; E2E where available; verify public deployment on separate browser/device. Record failures and skipped tests in MEMORY. No broken essential controls or fake functionality.
+- Test username changes, unknown users, valid empty profiles, organizations outside scope, forks, archives, null language, duplicate and reordered pages, repository rename and owner transfer. A canceled or late response must not overwrite another profile.
+- Exercise timeouts, 403/429 limits, retry headers, 5xx, malformed records, partial pagination, offline startup, 304 revalidation, cache expiry and failed IndexedDB writes. Preserve the last good baseline and slots. A missing page must never cause deletion or a burst of fake arrivals.
+- Validate default-branch counts against small known histories with merges, multiple authors, forks and unmerged branches. Test empty history, unavailable history, missing pagination links, branch changes and force pushes. Confirm unknown never becomes zero and default-branch totals never claim personal authorship.
+- Exercise incremental refresh, two identical syncs, new repositories, star gains and losses, and large deltas. Animate each supported change once. Verify Live, Cached, Incomplete and Demo labels on screen and in any export. No claims about unobserved local Git events.
+- Verify public-only sharing. Test private names, coordinates, image layers, URLs, logs, caches and credentials for leakage. Verify rights and credits for every distributed asset.
+
+## Visual and interaction checks
+
+- For every [stage boundary](PRODUCT.md) test the value below, at and above it where valid. Compare zero, unknown and very large counts. Verify deterministic ID variation, structural growth, fruit caps and archive dormancy. At equal maturity, distinguish species by silhouette even in grayscale.
+- Compare 0, 1, 10, 100 and 1,000 synthetic repositories in isolated fixtures. Check a single canvas, stable placements after reload and insertion, path clearance, mature crown overlap, terrain seams, LOD transitions and focus selection through culling.
+- Inspect real screenshots at 360×800, 390×844, 430×932, 768×1024, 1440×900 and short landscape. Also cover widths 320, 375, 414 and 1024. Check camera framing, keyboard and safe areas, contrast, text overflow, touch targets, focus restoration, pan, orbit, pinch, wheel, reset and sheet gesture conflicts.
+- Review saturated harmonious colour, textured bark and terrain, foliage density, contact shadows, depth and readability at noon, twilight and in rain. Verify the interface stays quiet. Inspect wind, wildlife, falling leaves, weather, water if present and reduced motion. Compare each available quality preset.
+- Walk through public lookup → exploration → focus → refresh → cached recovery. Verify links, honest errors and usable alternatives on WebGL denial and context loss. Check optional share preview and cancellation.
+
+## Measurement and release
+
+For Low, Medium, High and Auto where available, record device, GPU, browser, viewport, DPR, tree count and camera route. Measure cold start, network requests, frame times including slow frames, draw calls, triangles, texture and memory use. Repeat focus, refresh, sector travel, hide/resume and profile changes. Check disposal, particle bounds, shadow cost, preset stability and thermal slowdown. Separate software WebGL results from physical-device measurements. No unmeasured FPS or quality claims.
+
+Run typecheck, applicable tests and production build. Check the deployed URL on another device using [DEPLOYMENT](DEPLOYMENT.md).
+
+## Historical baseline
+
+The P1.6 working copy used `npm run typecheck`, `npm test`, `npm run build` and a Python Playwright check at `tests/money_browser.py` against `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`. That check disabled WebGL and covered only the previous interface. It is outside the PIVOT-01 documentation commit.

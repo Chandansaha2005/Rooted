@@ -1,0 +1,442 @@
+import * as T from 'three';
+import type { Plant, Species } from '../../engine/garden/plant.ts';
+import { createSeededRandom } from '../../utils/format.ts';
+import { createTaperedBranchGeometry } from '../geometry/taperedTube.ts';
+import { Instances, Shapes, polar, tau, tint, v } from './mesh.ts';
+
+// Crown spread, height, trunk girth, fork height, lean, branch arc and tier depth.
+interface Habit {
+  palette: [string, string, string];
+  spread: number;
+  height: number;
+  girth: number;
+  fork: number;
+  lean: number;
+  arc: number;
+  tier: number;
+}
+export const habits: Record<Species, Habit> = {
+  JavaScript: {
+    palette: ['#bf5810', '#ffa907', '#ffed42'],
+    spread: 0.93,
+    height: 1.06,
+    girth: 1,
+    fork: 0.34,
+    lean: 0.09,
+    arc: -0.07,
+    tier: 0.36,
+  },
+  TypeScript: {
+    palette: ['#453aab', '#6069fb', '#acb5ff'],
+    spread: 1.1,
+    height: 0.96,
+    girth: 0.92,
+    fork: 0.4,
+    lean: 0.16,
+    arc: -0.11,
+    tier: 0.2,
+  },
+  Python: {
+    palette: ['#087561', '#3cb842', '#c3ed54'],
+    spread: 0.99,
+    height: 1.06,
+    girth: 1.15,
+    fork: 0.26,
+    lean: 0.14,
+    arc: 0.19,
+    tier: 0.21,
+  },
+  Java: {
+    palette: ['#92113c', '#ed2735', '#ff8736'],
+    spread: 1,
+    height: 0.97,
+    girth: 0.94,
+    fork: 0.26,
+    lean: 0.12,
+    arc: -0.04,
+    tier: 0.39,
+  },
+  'C++': {
+    palette: ['#492566', '#9b40be', '#dc81ff'],
+    spread: 1.09,
+    height: 0.93,
+    girth: 1.43,
+    fork: 0.28,
+    lean: 0.16,
+    arc: 0.08,
+    tier: 0.32,
+  },
+  HTML: {
+    palette: ['#c94679', '#ff8eae', '#fff2df'],
+    spread: 1.04,
+    height: 0.87,
+    girth: 1.03,
+    fork: 0.2,
+    lean: 0.19,
+    arc: -0.07,
+    tier: 0.29,
+  },
+  CSS: {
+    palette: ['#59369d', '#a163ff', '#f0b9ff'],
+    spread: 0.65,
+    height: 1.08,
+    girth: 0.71,
+    fork: 0.17,
+    lean: 0.05,
+    arc: -0.1,
+    tier: 0.42,
+  },
+  Rust: {
+    palette: ['#8d3028', '#e36821', '#ffb44c'],
+    spread: 0.76,
+    height: 1.1,
+    girth: 1.18,
+    fork: 0.36,
+    lean: 0.04,
+    arc: -0.12,
+    tier: 0.45,
+  },
+  Other: {
+    palette: ['#0c6755', '#44a835', '#c7ee52'],
+    spread: 0.93,
+    height: 1,
+    girth: 1,
+    fork: 0.29,
+    lean: 0.15,
+    arc: 0.04,
+    tier: 0.32,
+  },
+};
+export type Planted = Plant & { root: T.Vector3; h: number; width: number };
+export function dimensions(plant: Plant, root: T.Vector3): Planted {
+  const form = habits[plant.kind];
+  const size = plant.maturity ?? 0;
+  const variation = createSeededRandom(plant.seed)() * 0.12 + 0.94;
+  const h = plant.level === null ? 0.98 : !plant.level ? 0.55 : (0.66 + 6 * size) * form.height * variation;
+  const width = !plant.level ? 0.49 : Math.min(3.2, (0.45 + 2.64 * size) * form.spread);
+  return { ...plant, root, h, width };
+}
+
+// Notched fans, palms, paired pinnae, flower spikes and folded blades.
+// A raised midrib and a lighter margin catch highlights as the leaf turns.
+const outlines: Record<Species, [number, number][]> = {
+  JavaScript: [
+    [0, 0],
+    [0.54, 0.64],
+    [0.48, 0.86],
+    [0.14, 1],
+    [0, 0.72],
+    [-0.14, 1],
+    [-0.48, 0.86],
+    [-0.54, 0.64],
+  ],
+  TypeScript: [
+    [0, 0],
+    [0.29, 0.08],
+    [0.37, 0.32],
+    [0.06, 0.22],
+    [0.25, 0.42],
+    [0.27, 0.62],
+    [0.03, 0.48],
+    [0, 1],
+    [-0.1, 0.59],
+    [-0.32, 0.7],
+    [-0.29, 0.48],
+    [-0.06, 0.38],
+    [-0.36, 0.38],
+    [-0.29, 0.16],
+  ],
+  Python: [
+    [0, 0],
+    [0.14, 0.36],
+    [0.08, 0.74],
+    [0, 1],
+    [-0.12, 0.47],
+  ],
+  Java: [
+    [0, 0],
+    [0.51, 0.27],
+    [0.25, 0.35],
+    [0.47, 0.77],
+    [0.14, 0.56],
+    [0, 1],
+    [-0.14, 0.56],
+    [-0.47, 0.77],
+    [-0.25, 0.35],
+    [-0.51, 0.27],
+  ],
+  'C++': [
+    [0, 0],
+    [0.32, 0.17],
+    [0.22, 0.32],
+    [0.4, 0.47],
+    [0.22, 0.6],
+    [0.27, 0.8],
+    [0, 1],
+    [-0.27, 0.8],
+    [-0.22, 0.6],
+    [-0.4, 0.47],
+    [-0.22, 0.32],
+    [-0.32, 0.17],
+  ],
+  HTML: [
+    [0, 0],
+    [0.26, 0.22],
+    [0.54, 0.32],
+    [0.45, 0.6],
+    [0.23, 0.62],
+    [0.26, 0.88],
+    [0, 1],
+    [-0.26, 0.88],
+    [-0.23, 0.62],
+    [-0.45, 0.6],
+    [-0.54, 0.32],
+    [-0.26, 0.22],
+  ],
+  CSS: [
+    [0, 0],
+    [0.17, 0.34],
+    [0.09, 0.38],
+    [0.16, 0.6],
+    [0.08, 0.64],
+    [0.12, 0.75],
+    [0, 1],
+    [-0.12, 0.75],
+    [-0.08, 0.64],
+    [-0.16, 0.6],
+    [-0.09, 0.38],
+    [-0.17, 0.34],
+  ],
+  Rust: [
+    [0, 0],
+    [0.35, 0.45],
+    [0.2, 0.64],
+    [0.17, 0.6],
+    [0, 1],
+    [-0.17, 0.6],
+    [-0.2, 0.64],
+    [-0.35, 0.45],
+  ],
+  Other: [
+    [0, 0],
+    [0.32, 0.28],
+    [0.35, 0.51],
+    [0.18, 0.84],
+    [0, 1],
+    [-0.26, 0.76],
+    [-0.35, 0.4],
+  ],
+};
+export function blade(kind: Species) {
+  const shape = new Shapes();
+  const points = outlines[kind].map(([x, y]) => v(x, y, -0.18 * y * y));
+  for (let i = 0; i < points.length; i++) {
+    shape.triangle(
+      points[i],
+      points[(i + 1) % points.length],
+      v(0, 0.43, 0.075),
+      tint('#ffffff', 0.91 + 0.31 * points[i].y),
+      tint('#dddddd'),
+    );
+  }
+  return shape.geometry();
+}
+
+function limb(batch: Shapes, points: T.Vector3[], r: number, color: T.Color, trunk = false) {
+  const g = createTaperedBranchGeometry(points, r, r * 0.15, {
+    rootFlare: trunk ? r * 0.63 : 0,
+    fluteAmp: 0.14,
+    radialSegments: trunk ? 10 : 5,
+    tubularSegments: trunk ? 11 : 5,
+  });
+  batch.add(g, color);
+  g.dispose();
+}
+
+export function growTree(
+  p: Planted,
+  wood: Shapes,
+  leaves: Instances,
+  fruit: Instances,
+  buds: Instances,
+  detail = 1,
+) {
+  const { kind, seed, h, root, width, dormant } = p;
+  const form = habits[kind];
+  const stage = p.level ?? 0;
+  const m = p.maturity ?? 0;
+  const random = createSeededRandom(seed);
+  const angle = random() * tau;
+  const bark = tint(dormant ? '#817269' : kind === 'HTML' ? '#753d4d' : kind === 'Rust' ? '#a95031' : '#865135');
+  const palette = form.palette.map((c) => (dormant ? tint(c).lerp(tint('#ac956f'), 0.56) : tint(c)));
+  const radius = (0.05 + 0.33 * m ** 1.38) * form.girth;
+  if (!stage) {
+    // Unresolved histories get a closed, silver bud. Empty repositories show a split seed.
+    const pending = p.level === null;
+    if (pending)
+      limb(
+        wood,
+        [root, root.clone().add(v(0.07, 0.3, 0)), root.clone().add(v(0, 0.59, 0))],
+        0.047,
+        tint('#48803f'),
+      );
+    buds.put(
+      root.clone().add(v(0, pending ? 0.69 : 0.21, 0)),
+      tint(pending ? '#bde7ed' : '#a25d28'),
+      v(0.22, 0.32, 0.22),
+      angle,
+      pending ? 0 : 0.9,
+    );
+    for (let i = 0; i < 5; i++) {
+      const a = angle + (tau * i) / 5;
+      leaves.put(
+        root.clone().add(v(0, pending ? 0.5 : 0, 0)),
+        tint(pending ? '#93cfc4' : '#90bf42'),
+        v(0.31, 0.48, 0.36),
+        a,
+        pending ? 0.62 : 1.25,
+      );
+    }
+    if (p.gold) fruit.put(root.clone().add(v(0, h + 0.06, 0)), tint('#ffcb18'), v(0.085, 0.13, 0.085));
+    return;
+  }
+  const trunk = (t: number) =>
+    root
+      .clone()
+      .add(polar(angle, form.lean * h * Math.sin(t * 5) * t, h * t))
+      .add(polar(angle + 1.57, 0.046 * h * Math.sin(t * 9), 0));
+  const spine = [trunk(0).add(v(0, -0.15, 0)), trunk(0.2), trunk(0.39), trunk(0.61), trunk(0.83)];
+  limb(wood, spine, radius, bark, true);
+  for (let i = 0; i < stage + 2; i++) {
+    const a = angle + i * 2.4;
+    limb(
+      wood,
+      [
+        trunk(0.11),
+        root.clone().add(polar(a, radius * 1.55, 0.12)),
+        root.clone().add(polar(a, radius * 3.8, -0.14)),
+      ],
+      radius * 0.56,
+      bark,
+    );
+  }
+  const branches = 2 + stage * 2;
+  const sockets: T.Vector3[] = [];
+  const cluster = (center: T.Vector3, a: number, index: number, scale: number) => {
+    const rand = createSeededRandom(seed + 1721 * (index + 1));
+    const size = (0.24 + width * 0.245) * scale;
+    const vertical = kind === 'CSS' ? 1.45 : kind === 'Java' ? 0.46 : 0.68;
+    const density = detail * (kind === 'Python' || kind === 'TypeScript' ? 1.35 : 1) * (dormant ? 0.73 : 1);
+    const light = 0.75 + 0.33 * rand();
+    const count = Math.floor((22 + stage * 6) * density);
+    for (let i = 0; i < count; i++) {
+      const u = rand() * tau;
+      const y = rand() * 1.8 - 0.8;
+      const spread = size * Math.sqrt(1 - y * y) * (0.32 + 0.68 * Math.sqrt(rand()));
+      const pivot = center.clone().add(polar(u, spread, size * y * vertical));
+      const value = T.MathUtils.clamp(0.33 + 0.45 * y + rand() * 0.4, 0, 1);
+      const c =
+        value < 0.5
+          ? palette[0].clone().lerp(palette[1], value * 2)
+          : palette[1].clone().lerp(palette[2], value * 2 - 1);
+      const length = size * (0.35 + 0.38 * rand()) * (detail < 1 ? 1.16 : 1);
+      const tilt = kind === 'CSS' ? rand() * 0.48 : 1.1 - 0.66 * y + 0.64 * rand();
+      leaves.put(
+        pivot,
+        c.multiplyScalar(light),
+        v(length * 1.16, length, length),
+        -u + Math.PI / 2,
+        tilt,
+        rand() * 1.9 - 0.95,
+      );
+    }
+    if (kind === 'Python') {
+      for (let k = 0; k < 6; k++) {
+        const dir = a + k * 1.05;
+        const length = (0.15 + 0.31 * rand()) * h;
+        const start = center.clone().add(polar(dir, size * 0.86, 0));
+        for (let i = 0; i < 11; i++) {
+          const t = i / 11;
+          const pos = start.clone().add(polar(dir, size * 0.53 * Math.sin(t * 2.4), -length * t));
+          leaves.put(
+            pos,
+            palette[1].clone().lerp(palette[2], rand() * 0.67),
+            v(size * 0.8, 0.16 + length * 0.2, size * 0.4),
+            -dir + (i % 2 ? 0 : 2.8),
+            2.65,
+          );
+        }
+      }
+    }
+    sockets.push(center.clone().add(polar(a, size * 0.79, -size * 0.66)));
+  };
+
+  cluster(trunk(0.83), angle, 0, 1.04);
+  for (let i = 0; i < branches; ++i) {
+    const t = i / branches;
+    const a = angle + 2.4 * i + random() * 0.34;
+    const start = trunk(form.fork + t * (0.72 - form.fork));
+    const reach = width * (0.8 + random() * 0.15) * (1 - 0.54 * t);
+    const end = root.clone().add(polar(a, reach, h * (0.88 - form.tier * (1 - t) + 0.075 * random())));
+    const mid = start
+      .clone()
+      .lerp(end, 0.54)
+      .add(polar(a + 1.57, reach * (kind === 'C++' ? 0.35 : 0.15), h * form.arc));
+    limb(wood, [start, mid, end], radius * (0.61 - 0.29 * t), bark);
+    cluster(end, a, 1 + i * 3, 1);
+    for (let j = 0; j < (stage >= 5 ? 2 : stage >= 2 ? 1 : 0); j++) {
+      const b = a + (j ? -0.98 : 0.92);
+      const tip = mid.clone().add(polar(b, reach * 0.56, h * (0.08 + 0.12 * random())));
+      limb(
+        wood,
+        [
+          mid,
+          mid
+            .clone()
+            .lerp(tip, 0.52)
+            .add(v(0, 0.04, 0)),
+          tip,
+        ],
+        radius * 0.23,
+        bark,
+      );
+      cluster(tip, b, 2 + i * 3 + j, 0.78);
+    }
+  }
+  for (let i = 0; i < p.fruits; i++) {
+    const at = sockets[1 + (i % (sockets.length - 1))];
+    const r = 0.085 + 0.102 * m;
+    fruit.put(at, tint('#ffb007'), v(r, r * 1.08, r));
+  }
+}
+
+// An instanced, folded crown silhouette for distant trees. Each species retains
+// its spread, tier spacing and palette while individual leaves drop out.
+export function distant(kind: Species) {
+  const shapes = new Shapes();
+  const form = habits[kind];
+  const palette = form.palette;
+  const random = createSeededRandom(kind.charCodeAt(0));
+  limb(shapes, [v(0, -0.05, 0), v(0.06, 0.34, 0.03), v(0, 0.88, 0)], 0.058 * form.girth, tint('#713f26'), true);
+  for (let i = 0; i < 7; i++) {
+    const a = 2.4 * i;
+    const center = polar(a, i === 6 ? 0 : 0.27 - i * 0.022, 0.85 - (1 - i / 6) * form.tier);
+    const top = center.clone().add(v(0, 0.18, 0));
+    const start = v(0.03, form.fork + 0.035 * i, 0);
+    shapes.triangle(start.clone().add(v(-0.03, 0, 0)), start.clone().add(v(0.03, 0, 0)), center, tint('#734530'));
+    for (let j = 0; j < 14; j++) {
+      const u = j * 2.4;
+      const pos = center.clone().add(polar(u, 0.14, random() * 0.15 - 0.075));
+      const tip = pos.clone().add(polar(u, 0.15, 0.1 * (random() - 0.4)));
+      const across = polar(u + 1.57, 0.09, 0);
+      shapes.triangle(pos.clone().sub(across), pos.clone().add(across), tip, tint(palette[1]), tint(palette[2]));
+    }
+    const base = center.clone().add(v(0, kind === 'Python' ? -0.39 : -0.135, 0));
+    for (let j = 0; j < 7; j++) {
+      const rim = (n: number) => center.clone().add(polar((n * tau) / 7, 0.24, 0.04 * Math.sin((n * tau) / 7)));
+      shapes.triangle(rim(j), rim(j + 1), top, tint(palette[1]), tint(palette[2]));
+      shapes.triangle(rim(j + 1), rim(j), base, tint(palette[1]), tint(palette[0]));
+    }
+  }
+  return shapes.geometry();
+}

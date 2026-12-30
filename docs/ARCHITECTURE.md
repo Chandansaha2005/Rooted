@@ -1,22 +1,62 @@
-# Technical architecture (proposed)
+# ROOTED. — Architecture
 
-React + strict TypeScript + Vite; Tailwind; Three.js/R3F/Drei; Motion; Zustand; Dexie/IndexedDB; Zod for validation; Vitest/Playwright. PWA optional. Confirm package compatibility and host constraints first.
+P2 implements the public REST client, normalization, synchronization, persistence and connection UI. The world and sharing sections describe future work.
 
-## Boundaries
-`src/app`, `components/ui`, `features/{onboarding,forest,trees,activities,money,developer,study,health,history,settings}`, `engine/{growth,milestones,environment,simulation}`, `three/{scenes,trees,animals,materials,lighting,weather,particles,interactions}`, `services/{storage,github,audio}`, `store`, `types`, `utils`, `styles`, `assets`, `tests`.
+## Inventory and transition
 
-Pure growth engine consumes validated records and configuration; renderer consumes derived state, never owns business logic. Storage repository isolates persistence. GitHub service isolates external calls. UI dispatches actions and subscribes to derived state. Avoid per-frame React updates.
+| Existing code | Reusable infrastructure | Superseded responsibility |
+|---|---|---|
+| `src/main.tsx`, `App.tsx`, `components/ui/BottomSheet.tsx`, styles | React shell, responsive layout, focus and sheet patterns, typography | Balance hero, ledger rail and manual onboarding |
+| `three/components/TreeViewport.tsx`, `MoneyTreeScene.tsx` | One R3F canvas, error boundary, controls, camera interpolation, light rig, capped particles and disposal | Fixed single subject, base, financial mood and effects |
+| `three/geometry/ginkgoTreeBuilder.ts`, `taperedTube.ts`, `utils/format.ts` | Seeded random variation, tapered curves, roots, leaves, instancing and stage configuration | Single species assumption, currency formatting and local transaction IDs |
+| `store/useRootedStore.ts`, `services/storage/rootedDb.ts`, `types/` | Zustand actions, validated Dexie snapshots, serialization and failure handling | First active tree lookup, all-table reset and money-only types |
+| `engine/growth/moneyGrowth.ts`, `features/money/` | Pure derivation and boundary-test patterns | INR arithmetic, transaction replay, categories, entry and correction forms |
+| Vite, TypeScript, Vitest, Chromium checks | Reuse build, font isolation, test and browser patterns | Existing assertions cover only the earlier product |
 
-## Entities
-- Tree: id, name, category, species, theme, createdAt, goal, unit, thresholds, seed, openingBalanceMinor (money), archived.
-- Activity: id, treeId, kind, value, unit, description, timestamp, source, externalId?, category?. Money amounts are integer minor units, nonnegative input with direction determined by kind.
-- GrowthState: currentProgress, highestEarnedMilestone, stage, nextThreshold, fraction, consistency, unlockedAssets.
-- MilestoneEvent: id, treeId, threshold, timestamp, supporting activity reference where applicable.
-- EnvironmentState: timeOfDay, weather, wind, transient effect, ambient configuration.
-- Settings: schemaVersion, sound, reducedMotion, graphicsQuality, currency, timezone policy.
+The P2 entry point isolates the financial prototype. Its complete prior shell remains at `dfbbe65`. Isolate garden storage from legacy `rooted_local_db`. Never translate local entries into GitHub activity, clear existing records or export them. Prefer existing dependencies.
 
-## Rules
-Money balance = opening + income − expenses; preserve negative values. Study sums minutes; developer counts distinct local calendar days across manual/imported activity; health/custom use configured unit and aggregation. Validate ordered thresholds and consistent units. Stage 1 is baseline; for categories with seven positive milestones, map first milestone to stage 1 achievement and subsequent milestones to stages 2–7 (document UI semantics). Clamp only visual fractions, not balances. Record earned milestones separately from current progress; ordinary negative activity does not revoke them. Corrections/deletions replay valid activity and remove unsupported milestone awards; document this distinction. Handle equal timestamps deterministically by ID. Use explicit local-day/timezone policy for streaks and test DST/date boundaries.
+## Ten responsibilities
 
-## Persistence/security
-Versioned IndexedDB, validated import/export, graceful storage errors, no mandatory account. Local data may be cleared by browser; disclose this. No claim of encryption. Never expose API secrets. No analytics by default. Demo dataset isolated. GitHub public API adapter must disclose coverage; authenticated integration requires secure backend and explicit approval. Do not invent deployment compatibility.
+1. **GitHub client** handles public REST requests, cancellation, pagination, response headers and transport errors. Keep credentials behind a separate future server boundary.
+2. **Normalization and sync** validate with Zod, identify repositories by immutable ID, distinguish missing data from zero and compare compatible observations.
+3. **Metaphor engine** maps evidence to plant descriptors and bounded transition cues using [PRODUCT](PRODUCT.md). Version its rules. No GitHub requests or scene mutations here.
+4. **Species and growth** derive a deterministic seed from repository ID, choose the configured species and build geometry from measured maturity. Keep seed independent of mutable names, stars and counts.
+5. **Terrain and placement** own stable slots per profile, shared paths, elevations and spatial indexing. Persist layout independently of API order.
+6. **Living simulation** advances bounded wildlife, lighting, weather and foliage on a shared clock. Keep frame updates outside React state.
+7. **Camera and picking** map hits and accessible selections to repository IDs within one world. Preserve overview framing and respect reduced motion.
+8. **Persistence and cache** store validated observations, layout, freshness, schema versions and preferences in IndexedDB. Expose durable changes after successful writes.
+9. **Interface** uses Zustand selectors for profile, sync status, selection and preferences. Derive labels and visuals from the same snapshot. Keep browser history and camera selection aligned.
+10. **Sharing and delivery** build an explicit public-only projection for optional image export. Review host, asset licenses and cache policy before release.
+
+## Public data contract
+
+- Resolve `GET /users/{username}` to a stable profile ID and canonical login. Start with user-owned public repositories from `GET /users/{login}/repos?type=owner&per_page=100`. Follow GitHub’s same-origin next links to exhaustion. Verify public visibility and owner ID, include forks and archives, and deduplicate by repository ID. Disclose coverage. Organization memberships, contributions to other owners’ projects and private repositories are outside this collection.
+- Normalize profile ID, repository ID, name, full name, safe GitHub URL, primary language (nullable), default branch, stars, forks, fork and archive flags, creation, update and push times. Store per-field observation time, source and completeness. Enrich with branches, issues, PRs, tags and releases only within budget. Do not mistake an issue total containing PRs for a pure issue count.
+- Store commit coverage separately with branch, observed head SHA, count or unknown, observation time and status. Count all commits reachable from that tip, including merged and inherited history, across authors. No author, date or path filters. Keep a verified empty history distinct from missing access, errors and unloaded history.
+- **P2 count strategy.** Request `/repositories/{id}/commits?sha={defaultBranch}&per_page=1`. Take the returned SHA and count from the same response. Reuse a verified count on a matching branch and tip. Otherwise validate the last link against the origin, path, branch and page size. Its page number gives the total. A parentless commit supports one with either last page 1 or no pagination. Only GitHub’s explicit empty repository 409 supports zero. An ambiguous result stays null or retains a dated same-branch count with `stale: true`. Counts depend on GitHub’s pagination and reflect different instants across projects.
+- **Refresh budget.** Revalidate public profile and inventory pages using the browser HTTP cache on manual refresh. Send no credentials. Check up to 40 histories serially, reserving the final two reported requests for discovery. New, newly pushed and branch-changed repositories get priority, then the oldest attempt. Timestamps guide scheduling only. Honor GitHub limits and Retry-After, time out after 15 seconds, retry ordinary 5xx once and let the user retry connectivity failures. Large profiles can retain cached or unknown counts across several syncs.
+
+### P2 handoff to the engine
+
+`src/services/github/model.ts` exports the validated snapshot. Its source is public GitHub REST. Profile and repository fields share the inventory observation time. History has its own check time. Use `profile.id` and repository `id` to address future slots. The 32-bit seed is deterministic variation and can collide. Use nullable language, branch and measured history, plus stars and archive/fork flags. Future branch and PR requests can use repository ID and full name. P2 collects neither PR nor branch totals.
+
+`gardenDb.ts` writes a validated snapshot and active profile ID together in `rooted_public_gardens` v1. It saves discovered inventory before enrichment and again after checks. A complete inventory can contain stale or unknown histories. A failed page leaves a previous complete inventory intact. First-time partial inventories are labeled. Compare complete lists by ID to expose newly listed IDs and net star changes. The first sync produces no deltas. One abort controller per sync guards UI updates and writes. Browser storage is local to the origin. There is no offline app shell or cross-tab writer coordination.
+
+## Snapshot and change rules
+
+| User-facing state | Meaning |
+|---|---|
+| Live | Successfully fetched or revalidated at the displayed time. No continuous feed implied |
+| Cached | Last successful observation displayed with its timestamp |
+| Incomplete | Missing pages, fields or counts, or a failed refresh. Show coverage and mark retained values as cached |
+| Demo | Explicitly selected example data in a separate namespace, labeled on screen and on exports |
+
+Stage pages under a sync ID scoped to profile and visibility. Ignore late results after a switch or newer refresh. Preserve the last complete inventory through failures. An incomplete refresh may display verified partial observations with labels. It must never prune slots, zero counts, move the complete comparison baseline or infer deletion. A missing repository even on a full list may have been renamed, transferred or made private. Retain the slot, suppress unavailable details from public views and recheck access.
+
+Commit a validated inventory and placement changes atomically. Track enrichment success independently by repository and field. Compare only same-scope successful observations. On first load render the baseline without inventing prior events. Unchanged observations produce no effects. Compare like branches and verified ancestry for growth claims. On a branch switch, history rewrite or uncertain lineage, reconcile the measured stage without claiming a push or replaying unseen events. Deduplicate transient effects by observation pair and repository ID. Never infer individual stars, clones or pulls from net totals.
+
+## Security and feasibility
+
+Public username lookup is the P2 path. Validate browser CORS, pagination headers, unauthenticated quotas and deployed-host behavior early. If blocked, show the precise condition and labeled cached or demo alternatives. Never embed privileged tokens in Vite variables, bundles, logs, IndexedDB or URLs.
+
+Defer authentication unless a secure server, callback hosting, permissions and review time are verified. A future GitHub App or OAuth service should enforce least privilege, server-side token storage, session isolation, revocation and verified webhook delivery. Partition private data by authenticated user and access scope. Purge inaccessible private caches on revocation or sign-out. Exclude private metadata, derived visuals and layouts from public sharing absent explicit authorization. The first exporter is public-only.

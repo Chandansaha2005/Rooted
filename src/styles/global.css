@@ -160,3 +160,25 @@
   background-color: rgba(38, 53, 43, 0.2);
   border-radius: 9999px;
 }
+
+/* Keep the world and controls side by side on short phones. */
+@media (max-height: 520px) and (min-width: 580px) and (max-width: 1023px) {
+  .tree-stage {
+    display: grid;
+    grid-template-columns: 1fr min(46vw, 380px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .tree-stage > header {
+    grid-column: 2;
+  }
+
+  .tree-world {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .plant-panel {
+    grid-row: 2 / -1;
+  }
+}

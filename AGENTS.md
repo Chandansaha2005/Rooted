@@ -1,17 +1,11 @@
-# ROOTED — Agent instructions
+# ROOTED. — Agent instructions
 
-Build a premium mobile-first living personal forest, not a generic dashboard. Read `docs/MEMORY.md` before each task. Read only relevant documents: PRODUCT for requirements, DESIGN_SYSTEM for UI, ARCHITECTURE for data/code, WORLD_ENGINE for 3D, ROADMAP for scope, TESTING for verification, DEPLOYMENT for release. Consult DECISIONS before changing established choices. README describes setup.
+Read [MEMORY](docs/MEMORY.md) first. PIVOT-01 defines ROOTED exclusively as a mobile-first GitHub garden. PIVOT-01 is approved. The public connection flow is active. Preserve reusable P1 infrastructure and keep its legacy storage separate.
 
-## Working contract
-- Inspect the repository and git status before changes; preserve unrelated work.
-- Implement the smallest complete vertical slice. No fake functionality, silent placeholders, invented test results or credentials.
-- Mobile first; desktop usable. Prioritize real interactive 3D and a reliable growth engine.
-- Use strict TypeScript, reusable components, deterministic business logic, accessible controls and local-first persistence.
-- No generic SaaS cards, gratuitous gradients, glassmorphism, decorative badges or emoji navigation.
-- Never bundle unlicensed fonts/models or expose secrets. Do not add paid services without approval.
-- Run relevant tests and production build when possible; report actual outcomes and untested areas.
-- At the end of every meaningful task update MEMORY (current state, blockers, exact next action), CHANGELOG (actual changes), and DECISIONS if a material choice changed. Keep MEMORY concise; do not duplicate specifications.
-- Ask before destructive changes, major scope expansion or architecture replacement.
+Read only what the task needs. Use [PRODUCT](docs/PRODUCT.md) for meaning and scope, [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) for art and UI, [WORLD_ENGINE](docs/WORLD_ENGINE.md) for rendering, [ARCHITECTURE](docs/ARCHITECTURE.md) for data and boundaries, [ROADMAP](docs/ROADMAP.md) for sequencing, [TESTING](docs/TESTING.md) for checks and [DEPLOYMENT](docs/DEPLOYMENT.md) for release. Consult [DECISIONS](docs/DECISIONS.md) before changing established choices. See [README](README.md) for setup.
 
-## First task
-Inspect the repository, reconcile these proposed documents with actual files, and report a short implementation plan for the Money Tree vertical slice. Do not claim existing implementation. Wait for approval before full implementation. Subsequent tasks may authorize implementation directly.
+- Inspect Git status and relevant code. Preserve existing work and local data. Ask before destructive changes, major scope expansion or paid services.
+- One profile, one continuous explorable garden, one WebGL canvas. Give each repository a stable place and species-specific geometry. Pair a richly textured, vibrant stylized game world with quiet, accessible controls.
+- Keep GitHub observations, deterministic metaphors and rendering separate. Label cached, incomplete and demo data. Never invent activity or infer deletion from missing results.
+- Use strict TypeScript and existing infrastructure where practical. Keep credentials out of client code and private information out of public exports. Verify usage and redistribution rights for every external asset.
+- Deliver small complete slices. Run relevant checks and the production build for code changes. Report actual results and gaps. Update MEMORY and CHANGELOG after meaningful work and DECISIONS for material choices.

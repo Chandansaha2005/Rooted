@@ -1,25 +1,33 @@
-# Design system
+# ROOTED. — Art direction and interface
 
-## Art direction
-Premium independent iOS utility aesthetic; sculptural matte clay/ceramic botanical worlds, studio lighting, intentional negative space, tactile animation. Original design inspired by Not Boring, not copied. The tree dominates the screen, UI supports it.
+PIVOT-01’s art amendment governs the environment. Aim for the richness of a stylized 3D game and the clarity of a minimal mobile interface.
 
-## Tokens
-- Ivory #F5F3E9; Forest #426044; Sage #A8BC83; Sand #DDBB83; Ink #26352B.
-- Money: warm gold/sage; Developer: indigo/violet; Study: blush/ivory; Health: green/earth; Custom: harmonious selected palette.
-- Typography (`src/styles/fonts.css`):
-  - Primary display (`--font-display`): `GATUR Black` (weight `900`, normal), loaded locally from `font/Gatur-Black.woff2` (18.6 KB, primary) with `font/Gatur-Black.woff` (26.0 KB, legacy fallback). `Gatur-Black.ttf` (59.6 KB) and `Gatur-Black.eot` (59.8 KB) remain in `font/` unreferenced. Fallback stack: `"Archivo Black", "Arial Black", system-ui, sans-serif`.
-  - Secondary UI (`--font-ui`): `Inter`, fallback `ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`. Bundle locally (e.g., `@fontsource/inter` or verified WOFF2) during P1 scaffolding; not yet installed.
-  - Font license gate: Embedded metadata for `Gatur-Black.ttf` reports Designer `Tatiana Yunina`, `Version 1.000 | web-otf`, `OS/2 weightClass 900`, `fsType 0x0`, and `Copyright missing` with no License/URL field; no EULA/license file exists in `font/`. Public listings (MyFonts, publisher Mira) indicate Gatur is a commercial font requiring a Webfont license for public `@font-face` embedding. Confirm a valid Webfont license before public deployment to Embarko, or switch `--font-display` to an open-licensed fallback (`Archivo Black`, OFL).
-- Proposed spacing scale: 4, 8, 12, 16, 24, 32, 48 px. Large headings, tabular numeric values, compact labels, minimal copy. Use strong contrast and consistent alignment.
+## Connection screen
 
-## Main view
-Minimal brand/header; category/name; oversized metric; dominant 3D canvas; small stage/progress; one or two primary actions; forest/history navigation. Use bottom sheets for logging. Avoid generic cards, gradients, glassmorphism, pill overload, random icons, stock illustrations, fake charts and decorative badges. Lucide sparingly.
+Use the original AI-generated ginkgo illustration in `src/assets/ginkgo.webp` as decorative cover art. It represents no specific account or measured growth. The custom leaf mark, quiet green controls, Archivo Black and Inter frame one username field. The searchable collection exposes each project’s history status before the 3D world is implemented. Keep this list available as a keyboard-accessible selection surface.
 
-## Interaction
-Drag to rotate, pinch/wheel zoom, tap tree/animal to react, smooth camera framing, water/particles on activity, milestone transformation. Explicit navigation and accessible alternatives; avoid swipe conflicts with canvas. Optional audio, reduced motion, supported haptics only.
+## Environmental art
 
-## Responsive
-Design portrait mobile first at 320, 360, 375, 390, 414, 430 px; tablet 768; desktop 1024/1440. Safe areas, dynamic viewport height, keyboard-safe forms, no horizontal overflow, comfortable touch targets (aim 44px). Desktop uses intentional larger scene and side controls, not stretched phone UI. Handle landscape gracefully.
+| Reference | Principle to study | Application in ROOTED |
+|---|---|---|
+| Valorant | Saturated colour grouping, stylized geometry, painted surfaces and strong light | Separate sunlit edges from cool shadow planes on bark, paths and stone |
+| Genshin Impact | Rich vegetation, natural vistas and atmospheric perspective | Layer foreground grass, distinct midground trees and distant softened ridges |
+| Kena: Bridge of Spirits | Organic forest detail and expressive wildlife | Cluster moss, mushrooms and flowers around roots and give animals readable resting and feeding gestures |
+| Not Boring | Typography, minimal interaction design and motion | Editorial type, restrained controls, responsive feedback and fluid camera easing |
 
-## Quality gate
-Inspect actual screenshots on mobile and desktop. Check typography, contrast, spacing, hierarchy, scene framing, overflow, focus and empty/error states. No claim of visual verification without inspection.
+Use original compositions and models. References grant no asset rights. Record the source, author, license, attribution and modification and redistribution permissions of external textures, models, audio and fonts before use. Exclude anything with unclear rights.
+
+Design one connected landscape with changes in elevation, natural trails, pockets of dense undergrowth and deliberate clearings. Optional streams or ponds can guide the eye. Keep tree silhouettes legible against varied backgrounds. Let golden fruit catch the light without overwhelming a species’ colour. Check the same view in daylight, rain, mist and twilight.
+
+Use cinematic directional lighting, sky fill, natural contact shadows and atmospheric depth. Blend textured soil, worn paths, grass and rock by slope and moisture. Combine procedural or hand-painted-style albedo, selective normal detail, roughness variation and vertex colour. Show bark grain along branches and vein or edge variation on leaves. Add wind-driven foliage, drifting particles and animated water where present. Avoid uniform flat surfaces, simple sphere-and-cylinder crowns and excessive bloom.
+
+## Interface
+
+- Reserve the existing ivory `#F5F3E9`, ink `#26352B`, forest `#426044`, sage `#A8BC83` and sand `#DDBB83` tokens for quiet interface elements. The landscape has its own rich palette.
+- Use oversized editorial headings and compact, tabular metadata. Prefer GATUR Black only where licensed. Use bundled Archivo Black for display and Inter for supporting text, both SIL OFL 1.1. Preserve dev-only font isolation and [D12](DECISIONS.md).
+- Give Connect one primary action. Keep refresh, overview and selection discoverable in the garden. Show focus details on a contrast-safe bottom sheet or narrow desktop side panel. Keep the selected crown and trunk visible while the sheet moves.
+- Preserve negative space around text. Avoid dashboard grids, stacked cards, glassmorphism, decorative badges and gratuitous UI gradients. Supply text alongside colour for status and stage.
+- Support tap to focus, drag to explore, pinch or wheel to zoom, keyboard selection, explicit reset and predictable Back/Escape. A drag must not select a tree. Sheet scrolling must not move the camera.
+- Target 44px touch controls, visible focus, safe-area insets, dynamic viewport height and keyboard-safe forms. In short landscape keep controls reachable beside the world. Reduced motion replaces camera flights and bursts with immediate state changes.
+
+Review actual screenshots and interactions using [TESTING](TESTING.md). Species, material budgets and simulation belong in [WORLD_ENGINE](WORLD_ENGINE.md).

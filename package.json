@@ -2,7 +2,7 @@
   "name": "rooted",
   "version": "0.1.0",
   "private": true,
-  "description": "Small victories deserve a world.",
+  "description": "Every commit grows something.",
   "type": "module",
   "scripts": {
     "dev": "vite",
