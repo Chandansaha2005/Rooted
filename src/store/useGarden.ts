@@ -1,3 +1,4 @@
+import { demo } from '../engine/garden/demo.ts';
 import { create } from 'zustand';
 import { GithubClient, GithubError } from '../services/github/client.ts';
 import { message, synchronize, type InventoryChanges } from '../services/github/sync.ts';
@@ -6,6 +7,7 @@ import { type GardenSnapshot, baseline, byLogin, lastGarden, saveGarden } from '
 
 interface GardenState {
   ready: boolean;
+  preview: () => void;
   garden?: GardenSnapshot;
   cached: boolean;
   changes?: InventoryChanges;
@@ -24,6 +26,10 @@ const storageWarning = 'Browser storage is unavailable. This update may disappea
 
 export const useGarden = create<GardenState>((set, get) => ({
   ready: false,
+  preview: () => {
+    current?.abort();
+    set({ready:true, garden:demo, switching:false, cached:false, warning:undefined, changes:undefined, progress:undefined});
+  },
   switching: false,
   cached: true,
   hydrate: async () => {
@@ -49,7 +55,7 @@ export const useGarden = create<GardenState>((set, get) => ({
     current = new AbortController();
     const { signal } = current;
     const login = parsed.data;
-    const same = login.toLowerCase() === get().garden?.profile.login.toLowerCase();
+    const same = get().garden !== demo && login.toLowerCase() === get().garden?.profile.login.toLowerCase();
     set({ warning: undefined, changes: undefined });
     let storageFailed = false;
     try {

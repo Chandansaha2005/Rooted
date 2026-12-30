@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, CircleHelp, GitCommitHorizontal,
+  Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
   GitFork, LoaderCircle, LockKeyhole, RefreshCw, Search, Star, X,
 } from 'lucide-react';
 import { useGarden } from './store/useGarden.ts';
@@ -39,7 +39,7 @@ function Help() {
       <button aria-label="Close" className="plain close" onClick={() => ref.current?.close()}><X /></button>
       <h2 id="help-heading" className="font-display">Your code. Your forest.</h2>
       <p>Enter a public GitHub username to see the repositories that belong to that account, including forks and archived projects.</p>
-      <p>Each repository is a future tree. Its language determines the species, commits shape its growth and stars add golden fruit.</p>
+      <p>Each repository grows into a tree. Its language determines the species, commits shape its growth and stars add golden fruit.</p>
       <p>Counts include all authors on the default branch. GitHub limits public requests, so some counts may take another refresh.</p>
       <p>ROOTED saves public snapshots in this browser. Clear site data to remove them.</p>
     </dialog>
@@ -56,7 +56,7 @@ function Connection() {
     {switching && garden && <button className="plain back" type="button" disabled={!!progress}
       onClick={() => switchProfile(false)}><ArrowLeft size={17}/> Back to @{garden.profile.login}</button>}
     <h1 className="font-display">{switching ? 'Switch profiles' : <>Every commit<br/>grows something<span>.</span></>}</h1>
-    <p className="intro">Enter a GitHub username to discover the public repositories behind your garden.</p>
+    <p className="intro">Your code. Your forest. Each public GitHub repository becomes a tree. Commits shape its growth and stars add golden fruit.</p>
     <label htmlFor="login">GitHub username</label>
     <div className="login-field">
       <span aria-hidden="true">@</span>
@@ -73,27 +73,31 @@ function Connection() {
     </button>
     {progress ? <button type="button" onClick={cancel} className="plain center">Cancel</button> :
       <small><LockKeyhole size={14}/> Public data only. No sign-in required.</small>}
+    {!progress && <button type="button" className="plain demo-link" onClick={useGarden.getState().preview}><Trees size={18}/> Explore a demo garden</button>}
   </form>;
 }
 
 function Entry({ repo, focus }: { repo: Repository; focus?: (id:number) => void }) {
   const count = repo.commits?.count;
+  const plant=describe(repo,repo.updatedAt,false);
   return <details className="entry">
     <summary>
-      <BookMarked size={19}/>
-      <span className="name">{repo.name}<small>{repo.language ?? 'Language unknown'}
+      <span className="sprig" data-kind={plant.kind}><Trees size={17}/></span>
+      <span className="name">{repo.name}<small>{repo.language ?? 'Language unknown'} · {plant.species}
         {repo.fork && ' · Fork'}{repo.archived && ' · Archived'}</small></span>
       <span className="metric" title="GitHub stars"><Star size={15} aria-label="Stars"/>{repo.stars.toLocaleString()}</span>
       <span className="metric" title="Default-branch commits"><GitCommitHorizontal size={17} aria-label="Commits"/>
         {count === undefined ? 'Unknown' : count.toLocaleString()}{repo.stale && ' (cached)'}</span>
+      <ChevronDown className="fold" size={15}/>
     </summary>
     <div className="entry-info">
+      <strong>{plant.stage}</strong>
       {repo.description && <p>{repo.description}</p>}
       <p><GitFork size={14}/> {repo.forks.toLocaleString()} forks · {repo.branch ?? 'Branch unknown'}</p>
-      <p>Created {date(repo.createdAt)}<br/>Updated {date(repo.updatedAt)}</p>
-      <p>{repo.commits ? 'History checked ' + date(repo.commits.checkedAt) : 'Commit count unavailable'}</p>
+      {repo.id>0 && <><p>Created {date(repo.createdAt)}<br/>Updated {date(repo.updatedAt)}</p>
+      <p>{repo.commits ? 'History checked ' + date(repo.commits.checkedAt) : 'Commit count unavailable'}</p></>}
       {focus && <button className="plain" onClick={() => focus(repo.id)}><Scan size={16}/> Focus tree</button>}
-      <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>
+      {repo.url && <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>}
     </div>
   </details>;
 }
@@ -111,18 +115,18 @@ function Collection({ garden, focus }: { garden: Snapshot; focus?: (id:number) =
       <button className="plain" disabled={!!progress} onClick={() => switchProfile(true)}>
         <ArrowLeft size={16}/> Switch profile
       </button>
-      <button className="plain" onClick={() => progress ? cancel() : void connect(profile.login)}>
+      {profile.id>0 && <button className="plain" onClick={() => progress ? cancel() : void connect(profile.login)}>
         {progress ? <><X size={16}/> Cancel</> : <><RefreshCw size={16}/> Refresh</>}
-      </button>
+      </button>}
     </div>
     <h1 className="font-display">{profile.name || profile.login}</h1>
-    <a href={'https://github.com/' + profile.login} target="_blank" rel="noreferrer">@{profile.login} <ArrowUpRight size={15}/></a>
-    <p className="sync" role="status">{progress ? <><LoaderCircle size={15} className="spin"/>{progress}</> :
+    {profile.id>0 && <a href={'https://github.com/' + profile.login} target="_blank" rel="noreferrer">@{profile.login} <ArrowUpRight size={15}/></a>}
+    <p className="sync" role="status">{profile.id<0 ? "Demo · Simulated activity" : progress ? <><LoaderCircle size={15} className="spin"/>{progress}</> :
       <>{cached ? 'Cached' : 'Live'}{incomplete && ' · Incomplete'} · {date(garden.observedAt)}</>}</p>
     {warning && <p className="warning" role="alert">{warning}</p>}
     {!!changes?.newlyListed.length && <p className="caption">{changes.newlyListed.length} newly listed since your last sync.</p>}
     <h2 className="font-display">Repositories <span>{repositories.length}{!garden.complete && ' of ' + profile.public_repos + ' reported'}</span></h2>
-    <p className="caption">Public repositories owned by @{profile.login}. Commit counts cover all authors on each default branch.</p>
+    <p className="caption">{profile.id<0 ? 'Nine example projects. Choose a tree to inspect its growth.' : 'Counts cover all authors on the default branch.'}</p>
     {repositories.length > 0 && <div className="search"><Search size={17}/>
       <input type="search" placeholder="Find a repository" aria-label="Find a repository" value={query}
         onKeyDown={e => {
@@ -168,9 +172,9 @@ function Focus({ repo, garden, close }: { repo: Repository; garden: Snapshot; cl
       <span><Star size={15}/>{repo.stars.toLocaleString()} stars</span>
       <span><GitFork size={15}/>{repo.forks.toLocaleString()} forks</span>
     </div>
-    <p className="caption">{repo.branch ?? 'Branch unknown'} · {repo.commits
-      ? (plant.history === 'cached' ? 'Cached ' : 'Checked ') + date(repo.commits.checkedAt) : 'History unavailable'}</p>
-    <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>
+    {repo.id<0 ? <p className="caption">Demo · Simulated activity</p> : <p className="caption">{repo.branch ?? 'Branch unknown'} · {repo.commits
+      ? (plant.history === 'cached' ? 'Cached ' : 'Checked ') + date(repo.commits.checkedAt) : 'History unavailable'}</p>}
+    {repo.url && <a href={repo.url} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={16}/></a>}
   </aside>;
 }
 
@@ -218,10 +222,10 @@ function Garden({garden}: {garden: GardenSnapshot}) {
         <button className="paper identity" onClick={inspect} aria-label="Profile and repositories">
           <Brand/><span className="account">@{profile.login}<ChevronDown size={14}/></span>
         </button>
-        <button className="paper round" aria-label={progress ? 'Cancel' : 'Refresh'} title={progress ? 'Cancel' : 'Refresh'}
+        {profile.id<0 ? <button className="paper connect-real" onClick={()=>useGarden.getState().switchProfile(true)}>Connect</button> : <button className="paper round" aria-label={progress ? 'Cancel' : 'Refresh'} title={progress ? 'Cancel' : 'Refresh'}
           onClick={() => progress ? cancel() : void connect(profile.login)}>
           {progress ? <X size={18}/> : <RefreshCw size={18}/>}
-        </button>
+        </button>}
       </div>
       <dialog className="graphics" ref={settings} aria-label="Garden settings">
         <button className="plain dismiss" aria-label="Close settings" onClick={() => settings.current?.close()}><X size={20}/></button>
@@ -236,7 +240,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       </dialog>
       <div className="world-status">
         <button className="paper" onClick={inspect}>
-          <span role="status">{progress || ((cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt))}</span>
+          <span role="status">{profile.id<0 ? "Demo · Simulated activity" : progress || ((cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt))}</span>
         </button>
         {warning && <button className="paper warning" onClick={inspect}>{warning}</button>}
       </div>

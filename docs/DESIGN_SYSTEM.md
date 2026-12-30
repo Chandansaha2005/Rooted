@@ -39,3 +39,5 @@ P4.2 uses a broken ochre trail edge, changing meadow greens across the slope, de
 Single-repository overview follows the persisted root and measured crown dimensions, including a lone survivor in a previously larger garden.
 
 P5.2 uses curved instanced leaves with a procedural nine-cell mask atlas. Rounded edges, veining and five-petal cherry blossoms carry surface detail. A small warm grazing-light contribution suggests transmission. Species-specific curl and bounded lateral forks vary silhouettes without replacing commit stages.
+
+The repository index is an ivory side sheet on desktop and a safe-area bottom sheet on phones. It pairs species labels with language, uses a pinned search field and reveals metadata on demand. The arboretum has no GitHub links and always identifies simulated activity.

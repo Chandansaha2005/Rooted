@@ -75,6 +75,13 @@ def check_connection(page):
     press("How it works")
     expect(page.get_by_role("dialog")).to_be_visible()
     page.keyboard.press("Escape")
+    press("Explore a demo garden")
+    expect(page.locator(".sync")).to_contain_text("Simulated")
+    expect(page.locator(".entry")).to_have_count(9)
+    expect(page.locator(".collection a")).to_have_count(0)
+    assert not calls
+    page.reload()
+    expect(page.locator("#login")).to_be_visible()
     connect("not--valid")
     alert = page.get_by_role("alert")
     expect(alert).to_contain_text("single hyphens")
