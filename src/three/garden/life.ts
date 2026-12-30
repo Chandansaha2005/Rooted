@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { flight } from '../../engine/garden/flight.ts';
-import { elevation, trail } from '../../engine/garden/layout.ts';
+import { elevation, pondLevel, shore, trail } from '../../engine/garden/layout.ts';
 import type { Budget } from '../../engine/garden/quality.ts';
 import { Shapes, polar, tau, tint, v } from './mesh.ts';
 
@@ -87,6 +87,7 @@ export function habitat(profile:number,budget:Budget){
     if(!isBird && blooms.length) return out.copy(blooms[(index*17)%Math.min(60,blooms.length)]);
     const z=center.z+7*Math.cos(index*2.37);
     const x=Math.abs(center.x)<9?trail(z):center.x+6*Math.sin(index*2.1);
+    if(shore(x,z)<1.13) return out.set(4.42,pondLevel(profile)+1.18+.42*Math.cos((z-4)*.45),z);
     return out.set(x,elevation(x,z,profile)+.17,z);
   }
   function step(dt:number,time:number){
@@ -97,7 +98,9 @@ export function habitat(profile:number,budget:Budget){
       pos.lerpVectors(start,end,pose.mix);
       pos.x+=pose.lift*.4*Math.sin(i+pose.mix*tau);
       pos.y=Math.max(pos.y+pose.lift,elevation(pos.x,pos.z,profile)+.15);
-      frame.makeRotationY(Math.atan2(end.x-start.x,end.z-start.z)).setPosition(pos);
+      if(shore(pos.x,pos.z)<1.08) pos.y=Math.max(pos.y,pondLevel(profile)+.41);
+      const yaw=Math.atan2(end.x-start.x,end.z-start.z);
+      frame.makeRotationFromEuler(rotation.set(0,yaw,pose.lift*.085*Math.sin(pose.mix*tau),'YXZ')).setPosition(pos);
       if(isBird) bird(i-n,frame,pose.flap);
       else butterfly(i,frame,pose.flap);
     });

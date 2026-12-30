@@ -1,3 +1,4 @@
+import { lighting, savedLight, type Atmosphere } from './engine/garden/light.ts';
 import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -184,6 +185,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   const { progress, cached, warning, connect, cancel, changes } = useGarden();
   const [selected,select] = useState<number>();
   const [reset,setReset] = useState(0);
+  const [light,setLight]=useState(savedLight);
   const [quality,setQuality] = useState(savedQuality);
   const settings = useRef<HTMLDialogElement>(null);
   const [lost,setLost] = useState(false);
@@ -216,7 +218,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
     {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
       <div className="viewport" aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
         <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
-          <World quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
+          <World atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
         </Suspense>
       </div>
       <div className="garden-head">
@@ -231,13 +233,22 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       <dialog className="graphics" ref={settings} aria-label="Garden settings">
         <button className="plain dismiss" aria-label="Close settings" onClick={() => settings.current?.close()}><X size={20}/></button>
         <h2 className="font-display">Graphics</h2>
-        <p>Adjust detail and motion for this device.</p>
+        <p>Adjust detail for this device.</p>
         {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) =>
           <button key={name} aria-pressed={quality===name} onClick={()=>{
             setQuality(name);
             try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
             settings.current?.close();
           }}>{name}<small>{['Adapt to frame rate','Light foliage and contact shadows','Balanced detail','Dense foliage and fine shadows'][i]}</small></button>)}
+        <h3 className="font-display">Light</h3>
+        <div className="lighting">
+          {(Object.keys(lighting) as Atmosphere[]).map(key=>
+            <button key={key} aria-pressed={key===light} onClick={()=>{
+              setLight(key);
+              try {localStorage.setItem('rooted.light',key);} catch { /* Optional storage */ }
+              settings.current?.close();
+            }}>{key}</button>)}
+        </div>
       </dialog>
       <div className="world-status">
         <button className="paper" onClick={inspect}>

@@ -303,3 +303,6 @@ button.paper:hover {
  .garden .browse {gap:5px;padding:0 10px;height:46px;font-size:13px}
  .garden .browse span {margin:0;padding:3px 6px}
 }
+.graphics h3 {margin:16px 0 8px;font-size:19px;letter-spacing:-.045em}
+.graphics .lighting {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.garden .lighting button[aria-pressed] {min-height:44px;padding:8px;text-align:center;font-size:13px;border:1px solid #cad8bb}

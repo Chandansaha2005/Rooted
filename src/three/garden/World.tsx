@@ -1,3 +1,4 @@
+import { lighting, type Atmosphere } from '../../engine/garden/light.ts';
 import { pond } from './pond.ts';
 import { reveal } from './reveal.ts';
 import { habitat } from './life.ts';
@@ -16,6 +17,7 @@ import { clearView, grove, pick } from './grove.ts';
 import { disposeGroup, v } from './mesh.ts';
 
 interface Props {
+  atmosphere:Atmosphere;
   quality: Quality;
   garden: GardenSnapshot;
   cached: boolean;
@@ -41,8 +43,9 @@ function plantsFor(garden: GardenSnapshot, cached: boolean) {
   });
 }
 
-function Scene({ quality, garden, cached, changes, selected, reset, select, failed, auto, setAuto }:
+function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, select, failed, auto, setAuto }:
   Props & { auto:Tier; setAuto:(tier:Tier)=>void }) {
+  const sky=lighting[atmosphere];
   const budget = tiers[quality === 'Auto' ? auto : quality];
   const { scene, gl, size, invalidate } = useThree();
   const camera = useThree((state) => state.camera) as T.PerspectiveCamera;
@@ -81,6 +84,12 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     gl.domElement.addEventListener('rooted-capture',capture);
     return ()=>gl.domElement.removeEventListener('rooted-capture',capture);
   },[gl,scene,camera]);
+  useLayoutEffect(()=>{
+    const sun=light.current!;
+    sun.position.copy(sun.target.position).add(v().fromArray(sky.position));
+    gl.shadowMap.needsUpdate=true;
+    invalidate();
+  },[sky,gl,invalidate]);
   const current = plants.find((p) => p.id === selected);
 
   useLayoutEffect(() => {
@@ -153,7 +162,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   },[budget,quality,gl,auto]);
 
   useLayoutEffect(() => {
-    const world = landscape(profile, edge,budget);
+    const world = landscape(profile,edge,budget,climate);
     scene.add(world);
     const sun = light.current!;
     scene.add(sun.target);
@@ -164,7 +173,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       disposeGroup(world);
       sun.target.removeFromParent();
     };
-  }, [profile, scene, edge, camera,budget]);
+  }, [profile, scene, edge, camera,budget,climate]);
 
   useLayoutEffect(() => {
     const patches = cells.current;
@@ -202,7 +211,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     if (detail.current) disposeGroup(detail.current.trees);
     detail.current = { center: center.clone(), trees };
     const sun = light.current!;
-    sun.position.copy(center).add(v(-19, 16, 7));
+    sun.position.copy(center).add(v().fromArray(sky.position));
     sun.target.position.copy(center);
     gl.shadowMap.needsUpdate = true;
     invalidate();
@@ -410,15 +419,15 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
 
   return (
     <>
-      <color attach="background" args={['#a4daec']} />
-      <fog attach="fog" args={['#b4dce3', Math.max(24, edge), Math.max(83, edge * 3.1)]} />
-      <hemisphereLight args={['#bfdeff', '#d4b270', 1.76]} />
+      <color attach="background" args={[sky.sky]} />
+      <fog attach="fog" args={[sky.fog, Math.max(24, edge), Math.max(83, edge * 3.1)]} />
+      <hemisphereLight args={[sky.fill,sky.bounce,sky.ambient]} />
       <directionalLight
         key={budget.shadows}
         ref={light}
         castShadow={budget.shadows > 0}
-        intensity={2.02}
-        color="#ffe2af"
+        intensity={sky.power}
+        color={sky.sun}
         shadow-mapSize-width={budget.shadows || 1}
         shadow-mapSize-height={budget.shadows || 1}
         shadow-radius={2.6} shadow-bias={-0.00022} shadow-normalBias={0.043}
@@ -429,6 +438,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
         shadow-camera-near={0.2}
         shadow-camera-far={60}
       />
+      {atmosphere==='Nighttime' && <pointLight position={[5.2,elevation(4,4,profile)+3.3,4]} intensity={19} color="#ffac4e" distance={8}/>}
       {current && <Marker tree={current} />}
     </>
   );

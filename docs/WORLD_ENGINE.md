@@ -73,3 +73,7 @@ Layout v1 retains every x/z slot. Multi-scale smooth lattice noise drives terrai
 ### P5.2 pond
 
 The space around (4,4) is a depression in the same ground mesh. The shoreline field also excludes meadow plants. Depth tint, a transparent ripple shader and Fresnel sky tint approximate water without a reflection pass. The surface does not refract geometry. One instanced timber batch supplies the arched bridge. Two, four or six koi follow timed loops under the surface. The shared motion clock freezes for reduced motion.
+
+### P5.2 light
+
+Morning, Daytime, Golden hour (default) and Nighttime use separate directional, hemisphere, background and fog values. Shadow updates follow changes to the light or camera focus. Night adds one local pool light. High uses a shallow caustic pattern on the submerged ground. All tiers reuse the sky tint for the pond. Reduced motion freezes the shared ripple and koi time. There is no automatic clock or weather service.

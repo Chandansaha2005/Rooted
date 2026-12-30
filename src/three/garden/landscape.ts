@@ -1,6 +1,6 @@
 import type { Budget } from '../../engine/garden/quality.ts';
 import * as T from 'three';
-import { elevation, noise, shore, trail } from '../../engine/garden/layout.ts';
+import { elevation, noise, pondLevel, shore, trail } from '../../engine/garden/layout.ts';
 import { createSeededRandom } from '../../utils/format.ts';
 import { createGrassBladeGeometry } from '../geometry/taperedTube.ts';
 import { Shapes, Instances, breeze, grain, polar, tau, tint, v } from './mesh.ts';
@@ -13,7 +13,7 @@ function height(x: number, z: number, profile: number, edge: number) {
   return elevation(x, z, profile) + Math.min(d * 0.28, 7) * (0.67 + 0.49 * noise(x*.08,z*.08));
 }
 
-export function landscape(profile: number, edge: number, budget: Budget) {
+export function landscape(profile: number, edge: number, budget: Budget, clock:{value:number}) {
   const group = new T.Group();
   const random = createSeededRandom(profile);
   const earth = new Shapes();
@@ -51,6 +51,23 @@ export function landscape(profile: number, edge: number, budget: Budget) {
     earth.geometry(),
     surface(false, !!budget.shadows),
   );
+  // High only. Project two interfering bands onto submerged terrain.
+  if(budget.shadows>1000) ground.material.onBeforeCompile=shader=>{
+    shader.uniforms.rippleTime=clock;
+    shader.uniforms.waterHeight={value:pondLevel(profile)};
+    shader.vertexShader='varying vec3 soil;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nsoil=position;');
+    shader.fragmentShader='varying vec3 soil; uniform float rippleTime,waterHeight;\n'+
+      shader.fragmentShader.replace('#include <opaque_fragment>',`
+        float depth=waterHeight-soil.y;
+        if(depth>0. && distance(soil.xz,vec2(4.))<3.9){
+          vec2 p=soil.xz*9.;
+          float glow=sin(p.x+sin(p.y+rippleTime))+sin(p.y*1.21+cos(p.x-rippleTime*.7));
+          outgoingLight+=vec3(.16,.32,.25)*(1.-smoothstep(.01,.19,abs(glow)))*smoothstep(0.,.15,depth)*(1.-depth*.83);
+        }
+        #include <opaque_fragment>
+      `);
+  };
   ground.receiveShadow = true;
   group.add(ground);
 
@@ -70,7 +87,7 @@ export function landscape(profile: number, edge: number, budget: Budget) {
       }
     }
   }
-  group.add(new T.Mesh(ridge.geometry(),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+  group.add(new T.Mesh(ridge.geometry(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
   // Grouped, offset lobes form an irregular broadleaf fringe.
   const background = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   for (let variant=0;variant<3;variant++) {
@@ -87,10 +104,10 @@ export function landscape(profile: number, edge: number, budget: Budget) {
       const pos=lobe.attributes.position, colors=[];
       for(let k=0;k<pos.count;k++){
         const x=pos.getX(k), y=pos.getY(k), z=pos.getZ(k);
-        const r=w*(1+.19*noise(x*3,y*3+z,j));
+        const r=w*(1+.31*noise(x*3,y*3+z,j));
         pos.setXYZ(k,x*r,y*r*.72,z*r);
         normals.push(...v(x,y+.55,z).normalize().toArray());
-        colors.push(...tint('#165349').lerp(tint('#94ad53'),.22+.28*y+.35*t).toArray());
+        colors.push(...tint('#165349').lerp(tint('#94ad53'),.2+.21*y+.32*t+.18*noise(x*5,z*5,j)).toArray());
       }
       lobe.setAttribute('color',new T.Float32BufferAttribute(colors,3));
       crown.add(lobe.translate(center.x,center.y,center.z),tint('#ffffff'));
@@ -102,7 +119,7 @@ export function landscape(profile: number, edge: number, budget: Budget) {
       const a=random()*tau;
       const pos=polar(a,edge+4+random()*14,0);
       pos.y=height(pos.x,pos.z,profile,edge)-.28;
-      const scale=3.2+random()*3.3+1.6*noise(pos.x*.08,pos.z*.08);
+      const scale=2.5+random()*3.2+1.6*noise(pos.x*.08,pos.z*.08);
       trees.put(pos,tint(['#b0d7ca','#e0e5a5','#8abbb5'][variant],.63+.51*random()),v(scale,scale,scale),a);
     }
     group.add(trees.mesh(g,background));

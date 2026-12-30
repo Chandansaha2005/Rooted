@@ -75,3 +75,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P6 adds frame time and quality diagnostics only to development and diagnostic builds. Auto promotion now requires four fast intervals. Verified 67 tests and production exclusion.
 
 - P5.2 adds an instanced timber bridge, pond basin, transparent ripples, shore stones, lily pads and bounded koi. Verified 68 tests including planting clearance for 100 profiles.
+
+- P5.2 adds persisted light presets, High pond-floor caustics, sky tint, bridge light and banking wildlife. Captured morning, daylight, golden hour and night. The animation clock respects reduced motion.

@@ -8,7 +8,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
   const level=pondLevel(profile);
   const rich=budget.shadows>1000;
   const water=new T.ShaderMaterial({
-    uniforms:{time:clock},transparent:true,depthWrite:false,
+    uniforms:{time:clock,skyColor:{value:tint("#aacdee")}},transparent:true,depthWrite:false,
     vertexShader:`
       varying vec3 world;
       void main(){
@@ -17,7 +17,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
       }`,
     fragmentShader:`
       varying vec3 world;
-      uniform float time;
+      uniform float time; uniform vec3 skyColor;
       void main(){
         vec2 p=world.xz-4.;
         float a=sin(p.x*7.+p.y*5.+time*.94);
@@ -27,14 +27,17 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
         float fresnel=pow(1.-clamp(dot(view,n),0.,1.),3.);
         float edge=smoothstep(.48,1.1,length(p/vec2(3.6,2.93))+.022*b);
         vec3 color=mix(vec3(.014,.29,.31),vec3(.18,.64,.49),edge);
-        color=mix(color,vec3(.67,.88,1.),.13+.67*fresnel);
+        color=mix(color,skyColor,.13+.67*fresnel);
         color+=vec3(.8,.78,.59)*smoothstep(1.73,2.,a+b)*.45;
-        gl_FragColor=vec4(color,.54+.37*fresnel-.22*edge);
+        gl_FragColor=vec4(color,.42+.41*fresnel-.22*edge);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
   const surface=new T.Mesh(new T.CircleGeometry(1,80).rotateX(-Math.PI/2).scale(4.18,1,3.42),water);
+  surface.onBeforeRender=(_renderer,scene)=>{
+    if(scene.background instanceof T.Color) water.uniforms.skyColor.value.copy(scene.background);
+  };
   surface.position.set(4,level,4);
   group.add(surface);
   const boards=new Instances();
@@ -58,7 +61,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
     }
   }
   const map=grain(true);
-  const bridge=boards.mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,roughness:.88,bumpMap:map,bumpScale:.027}));
+  const bridge=boards.mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map,emissive:'#72341a',emissiveIntensity:.38,roughness:.88,bumpMap:map,bumpScale:.027}));
   bridge.castShadow=bridge.receiveShadow=true;
   group.add(bridge);
   const stones=new Instances(), pads=new Instances();
@@ -87,7 +90,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
     fish.triangle(v(0,0,-.32),v(.12*side,0,-.44),v(0,.01,-.22),tint('#ff9755'));
     fish.triangle(v(0,0,.13),v(.19*side,0,-.08),v(0,.01,0),tint('#fff2bb'));
   }
-  const koi=new T.InstancedMesh(fish.geometry(),new T.MeshLambertMaterial({side:T.DoubleSide}),rich?6:budget.shadows?4:2);
+  const koi=new T.InstancedMesh(fish.geometry(),new T.MeshLambertMaterial({side:T.DoubleSide,emissive:'#f37923',emissiveIntensity:.22}),rich?6:budget.shadows?4:2);
   koi.frustumCulled=false;
   group.add(koi);
   const frame=new T.Matrix4();
