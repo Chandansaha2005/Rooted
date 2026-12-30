@@ -4,7 +4,7 @@ One active Three.js scene in React Three Fiber contains all the profile’s plan
 
 ## P4.1 implementation
 
-The nearest 12 plants use full foliage and the next 20 use thinner clusters. Remaining plants use instanced species silhouettes or buds. Distant detail and fruit return on approach. A three-by-three window of 15-unit ground cells shares meshes and materials. Terrain uses a profile height field, painted vertex colours and tiled grain. The statically updated directional shadow map covers the local clearing. Reduced motion requests frames on demand. Normal rendering adapts DPR between 0.8 and 1.6. Manual presets, wildlife, time of day and weather remain future work.
+The nearest 12 plants use full foliage and the next 20 use thinner clusters. Remaining plants use instanced species silhouettes or buds. Distant detail and fruit return on approach. A three-by-three window of 15-unit ground cells shares meshes and materials. Terrain uses a profile height field, painted vertex colours and tiled grain. The statically updated directional shadow map covers the local clearing. Reduced motion requests frames on demand. Normal rendering adapts DPR between 0.8 and 1.6. Time of day and weather remain future work.
 
 ## Terrain and persistent placement
 
@@ -55,3 +55,7 @@ Group instanced ground cover, leaves and repeated props by sector for frustum cu
 | Auto | Start conservatively, adapt DPR and detail using sustained frame time and cooldowns, allow manual override |
 
 Keep species, data and focus available at every quality level. Verify preset feasibility before exposing options. On WebGL failure or context loss provide accessible repository information, timestamps, links and retry. [Testing](TESTING.md) defines the measurement plan. No garden performance figures are verified.
+
+### P4.2 graphics budgets
+
+The garden settings button stores a local quality preference. Auto starts at Medium and reacts to sampled frame rate. Low, Medium and High cap detailed trees at 6, 14 and 32 respectively. DPR ceilings are 0.85, 1.2 and 1.65. Low uses contact shadows, Medium and High use 768 and 1536 pixel local shadow maps. No tier changes inventory or slots.

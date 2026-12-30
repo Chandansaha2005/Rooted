@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
+import { useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,6 +13,7 @@ import { grove, pick } from './grove.ts';
 import { disposeGroup, v } from './mesh.ts';
 
 interface Props {
+  quality: Quality;
   garden: GardenSnapshot;
   cached: boolean;
   changes?: InventoryChanges;
@@ -36,7 +38,9 @@ function plantsFor(garden: GardenSnapshot, cached: boolean) {
   });
 }
 
-function Scene({ garden, cached, changes, selected, reset, select, failed }: Props) {
+function Scene({ quality, garden, cached, changes, selected, reset, select, failed }: Props) {
+  const [auto, setAuto] = useState<Tier>('Medium');
+  const budget = tiers[quality === 'Auto' ? auto : quality];
   const { scene, gl, size, setDpr, invalidate } = useThree();
   const camera = useThree((state) => state.camera) as T.PerspectiveCamera;
   const plants = useMemo(() => plantsFor(garden, cached), [garden, cached]);
@@ -119,7 +123,12 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
   }, [plants, camera, gl, select]);
 
   useLayoutEffect(() => {
-    const world = landscape(profile, edge);
+    setDpr(Math.min(devicePixelRatio,budget.dpr));
+    gl.domElement.dataset.quality = quality === 'Auto' ? auto : quality;
+  },[budget,quality,gl,setDpr,auto]);
+
+  useLayoutEffect(() => {
+    const world = landscape(profile, edge,budget);
     scene.add(world);
     const sun = light.current!;
     scene.add(sun.target);
@@ -130,7 +139,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       disposeGroup(world);
       sun.target.removeFromParent();
     };
-  }, [profile, scene, edge, camera]);
+  }, [profile, scene, edge, camera,budget]);
 
   useLayoutEffect(() => {
     const patches = cells.current;
@@ -138,7 +147,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       patches.forEach(retirePatch);
       patches.clear();
     };
-  }, [profile, edge]);
+  }, [profile, edge,budget]);
 
   function updateDetail(center: T.Vector3) {
     const col = Math.round(center.x / cellSize);
@@ -149,7 +158,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
         const key = x + ',' + z;
         visible.add(key);
         if (cells.current.has(key)) continue;
-        const patch = understory(profile, x, z, edge, assets);
+        const patch = understory(profile, x, z, edge, assets,budget);
         scene.add(patch);
         cells.current.set(key, patch);
       }
@@ -159,7 +168,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       retirePatch(patch);
       cells.current.delete(key);
     }
-    const trees = grove(plants, center, climate);
+    const trees = grove(plants, center, climate,budget);
     scene.add(trees);
     if (detail.current) disposeGroup(detail.current.trees);
     detail.current = { center: center.clone(), trees };
@@ -178,7 +187,7 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       disposeGroup(detail.current.trees);
       detail.current = null;
     };
-  }, [plants, scene, gl, edge, profile, climate]);
+  }, [plants, scene, gl, edge, profile, climate,budget]);
 
   // Only complete comparisons can trigger a short arrival or net star gain cue.
   useLayoutEffect(() => {
@@ -341,9 +350,11 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
     if (perfWindow.elapsed > 2 || reduced.matches) {
       const fps = perfWindow.frames / perfWindow.elapsed;
       const resolution = gl.getPixelRatio();
-      if (!reduced.matches && fps < 28 && resolution > 0.8) setDpr(Math.max(0.8, resolution - 0.2));
-      if (!reduced.matches && fps > 55 && resolution < Math.min(devicePixelRatio, 1.6))
-        setDpr(Math.min(resolution + 0.1, devicePixelRatio, 1.6));
+      if (!reduced.matches && quality === 'Auto' && perfWindow.elapsed < 12) {
+        if (fps < 24 && auto !== 'Low') setAuto('Low');
+        else if (fps > 54 && auto === 'Medium') setAuto('High');
+        else if (fps > 48 && auto === 'Low') setAuto('Medium');
+      }
       // Record counters after this frame's draws, including resource changes on sync.
       const previous = scene.onAfterRender;
       scene.onAfterRender = function (...args) {
@@ -368,12 +379,13 @@ function Scene({ garden, cached, changes, selected, reset, select, failed }: Pro
       <fog attach="fog" args={['#c4edf1', Math.max(24, edge), Math.max(67, edge * 2.8)]} />
       <hemisphereLight args={['#e4f5ff', '#ffc582', 1.45]} />
       <directionalLight
+        key={budget.shadows}
         ref={light}
-        castShadow
+        castShadow={budget.shadows > 0}
         intensity={2.05}
         color="#fff0cd"
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={budget.shadows || 1}
+        shadow-mapSize-height={budget.shadows || 1}
         shadow-normalBias={0.025}
         shadow-camera-left={-18}
         shadow-camera-right={18}

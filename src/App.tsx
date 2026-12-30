@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, CircleHelp, GitCommitHorizontal,
+  Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, CircleHelp, GitCommitHorizontal,
   GitFork, LoaderCircle, LockKeyhole, RefreshCw, Search, Star, X,
 } from 'lucide-react';
 import { useGarden } from './store/useGarden.ts';
@@ -12,6 +12,7 @@ import { CanvasErrorBoundary } from './three/components/CanvasErrorBoundary.tsx'
 import { describe } from './engine/garden/plant.ts';
 import type { GardenSnapshot } from './services/storage/gardenDb.ts';
 
+import { savedQuality, type Quality } from './engine/garden/quality.ts';
 const World = lazy(() => import('./three/garden/World.tsx'));
 
 const date = (value: string) => new Date(value).toLocaleString(undefined, {
@@ -173,6 +174,8 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   const { progress, cached, warning, connect, cancel, changes } = useGarden();
   const [selected,select] = useState<number>();
   const [reset,setReset] = useState(0);
+  const [quality,setQuality] = useState(savedQuality);
+  const settings = useRef<HTMLDialogElement>(null);
   const [lost,setLost] = useState(false);
   const [attempt,retry] = useState(0);
   const failed = useCallback(() => setLost(true),[]);
@@ -203,7 +206,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
     {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
       <div className="viewport" aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
         <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
-          <World garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
+          <World quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
         </Suspense>
       </div>
       <div className="garden-head">
@@ -215,6 +218,17 @@ function Garden({garden}: {garden: GardenSnapshot}) {
           {progress ? <X size={18}/> : <RefreshCw size={18}/>}
         </button>
       </div>
+      <dialog className="graphics" ref={settings} aria-label="Garden settings">
+        <button className="plain dismiss" aria-label="Close settings" onClick={() => settings.current?.close()}><X size={20}/></button>
+        <h2 className="font-display">Graphics</h2>
+        <p>Adjust detail and motion for this device.</p>
+        {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) =>
+          <button key={name} aria-pressed={quality===name} onClick={()=>{
+            setQuality(name);
+            try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
+            settings.current?.close();
+          }}>{name}<small>{['Adapt to frame rate','Light foliage and contact shadows','Balanced detail','Dense foliage and fine shadows'][i]}</small></button>)}
+      </dialog>
       <div className="world-status">
         <button className="paper" onClick={inspect}>
           <span role="status">{progress || ((cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt))}</span>
@@ -228,6 +242,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       </div>}
       {repo ? <Focus repo={repo} garden={garden} close={overview}/> :
       <nav className="garden-nav" aria-label="Garden controls">
+        <button className="paper round" aria-label="Graphics settings" onClick={() => settings.current?.showModal()}><Settings2 size={20}/></button>
         <button className="paper browse" onClick={inspect}><Search size={19}/> Find a tree <span>{repositories.length}</span></button>
         <button className="paper round" onClick={overview} aria-label="Reset view" title="Reset view"><Scan size={21}/></button>
       </nav>}

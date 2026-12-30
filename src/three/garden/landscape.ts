@@ -1,3 +1,4 @@
+import type { Budget } from '../../engine/garden/quality.ts';
 import * as T from 'three';
 import { elevation, trail } from '../../engine/garden/layout.ts';
 import { createSeededRandom } from '../../utils/format.ts';
@@ -15,7 +16,7 @@ function height(x: number, z: number, profile: number, edge: number) {
   return elevation(x, z, profile) + Math.min(d * 0.28, 7) * (0.76 + 0.33 * Math.cos(0.33 * x + 0.2 * z));
 }
 
-export function landscape(profile: number, edge: number) {
+export function landscape(profile: number, edge: number, budget: Budget) {
   const group = new T.Group();
   const random = createSeededRandom(profile);
   const earth = new Shapes();
@@ -80,7 +81,7 @@ export function landscape(profile: number, edge: number) {
       last = index;
     }
   }
-  for (let i = 0; i < 280; i++) {
+  for (let i = 0; i < budget.pines; i++) {
     const a = random() * tau,
       r = edge + 1 + random() * 21;
     const pos = polar(a, r, 0);
@@ -114,14 +115,14 @@ function stoneShape() {
 
 // Anchor ground cover to world cells. Panning only adds the newly visible strip.
 export const cellSize = 15;
-export function understory(profile: number, col: number, row: number, edge: number, assets: ReturnType<typeof groundAssets>) {
+export function understory(profile: number, col: number, row: number, edge: number, assets: ReturnType<typeof groundAssets>, budget: Budget) {
   const group = new T.Group();
   const random = createSeededRandom(profile ^ Math.imul(col, 73856093) ^ Math.imul(row, 19349663));
   const blades = new Instances(),
     rocks = new Instances(),
     flowers = new Instances();
   const sample = (x: number, z: number) => v(x, height(x, z, profile, edge) - 0.044, z);
-  for (let i = 0; i < 131; ++i) {
+  for (let i = 0; i < budget.patches; ++i) {
     const x = (col + random() - .5) * cellSize,
       z = (row + random() - .5) * cellSize;
     const d = pathDistance(x, z);

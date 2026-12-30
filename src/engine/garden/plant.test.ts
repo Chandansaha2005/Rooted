@@ -1,3 +1,4 @@
+import { tiers } from './quality.ts';
 import { expect, it } from 'vitest';
 import { Group, InstancedMesh, MeshLambertMaterial, PlaneGeometry, Ray, Texture } from 'three';
 import { describe, growth, species, stages } from './plant.ts';
@@ -143,7 +144,7 @@ it('pins ground cover to world cells and keeps shared geometry alive across evic
   const assets = groundAssets({ value: 0 });
   let releases = 0;
   assets.grass.addEventListener('dispose', () => { releases++; });
-  const cell = () => understory(411, 2, -1, 75, assets);
+  const cell = () => understory(411, 2, -1, 75, assets, tiers.High);
   const patch = cell();
   const first = (patch.children[0] as InstancedMesh).instanceMatrix.array.slice(0, 32);
   retirePatch(patch);

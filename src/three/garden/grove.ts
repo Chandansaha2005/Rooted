@@ -1,3 +1,4 @@
+import type { Budget } from '../../engine/garden/quality.ts';
 import * as T from 'three';
 import type { Species } from '../../engine/garden/plant.ts';
 import { createContactShadowTexture } from '../geometry/taperedTube.ts';
@@ -10,7 +11,7 @@ function batch(map: Map<Species, Instances>, key: Species) {
   return list;
 }
 
-export function grove(plants: Planted[], center: T.Vector3, clock: { value: number }) {
+export function grove(plants: Planted[], center: T.Vector3, clock: { value: number }, budget: Budget) {
   const group = new T.Group();
   if (!plants.length) return group;
   const sorted = [...plants].sort((a, b) => a.root.distanceToSquared(center) - b.root.distanceToSquared(center));
@@ -23,8 +24,8 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
   for (const [i, p] of sorted.entries()) {
     const r = Math.max(0.85, p.width * 2.15);
     contacts.put(p.root.clone().add(v(0, 0.063, 0)), tint('#ffffff'), v(r, r, 1), 0, -Math.PI / 2);
-    if (i < 32) {
-      growTree(p, wood, batch(foliage, p.kind), fruits, buds, i < 12 ? 1 : 0.44);
+    if (i < budget.near) {
+      growTree(p, wood, batch(foliage, p.kind), fruits, buds, budget.leaves * (i < 10 ? 1 : .52));
     } else if (!p.level) {
       buds.put(
         p.root.clone().add(v(0, p.h * 0.42, 0)),

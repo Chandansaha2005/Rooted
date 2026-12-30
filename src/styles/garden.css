@@ -239,3 +239,10 @@ button.paper:hover {
     display: none;
   }
 }
+.garden .graphics button[aria-pressed] {
+  display:block; width:100%; min-height:55px; padding:10px 15px; text-align:left; border-radius:12px;
+}
+.graphics small {display:block; font-size:12px; font-weight:400}
+.graphics [aria-pressed=true] {background:#174e38; color:white}
+.graphics [aria-pressed=false]:hover {background:#e8efd9}
+@media (max-width:360px) { .garden-nav {gap:5px} .garden .browse {padding:0 11px} }
