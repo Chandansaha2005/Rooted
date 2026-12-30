@@ -168,7 +168,9 @@ export function understory(profile: number, col: number, row: number, edge: numb
   const stones = rocks.mesh(assets.stone, assets.rock);
   stones.castShadow = stones.receiveShadow = true;
   if (fungi.matrices.length) group.add(fungi.mesh(assets.mushroom, assets.rock));
-  group.add(meadow, flowers.mesh(assets.petals, assets.sway), stones);
+  const blooms = flowers.mesh(assets.petals, assets.sway);
+  blooms.name = 'blooms';
+  group.add(meadow, blooms, stones);
   return group;
 }
 

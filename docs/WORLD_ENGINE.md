@@ -59,3 +59,7 @@ Keep species, data and focus available at every quality level. Verify preset fea
 ### P4.2 graphics budgets
 
 The garden settings button stores a local quality preference. Auto starts at Medium and reacts to sampled frame rate. Low, Medium and High cap detailed trees at 6, 14 and 32 respectively. DPR ceilings are 0.85, 1.2 and 1.65. Low uses contact shadows, Medium and High use 768 and 1536 pixel local shadow maps. No tier changes inventory or slots.
+
+### P5.1 habitat
+
+Seeded agents choose local flower heads or ground destinations. Independent flight, landing and rest phases drive articulated wings in the shared frame loop. Low, Medium and High cap butterflies at 3/6/10 and birds at 1/2/3. A bounded pool of leaf, petal and pollen flecks follows the local clearing. Cloud banks turn slowly above the distant ridges. Reduced motion freezes ambient time. The habitat accepts local geometry, time and a rendering budget only. No GitHub events or writes occur here.

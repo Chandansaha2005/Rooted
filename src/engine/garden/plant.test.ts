@@ -165,3 +165,17 @@ it('chooses a different focus angle when a foreground crown blocks the default v
   expect(clear.distanceTo(view)).toBeGreaterThan(3);
   expect(clear.distanceTo(target)).toBeCloseTo(13);
 });
+
+it('seeds independent flights and lands before a new journey', async () => {
+  const {flight} = await import('./flight.ts');
+  const a=flight(312,false),b=flight(312,false),c=flight(313,false);
+  expect(a(0)).not.toEqual(c(0));
+  const states = new Set<boolean>();
+  for(let i=0;i<250;i++){
+    const pose=a(.1);
+    expect(pose).toEqual(b(.1));
+    states.add(pose.resting);
+    if(pose.resting) expect(pose.lift).toBe(0);
+  }
+  expect(states.size).toBe(2);
+});

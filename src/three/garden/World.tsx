@@ -1,3 +1,4 @@
+import { habitat } from './life.ts';
 import { tiers, type Quality, type Tier } from "../../engine/garden/quality.ts";
 import { useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -58,6 +59,11 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
   const perf = useRef({ elapsed: 0, frames: 0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
+  const life = useMemo(() => habitat(profile,budget), [profile,budget]);
+  useLayoutEffect(() => {
+    scene.add(life.group);
+    return () => disposeGroup(life.group);
+  },[scene,life]);
   const light = useRef<T.DirectionalLight>(null);
   const current = plants.find((p) => p.id === selected);
 
@@ -172,6 +178,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
       retirePatch(patch);
       cells.current.delete(key);
     }
+    life.relocate(center,cells.current);
     const trees = grove(plants, center, climate,budget);
     scene.add(trees);
     if (detail.current) disposeGroup(detail.current.trees);
@@ -292,6 +299,7 @@ function Scene({ quality, garden, cached, changes, selected, reset, select, fail
     const controls = control.current!;
     const goal = flight.current;
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
+    life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
     if (burst.current?.visible) {
       const age = (climate.value - burstStart.current) / 1.6;
       burst.current.position.y = age * 1.42;
