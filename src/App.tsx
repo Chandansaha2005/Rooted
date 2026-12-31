@@ -255,9 +255,9 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   </div>;
   return <main className="rooted garden">
     {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
-      <div className="viewport" onWheel={audio.interact} onPointerDown={audio.interact} aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
+      <div className="viewport" onWheel={audio.interact} aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
         <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
-          <World atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
+          <World gesture={audio.interact} atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
         </Suspense>
       </div>
       <div className="garden-head">

@@ -63,6 +63,7 @@ export class GardenAudio {
   private track?: string;
   private timer?: number;
   private playing = false;
+  private fading = false;
   private visible = () => {
     if (document.hidden) {
       this.pause();
@@ -92,7 +93,7 @@ export class GardenAudio {
         this.ambient.loop = true;
         this.ambient.ontimeupdate = () => {
           const a = this.ambient;
-          if (a && Number.isFinite(a.duration) && this.track)
+          if (a && !this.fading && Number.isFinite(a.duration) && this.track)
             this.gain(
               this.bed,
               Math.min(1, a.currentTime, a.duration - a.currentTime) * 0.6,
@@ -152,7 +153,7 @@ export class GardenAudio {
   }
   private pause() {
     window.clearTimeout(this.timer);
-    this.playing = false;
+    this.playing = this.fading = false;
     this.ambient?.pause();
     this.effect?.pause();
   }
@@ -168,6 +169,7 @@ export class GardenAudio {
     const url = this.preset === 'Nighttime' ? tracks.night : tracks.birds;
     window.clearTimeout(this.timer);
     const start = () => {
+      this.fading = false;
       if (this.track !== url) {
         a.pause();
         this.playing = false;
@@ -187,6 +189,7 @@ export class GardenAudio {
       });
     };
     if (this.playing && this.track !== url) {
+      this.fading = true;
       this.gain(this.bed, 0);
       this.timer = window.setTimeout(start, 300);
     } else start();

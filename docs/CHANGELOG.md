@@ -120,3 +120,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P7.6 unifies controls, groups refresh with profile and stacks narrow PNG captions. Chromium passed 360, 390, 430, 768 and 1440 width checks, preference persistence, demo isolation and export.
 
 - P7.7 adds one slope-aware contact batch for all actors and fixes reversed GLSL smoothstep edges. All 79 tests pass including deck contact position and instance bounds.
+
+- P7 audio regression verifies one stream, delayed night switch using a mock, visibility and disposal. Empty taps no longer advance tree cues. The real night and interaction clips remain unavailable.

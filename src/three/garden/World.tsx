@@ -22,6 +22,7 @@ import { clearView, grove, pick } from './grove.ts';
 import { disposeGroup, v } from './mesh.ts';
 
 interface Props {
+  gesture:()=>void;
   atmosphere:Atmosphere;
   quality: Quality;
   garden: GardenSnapshot;
@@ -48,7 +49,7 @@ function plantsFor(garden: GardenSnapshot, cached: boolean) {
   });
 }
 
-function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, select, failed, auto, setAuto }:
+function Scene({ gesture, atmosphere, quality, garden, cached, changes, selected, reset, select, failed, auto, setAuto }:
   Props & { auto:Tier; setAuto:(tier:Tier)=>void }) {
   const sky=lighting[atmosphere];
   const budget = tiers[quality === 'Auto' ? auto : quality];
@@ -186,7 +187,10 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
       down = e.isPrimary && e.button === 0 ? e : undefined;
     };
     const move = (e: PointerEvent) => {
-      if (down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 6) down = undefined;
+      if (down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 6) {
+        gesture();
+        down=undefined;
+      }
     };
     const end = (e: PointerEvent) => {
       move(e);
@@ -202,7 +206,8 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
         camera,
       );
       const id = pick(ray.ray, plants);
-      if (id !== undefined) select(id);
+      if (id !== undefined && id===selected) gesture();
+      else if (id !== undefined) select(id);
     };
     const cancel = () => { down = undefined; };
     canvas.addEventListener('pointercancel', cancel);
@@ -215,7 +220,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', end);
     };
-  }, [plants, camera, gl, select]);
+  }, [plants, camera, gl, select, selected, gesture]);
 
   useLayoutEffect(() => {
     gl.domElement.dataset.quality = quality === 'Auto' ? auto : quality;
