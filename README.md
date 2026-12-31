@@ -34,3 +34,7 @@ The current stack includes React 19, strict TypeScript, Vite 8, Tailwind 4, Thre
 Start with [AGENTS](AGENTS.md) and the [handoff](docs/MEMORY.md). Read the [product specification](docs/PRODUCT.md), [visual direction](docs/DESIGN_SYSTEM.md), [world engine](docs/WORLD_ENGINE.md), [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) as needed.
 
 The supplied Embarko Student Challenge deadline is **31 December 2026, 23:59 IST**. See [deployment](docs/DEPLOYMENT.md) for outstanding checks.
+
+## Release candidate
+
+Deployment is paused. See the [release guide](docs/DEPLOYMENT.md), [browser checks](docs/TESTING.md) and [competition draft](docs/SUBMISSION.md). A public URL has yet to be verified.

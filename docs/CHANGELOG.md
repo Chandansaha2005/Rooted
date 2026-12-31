@@ -134,3 +134,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P8.2 · Optional same-origin Node function and static fallback passed 90 tests, lint and both client builds. Synthetic credential scan passed. REST retained pending GraphQL parity. No live token configured.
 
 - P9.1 · Initial JS reduced from about 1.4 MB to 458 kB. Local build, 90 unit tests, lint, typecheck and five Chromium suites passed including offline reload and the five cleared MP3s. Deployment paused by owner.
+
+- P9.2 · Prepared source, static and screenshot archives and docs/SUBMISSION.md. Extracted source built using workspace dependencies. Gardener reached observation and returned to idle. Deployment and submission remain paused. Confirm official platform rules before proceeding.
