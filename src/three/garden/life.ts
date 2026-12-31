@@ -56,7 +56,9 @@ function animal(bird:boolean, count:number, group:T.Group) {
 export function habitat(profile:number,budget:Budget){
   const group=new T.Group();
   const n=budget.butterflies, birds=Math.ceil(n/4);
-  const butterfly=animal(false,n,group),bird=animal(true,birds,group);
+  const flock=new T.Group();
+  group.add(flock);
+  const butterfly=animal(false,n,flock),bird=animal(true,birds,flock);
   const agents=Array.from({length:n+birds},(_,i)=>flight(profile+971*i,i>=n));
   const frame=new T.Matrix4(), pos=v(), start=v(), end=v();
   const petals=new Shapes();
@@ -90,8 +92,9 @@ export function habitat(profile:number,budget:Budget){
     if(shore(x,z)<1.13) return out.set(4.42,pondLevel(profile)+1.18+.42*Math.cos((z-4)*.45),z);
     return out.set(x,elevation(x,z,profile)+.17,z);
   }
-  function step(dt:number,time:number){
-    agents.forEach((motion,i)=>{
+  function step(dt:number,time:number,active:boolean){
+    flock.visible=active;
+    if(active)agents.forEach((motion,i)=>{
       const pose=motion(dt),isBird=i>=n;
       destination(start,pose.from,isBird);
       destination(end,pose.to,isBird);

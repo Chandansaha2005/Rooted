@@ -29,17 +29,19 @@ export function Share({login, demo, statusLabel}: {login:string; demo:boolean; s
     if(source.dispatchEvent(request)) return failure();
     ctx.drawImage(source,0,0);
     const size=Math.max(12, Math.round(output.width*.022));
-    const bar=size*2.5;
+    const compact=output.width<580;
+    const bar=size*(compact?4.1:2.5);
     ctx.fillStyle='#f9f8ee';
     ctx.fillRect(0,output.height-bar,output.width,bar);
     ctx.fillStyle='#174e38';
     ctx.font='700 '+size+'px sans-serif';
     const caption=demo?'Demo · Simulated activity':'@'+login+(statusLabel?'  ·  '+statusLabel:'');
-    ctx.fillText('ROOTED.   /   '+caption,size,output.height-size*.88,output.width*0.66);
+    const inner=output.width-2*size;
+    ctx.fillText('ROOTED.   /   '+caption,size,output.height-size*(compact?2.36:.88),compact?inner:inner*.64);
     ctx.fillStyle='#5b685e';
     ctx.font='500 '+Math.round(size*.72)+'px sans-serif';
-    ctx.textAlign='right';
-    ctx.fillText('Every commit grows something.',output.width-size,output.height-size*.94,output.width*0.3);
+    ctx.textAlign=compact?'left':'right';
+    ctx.fillText('Every commit grows something.',compact?size:output.width-size,output.height-size*.94,compact?inner:inner*.32);
     ctx.textAlign='left';
     output.toBlob(blob=>{
       if(!blob) return failure();

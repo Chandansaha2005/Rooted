@@ -1,8 +1,9 @@
-import { lighting, savedLight, type Atmosphere } from './engine/garden/light.ts';
+import { audio, soundPrefs, tracks } from './engine/garden/audio.ts';
+import { lighting, labels, localLight, savedLight, type Atmosphere } from './engine/garden/light.ts';
 import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
+  Sparkles, Box, Layers, Boxes, Sunrise, Sun, Sunset, MoonStar, Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
   GitFork, LoaderCircle, LockKeyhole, RefreshCw, Search, Star, X,
 } from 'lucide-react';
 import { useGarden } from './store/useGarden.ts';
@@ -53,7 +54,7 @@ function Connection() {
   const [input, setInput] = useState('');
   return <form className="connect-form" onSubmit={event => {
     event.preventDefault();
-    if (!progress) void connect(input);
+    if (!progress) { audio.unlock(); void connect(input); }
   }}>
     {switching && garden && <button className="plain back" type="button" disabled={!!progress}
       onClick={() => switchProfile(false)}><ArrowLeft size={17}/> Back to @{garden.profile.login}</button>}
@@ -75,7 +76,7 @@ function Connection() {
     </button>
     {progress ? <button type="button" onClick={cancel} className="plain center">Cancel</button> :
       <small><LockKeyhole size={14}/> Public data only. No sign-in required.</small>}
-    {!progress && <button type="button" className="plain demo-link" onClick={useGarden.getState().preview}><Trees size={18}/> Explore a demo garden</button>}
+    {!progress && <button type="button" className="plain demo-link" onClick={()=>{audio.unlock();useGarden.getState().preview();}}><Trees size={18}/> Explore a demo garden</button>}
   </form>;
 }
 
@@ -186,8 +187,36 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   const { progress, cached, warning, connect, cancel, changes } = useGarden();
   const [selected,select] = useState<number>();
   const [reset,setReset] = useState(0);
-  const [light,setLight]=useState(savedLight);
+  const [mode,setMode]=useState(savedLight);
+  const [now,setNow]=useState(()=>localLight());
+  const live=mode==='live';
+  const light=live?now:mode;
+  function setLight(key:Atmosphere|'live'){
+    if(key==='live')setNow(localLight());
+    setMode(key);
+    try{localStorage.setItem('rooted.light',key);}catch{/* Session only */}
+  }
+  useEffect(()=>{
+    if(!live)return;
+    function tick(){setNow(localLight());}
+    let timer:number;
+    function schedule(){
+      window.clearTimeout(timer);
+      if(document.hidden)return;
+      tick();
+      timer=window.setTimeout(schedule,60000-Date.now()%60000+25);
+    }
+    schedule();
+    document.addEventListener('visibilitychange',schedule);
+    window.addEventListener('pageshow',schedule);
+    return ()=>{
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange',schedule);
+      window.removeEventListener('pageshow',schedule);
+    };
+  },[live]);
   const [quality,setQuality] = useState(savedQuality);
+  const [sounds,setSounds]=useState(soundPrefs);
   const settings = useRef<HTMLDialogElement>(null);
   const [lost,setLost] = useState(false);
   const [attempt,retry] = useState(0);
@@ -200,6 +229,15 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   };
   const focus = (id:number) => { panel.current?.close(); select(id); setReset(n => n+1); };
   const repo = repositories.find(r => r.id === selected);
+  useEffect(()=>lost ? undefined : audio.enter(),[lost,attempt]);
+  useEffect(()=>audio.configure(light,sounds),[light,sounds,lost,attempt]);
+  useEffect(()=>audio.select(!!repo),[repo?.id]);
+  function changeSound(next:typeof sounds){
+    setSounds(next);
+    try{localStorage.setItem('rooted.audio',JSON.stringify(next));}catch{/* Session only */}
+    audio.configure(light,next);
+    if(next.enabled)audio.unlock();
+  }
   const status = !garden.complete || repositories.some(r => !r.commits || r.stale) ? ' · Incomplete' : '';
   const overview = () => { select(undefined); setReset(n => n+1); };
   useEffect(() => {
@@ -217,9 +255,9 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   </div>;
   return <main className="rooted garden">
     {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
-      <div className="viewport" aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
+      <div className="viewport" onWheel={audio.interact} aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
         <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
-          <World atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
+          <World gesture={audio.interact} atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
         </Suspense>
       </div>
       <div className="garden-head">
@@ -233,23 +271,31 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       </div>
       <dialog className="graphics" ref={settings} aria-label="Garden settings">
         <button className="plain dismiss" aria-label="Close settings" onClick={() => settings.current?.close()}><X size={20}/></button>
-        <h2 className="font-display">Graphics</h2>
-        <p>Adjust detail for this device.</p>
-        {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) =>
-          <button key={name} aria-pressed={quality===name} onClick={()=>{
-            setQuality(name);
-            try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
-            settings.current?.close();
-          }}>{name}<small>{['Adapt to frame rate','Light foliage and contact shadows','Balanced detail','Dense foliage and fine shadows'][i]}</small></button>)}
-        <h3 className="font-display">Light</h3>
-        <div className="lighting">
-          {(Object.keys(lighting) as Atmosphere[]).map(key=>
-            <button key={key} aria-pressed={key===light} onClick={()=>{
-              setLight(key);
-              try {localStorage.setItem('rooted.light',key);} catch { /* Optional storage */ }
+        <h2 className="font-display">Garden settings</h2>
+        <h3>Graphics</h3>
+        <div className="choices">
+          {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) => {
+            const Icon=[Sparkles,Box,Layers,Boxes][i];
+            return <button key={name} aria-pressed={quality===name} onClick={()=>{
+              setQuality(name);
+              try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
               settings.current?.close();
-            }}>{key}</button>)}
+            }}><Icon size={21} aria-hidden/>{name}</button>;
+          })}
         </div>
+        <label className="setting-line">Live time<input type="checkbox" checked={live} onChange={()=>setLight(live?light:'live')}/></label>
+        <div className="choices times">
+          {(Object.keys(lighting) as Atmosphere[]).map((key,i)=>{
+            const Icon=[Sunrise,Sun,Sunset,MoonStar][i];
+            return <button key={key} aria-pressed={key===light} onClick={()=>{
+              setLight(key);
+              settings.current?.close();
+            }}><Icon size={21} aria-hidden/>{labels[key]}</button>;
+          })}
+        </div>
+        <label className="setting-line">Garden sounds<input type="checkbox" checked={sounds.enabled} onChange={e=>changeSound({...sounds,enabled:e.target.checked})}/></label>
+        <label className="setting-line">Volume<input type="range" min="0" max="100" value={Math.round(sounds.volume*100)} onChange={e=>changeSound({...sounds,volume:Number(e.target.value)/100})}/></label>
+        {sounds.enabled && light==='Nighttime' && !tracks.night && <small>Night recording unavailable</small>}
       </dialog>
       <div className="world-status">
         <button className="paper" onClick={inspect}>
@@ -263,10 +309,10 @@ function Garden({garden}: {garden: GardenSnapshot}) {
         <button className="plain" onClick={inspect}>View profile <ArrowRight size={16}/></button>
       </div>}
       {repo ? <Focus repo={repo} garden={garden} close={overview}/> :
-      <nav className="garden-nav" aria-label="Garden controls">
+      <nav className="garden-nav paper" hidden={browsing} aria-label="Garden controls">
         <button className="paper round" aria-label="Graphics settings" onClick={() => settings.current?.showModal()}><Settings2 size={20}/></button>
         <button className="paper browse" onClick={inspect}><Search size={19}/> Find a tree <span>{repositories.length}</span></button>
-        <button className="paper round" onClick={overview} aria-label="Reset view" title="Reset view"><Scan size={21}/></button>
+        <button className="paper round" onClick={overview} aria-label="Reset view" title="Reframe"><Scan size={21}/></button>
         <Share login={profile.login} demo={profile.id<0} statusLabel={(cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt)}/>
       </nav>}
       <dialog ref={panel} onClose={() => setBrowsing(false)} className="index" aria-label="Profile and repositories">

@@ -66,3 +66,5 @@ The first slice prioritizes repository discovery, commit growth, language and st
 | Contribution consistency | Ambient vitality | Future, clearly scoped dated contribution data with coverage disclosure |
 
 Public event feeds can be incomplete. Webhooks require authorized delivery infrastructure. Private data requires authorized access. Local pulls, clones and unpushed commits cannot be inferred from public repositories. Leave unsupported effects inactive.
+
+P7 Live time uses the viewing device clock without location access. Dawn starts at 05:00, Day at 09:00, Dusk at 16:30 and Night at 19:00. Existing explicit choices stay manual. Selecting a time stores an override, and enabling Live time immediately returns to local time.

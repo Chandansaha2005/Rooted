@@ -18,3 +18,7 @@ Read only what the task needs. Use [PRODUCT](docs/PRODUCT.md) for meaning and sc
 - If interrupted, preserve current work in a clearly marked checkpoint describing remaining work. Never report incomplete or unverified functionality as complete.
 
 Capture comparable running garden views for visual milestones. Keep release evidence separate from device and hosting claims. Never publish account snapshots or mix demo inventory with the public cache.
+
+## P7 continuity
+
+Preserve the shared environment clock, one canvas and one companion per garden. Keep saved slots stable. Exercise the dock and settings with `tests/environment_browser.py` against production preview. Missing audio roles must degrade silently. See the audio release gate in [Deployment](docs/DEPLOYMENT.md).

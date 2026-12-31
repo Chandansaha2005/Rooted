@@ -205,3 +205,13 @@ it('keeps the pond outside planted slots and below the bank',async()=>{
     expect(elevation(4,7.3,profile)).toBeGreaterThan(pondLevel(profile));
   }
 });
+
+it('keeps organic outer slots stable across incremental discovery and legacy layouts',()=>{
+  const ids=Array.from({length:128},(_,i)=>i+1);
+  const initial=extendLayout(42,ids.slice(0,28));
+  const full=extendLayout(42,ids);
+  expect(extendLayout(42,ids,initial)).toEqual(full);
+  expect(full.slots.slice(9).some(p=>Math.abs(p.z-8*Math.round(p.z/8))>1.2)).toBe(true);
+  initial.slots[12].x+=.15;
+  expect(extendLayout(42,ids,initial).slots.slice(0,28)).toEqual(initial.slots);
+});

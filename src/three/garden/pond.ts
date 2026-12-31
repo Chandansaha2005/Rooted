@@ -1,3 +1,4 @@
+import { deckHeight } from './character.ts';
 import * as T from 'three';
 import { elevation, pondLevel, shore } from '../../engine/garden/layout.ts';
 import type { Budget } from '../../engine/garden/quality.ts';
@@ -29,7 +30,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
         vec3 color=mix(vec3(.014,.31,.33),vec3(.20,.67,.53),edge);
         color=mix(color,skyColor,.12+.64*fresnel);
         color+=vec3(.82,.84,.72)*smoothstep(1.73,2.,a+b)*.42;
-        float foam=smoothstep(.82,.96,edge)*smoothstep(1.09,.97,edge);
+        float foam=smoothstep(.82,.96,edge)*(1.-smoothstep(.97,1.09,edge));
         color=mix(color,vec3(.82,.92,.9),foam*.24);
         gl_FragColor=vec4(color,.40+.42*fresnel-.22*edge);
         #include <tonemapping_fragment>
@@ -43,7 +44,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
   surface.position.set(4,level,4);
   group.add(surface);
   const boards=new Instances();
-  const deck=(z:number)=>level+.36+.42*Math.cos((z-4)*.45);
+  const deck=(z:number)=>deckHeight(profile,z);
   function beam(x:number,z:number,y:number,w:number,h:number,d:number,color:string,angle=0) {
     boards.put(v(x,y,z),tint(color,.9+.1*Math.sin(23*z)),v(w,h,d),0,angle);
   }

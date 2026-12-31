@@ -1,6 +1,6 @@
 # ROOTED. — PIVOT-01 roadmap
 
-The supplied Embarko deadline is **31 December 2026, 23:59 IST**. This roadmap supersedes all earlier phase assignments. PIVOT-01 is approved and P2 through P5.1 have working slices. See [MEMORY](MEMORY.md) for existing code.
+The supplied Embarko deadline is **31 December 2026, 23:59 IST**. This roadmap supersedes all earlier phase assignments. PIVOT-01 is approved and P2 through P7 have working slices. See [MEMORY](MEMORY.md) for existing code.
 
 ## Shortest working path
 
@@ -16,6 +16,7 @@ Connect the smallest pieces of P2, P3 and P4 before completing any one subsystem
 | P5.1 · Implemented | Seeded birds and butterflies, motion pools and evidence-based reveals | Independent phase tests, scene captures and sync fixtures |
 | P5.2 · Implemented | Sky dome, ACES Filmic tone mapping, four lighting presets (Morning, Daytime, Golden hour, Nighttime), clouds, stone lanterns (`toro`), stepping stones, koi pond with caustics/foam, Nighttime fireflies, rolling ridges, varied woodland, 4-blade grass tufts, grounded roots, refined sakura and golden fruits | Verified in Chromium across presets, close-ups, fixtures and live profile. Dynamic weather, additional animals, sound and haptics remain deferred |
 | P6 · Release candidate | Demo isolation, sharing URLs, branded PNG export, responsive sheets, font/leak audit, diagnostics gating, full browser regression and Embarko deployment guide | Automated checks, live lookup and captures complete. Physical-device FPS/touch, native OS share, Embarko public URL, video and submission remain pending owner execution |
+| P7 · Integrated on work | Local clock, wildlife, companion, outer planting variation, compact settings and audio engine | Chromium regression and production build passed. Finish audio intake and rights verification, test physical devices and measure frame times before release |
 
 ## Deadline cuts
 

@@ -1,4 +1,6 @@
-# ROOTED. — P4.2 and P5.1 handoff · 2026-12-30
+# ROOTED. — P7 handoff · 2026-12-31
+
+Continue from verified `origin/work`. P7 builds on `9dd3eee`. Use [Testing](TESTING.md) for current measurements and [Deployment](DEPLOYMENT.md) for outstanding gates. Earlier phase notes below describe prior checkpoints. The owner will supply the four missing recordings later. Next verify cleared recordings on actual mobile browsers, including a full loop, focus cycling and time changes. No deployment or main merge.
 
 Work continues on `work` in Chandansaha2005/Rooted. Preserve PIVOT-01 `57f393c`, P1.6 `dfbbe65`, P2 `6c2c2d9` and the P4.1 checkpoint `ae34a3c`. Keep local checkpoints and push verified milestones to that branch without rewriting history.
 
@@ -51,3 +53,29 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - Added procedural sky dome shader with horizon haze, sun/moon glow and twinkling Nighttime stars plus bounded dusk/night fireflies (`sky.ts`). Enabled ACES Filmic tone mapping with calibrated exposure across Morning, Daytime, Golden hour and Nighttime (`light.ts`, `World.tsx`). Added vertex-shaded atmosphere-tinted clouds (`life.ts`), two sculpted Japanese stone lanterns (`toro`), stepping stones and bronze post finials (`pond.ts`), and dual warm lantern lights at Nighttime. Verified build, 68 tests, zero page errors, zero demo API calls, crisp koi colors and Nighttime bridge lighting in Chromium.
 - Refined rolling alpine ridges, three varied broadleaf/soft-tiered cedar woodland silhouettes with upward-biased canopy normals, and 4-blade grass tufts (`landscape.ts`); seated buttress roots deeper, softened/densified Cherry Blossom petals, and refined golden fruits to warm gold tucked closer to branches (`botany.ts`, `grove.ts`); added bump-mapped pebble shore stones, subtle shoreline foam and tightened High caustic depth threshold (`pond.ts`, `landscape.ts`); added clamped description and `(all authors)` branch attribution in focus panel (`App.tsx`, `garden.css`).
 - Latest verified checkpoint: `0c83cf3` (plus this docs checkpoint). All automated checks passed: `typecheck`, 68/68 unit tests, `oxlint@1.100.0` (47 files, 0 diagnostics), production build, zero font leaks, diagnostics gating (`dataset.render` 1 in diagnostics / 0 in prod), `github_browser.py`, `garden_browser.py` (including 1,000-repo Low DPR and WebGL context recovery), zero GitHub calls in demo mode, PNG export (`ROOTED-Demo.png`), responsive viewports (`1440×900`, `1280×800`, `740×360`, `390×844`, `360×800`), fixtures (`1`, `9`, `32`, `100`), and live `Chandansaha2005` lookup (`32` repos, `20` `200 OK` calls, `Live · Incomplete` -> `Cached · Incomplete` on reload). See [TESTING](TESTING.md) for measured calls/triangles and [DEPLOYMENT](DEPLOYMENT.md) for Embarko upload steps. Remaining owner actions: deploy source folder (excluding `font/`, `node_modules/`, `.git/`, `.env`) to Embarko, claim retention, test on physical phone + laptop, record 40s–3m demo video and submit with `#DeployWithEmbarko` before `2026-12-31 23:59 IST`.
+
+- P7.1 adds persistent sound and volume, gesture unlock, pause and cleanup. Chromium mobile emulation verified the looping bird stream, continuity and mute. Tree cycle tests pass. Night and tree recordings and license evidence remain outstanding.
+
+- P7.2 uses minute boundaries and visibility restore, persists overrides and interpolates sky, fog and sunlight in the existing canvas. Controlled boundary and legacy preference tests pass.
+
+- P7.3 coordinates flight and night-only motes with the local environment. Bounded light pools and inactive position tests passed alongside the 74-test suite.
+
+- P7.4 adds one original procedural child per profile with a backpack, animated breathing, head and paired joints. Safe bridge spawns and idle grounding verified. Navigation follows in the next checkpoint.
+
+- P7.4 selection waits for the camera then routes the child toward a validated trunk approach. A retargeting regression caught a bridge corner shortcut. Finer clearance sampling passed the 76-test suite.
+
+- Dusk adds one to three original squirrels. They stop outside Dusk and share navigation clearance. The seeded 21-second movement test passed across all tiers. 77 tests passed.
+
+- P7.5 preserves saved slots and the central nine, adding bounded offsets for new outer sites. 78 tests pass including deterministic growth to 1000 slots, path clearance and legacy coordinates.
+
+- P7.6 unifies controls, groups refresh with profile and stacks narrow PNG captions. Chromium passed 360, 390, 430, 768 and 1440 width checks, preference persistence, demo isolation and export.
+
+- P7.7 adds one slope-aware contact batch for all actors and fixes reversed GLSL smoothstep edges. All 79 tests pass including deck contact position and instance bounds.
+
+- P7 audio regression verifies one stream, delayed night switch using a mock, visibility and disposal. Empty taps no longer advance tree cues. The real night and interaction clips remain unavailable.
+
+- P7.8 throttles distant Low actors, reuses scratch vectors and adds development-only population and guide counters. TypeScript, lint, 80 tests and production build passed.
+
+- P7 regression • Fixed a Three.js console error on Low by attaching only allocated firefly lights. Added error assertions across all three budgets. 80 tests, Oxlint and production build passed.
+
+- P7 handover • GitHub, garden and settings Chromium suites passed. Live profile returned 32 repositories. See TESTING for before and after samples. Four recordings, audio rights, physical-device tests and deployment remain outstanding.
