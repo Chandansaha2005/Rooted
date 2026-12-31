@@ -1,4 +1,6 @@
-# ROOTED. — P4.2 and P5.1 handoff · 2026-12-30
+# ROOTED. — P7 handoff · 2026-12-31
+
+Continue from verified `origin/work`. P7 builds on `9dd3eee`. Use [Testing](TESTING.md) for current measurements and [Deployment](DEPLOYMENT.md) for outstanding gates. Earlier phase notes below describe prior checkpoints. The owner will supply the four missing recordings later. Next verify cleared recordings on actual mobile browsers, including a full loop, focus cycling and time changes. No deployment or main merge.
 
 Work continues on `work` in Chandansaha2005/Rooted. Preserve PIVOT-01 `57f393c`, P1.6 `dfbbe65`, P2 `6c2c2d9` and the P4.1 checkpoint `ae34a3c`. Keep local checkpoints and push verified milestones to that branch without rewriting history.
 
@@ -75,3 +77,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P7.8 throttles distant Low actors, reuses scratch vectors and adds development-only population and guide counters. TypeScript, lint, 80 tests and production build passed.
 
 - P7 regression • Fixed a Three.js console error on Low by attaching only allocated firefly lights. Added error assertions across all three budgets. 80 tests, Oxlint and production build passed.
+
+- P7 handover • GitHub, garden and settings Chromium suites passed. Live profile returned 32 repositories. See TESTING for before and after samples. Four recordings, audio rights, physical-device tests and deployment remain outstanding.

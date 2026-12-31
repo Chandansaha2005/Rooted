@@ -126,3 +126,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P7.8 throttles distant Low actors, reuses scratch vectors and adds development-only population and guide counters. TypeScript, lint, 80 tests and production build passed.
 
 - P7 regression • Fixed a Three.js console error on Low by attaching only allocated firefly lights. Added error assertions across all three budgets. 80 tests, Oxlint and production build passed.
+
+- P7 handover • GitHub, garden and settings Chromium suites passed. Live profile returned 32 repositories. See TESTING for before and after samples. Four recordings, audio rights, physical-device tests and deployment remain outstanding.

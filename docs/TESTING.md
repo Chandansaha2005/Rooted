@@ -76,3 +76,18 @@ Use the development server or a local `npm run build -- --mode diagnostics` prev
 - **Unverified / owner-side:** Physical laptop (Intel i5-1135G7 / 8 GB RAM) and physical mobile GPU frame rates, sustained Auto tier promotion/demotion under motion, touch pinch/pan ergonomics, native OS share sheet, and the deployed public Embarko HTTPS URL.
 
 P7 diagnostics builds include canvas data-guide (idle, travel or observe) and population counters in data-render. Low limits companion updates to about 20 Hz beyond 32 world units. Run tests/environment_browser.py against preview with ROOTED_CAPTURES set to an external directory for responsive evidence.
+
+## P7 regression · 2026-12-31
+
+- TypeScript, 80 Vitest tests, standalone Oxlint (96 rules) and production build passed. The 947 kB minified Three.js chunk still triggers the size warning.
+- With production preview on port 4173 run `python tests/github_browser.py`, `python tests/garden_browser.py` and `python tests/environment_browser.py` with Chromium and Playwright. All passed, including disabled WebGL, offline persistence, selection, share links, context recovery, 1,000 repositories, demo isolation, settings at 360/390/430/768/1440 and PNG export. Set ROOTED_CAPTURES to save UI screenshots.
+- Separate Chromium checks resolved 32 public repositories for Chandansaha2005 (34 HTTP 200 responses), saw the Gardener travel to Sunroom, observe and resume idle on Escape, and confirmed birdsong playback, loop flag, daytime continuity and mute. The night transition and cue sequence use tests with mocks. A full loop seam, physical speakers, Safari, native share and device frame rates are unverified.
+- For comparison build in diagnostics mode and read canvas data-render after settling on the default nine-tree demo at Dusk, 1280 × 800, Chromium SwiftShader, reduced motion. These are frame workload samples. The moving Low focus run sampled 0.9 fps under software rendering with concurrent tests. Do not extrapolate that sample to device performance.
+
+| Quality | Calls before → P7 | Triangles before → P7 |
+|---|---:|---:|
+| Low | 64 → 77 | 239,532 → 249,396 |
+| Medium and Auto | 82 → 100 | 622,311 → 635,337 |
+| High | 85 → 108 | 864,724 → 880,912 |
+
+Baseline was 9dd3eee. Auto resolved to Medium. The comparison preceded the empty-light guard which leaves population counts unchanged. After that fix Low Dawn at 390 × 844 rendered 1, 32 and 100 fixture repositories in 38, 77 and 78 calls respectively without the console error. The 100-repository profile correctly indicated pending history.
