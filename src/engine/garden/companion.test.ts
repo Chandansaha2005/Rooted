@@ -15,3 +15,39 @@ it('spawns between bridge rails and breathes without moving his feet', () => {
     disposeGroup(group);
   }
 });
+
+import {
+  paths,
+  companion,
+  ground,
+  onBridge,
+} from '../../three/garden/navigation.ts';
+it('crosses the deck, avoids obstacles and observes only the most recent selection', () => {
+  const nav = paths(411),
+    child = gardener(411),
+    guide = companion(child, nav);
+  const trees = [
+    { root: { x: 0, z: 0 }, h: 4, id: 1 },
+    { root: { x: 8, z: 8 }, h: 5, id: 2 },
+  ];
+  nav.rebuild(trees, []);
+  nav.obstacle(7, 8, 0.6);
+  expect(nav.safe(4, 4)).toBe(false);
+  expect(onBridge(5.05, 4)).toBe(true);
+  const eye = { x: 11, z: 13 };
+  const p = child.group.position;
+  guide.select(trees[0]);
+  for (let i = 0; i < 45; i++) guide.step(0.04, i * 0.04, eye, false);
+  guide.select(trees[1]);
+  let state = '';
+  for (let i = 0; i < 250; i++) {
+    state = guide.step(0.04, i * 0.04, eye, false);
+    expect(nav.safe(p.x, p.z)).toBe(true);
+    expect(p.y).toBeCloseTo(ground(411, p.x, p.z));
+  }
+  expect(state).toBe('observe');
+  expect(Math.hypot(p.x - 8, p.z - 8)).toBeLessThan(2);
+  guide.select();
+  expect(guide.step(0.04, 12, eye, false)).toBe('idle');
+  disposeGroup(child.group);
+});

@@ -220,6 +220,7 @@ export function understory(profile: number, col: number, row: number, edge: numb
   const meadow = blades.mesh(assets.grass, assets.wind);
   meadow.receiveShadow = true;
   const stones = rocks.mesh(assets.stone, assets.rock);
+  stones.name='stones';
   stones.castShadow = stones.receiveShadow = true;
   if (fungi.matrices.length) group.add(fungi.mesh(assets.mushroom, assets.rock));
   const blooms = flowers.mesh(assets.petals, assets.sway);

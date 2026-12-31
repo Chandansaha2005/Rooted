@@ -1,3 +1,4 @@
+import { companion,paths } from './navigation.ts';
 import { gardener } from './character.ts';
 import { wildlife, lighting, type Atmosphere } from '../../engine/garden/light.ts';
 import { fireflies, skyDome } from './sky.ts';
@@ -67,6 +68,8 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
   const child=useMemo(()=>gardener(profile),[profile]);
+  const nav=useMemo(()=>paths(profile),[profile]);
+  const guide=useMemo(()=>companion(child,nav),[child,nav]);
   useLayoutEffect(()=>{
     scene.add(child.group);
     return ()=>disposeGroup(child.group);
@@ -252,6 +255,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
       retirePatch(patch);
       cells.current.delete(key);
     }
+    nav.rebuild(plants,cells.current.values());
     life.relocate(center,cells.current);
     activeReveal.current = cue && reveal(plants,center,climate,budget,cue);
     const trees = activeReveal.current?.group ?? grove(plants,center,climate,budget);
@@ -384,9 +388,11 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
     if (activeReveal.current?.step()) updateDetail(controls.target);
     lightStep(dt);
-    pool.swim();
-    child.pose(climate.value);
     const creatures=wildlife[atmosphere];
+    pool.swim();
+    guide.select(current);
+    guide.step(reduced.matches?0:Math.min(dt,.1),climate.value,camera.position,goal.active,creatures.motes ? v(2,0,6) : v(2,0,3));
+
     motes.step(creatures.motes?sky.fireflies:0,reduced.matches);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value,creatures.flight);
     if (burst.current?.visible) {

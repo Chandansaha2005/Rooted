@@ -92,3 +92,5 @@ P7 supersedes dusk fireflies. Dawn and Day run birds and butterflies, Dusk also 
 ### P7 Gardener
 
 No GLB or rigged asset was supplied. The original character in character.ts batches colored forms per joint and uses a shared rough material. It exposes a root group and pose function for replacement. Its bridge spawn uses the planks’ height function. The rounded face has static features and animated head motion.
+
+Gardener travel uses a bounded half-unit search with sampled sight lines. It indexes trunks and loaded rocks by cell, blocks shore and rails, and samples the arch on the deck. A selection waits for camera arrival, chooses a side approach, slows and faces the tree. Changing IDs cancels the previous route. Reduced motion leaves the companion at rest. Distant travel accelerates beyond 24 units.
