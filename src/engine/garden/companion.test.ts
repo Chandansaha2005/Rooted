@@ -51,3 +51,22 @@ it('crosses the deck, avoids obstacles and observes only the most recent selecti
   expect(guide.step(0.04, 12, eye, false)).toBe('idle');
   disposeGroup(child.group);
 });
+
+import { contacts } from '../../three/garden/contacts.ts';
+import { Group, Matrix4 } from 'three';
+it('draws contacts only under visible characters and follows the sloped deck', () => {
+  const shadow = contacts(41),
+    group = new Group(),
+    child = gardener(41);
+  group.add(new Group(), new Group(), new Group());
+  shadow.step(child.group, group);
+  expect(shadow.mesh.count).toBe(4);
+  group.visible = false;
+  shadow.step(child.group, group);
+  expect(shadow.mesh.count).toBe(1);
+  const m = new Matrix4();
+  shadow.mesh.getMatrixAt(0, m);
+  expect(m.elements[13]).toBeCloseTo(child.group.position.y + 0.035);
+  shadow.dispose();
+  disposeGroup(child.group);
+});

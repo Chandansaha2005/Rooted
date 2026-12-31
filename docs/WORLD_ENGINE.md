@@ -96,3 +96,5 @@ No GLB or rigged asset was supplied. The original character in character.ts batc
 Gardener travel uses a bounded half-unit search with sampled sight lines. It indexes trunks and loaded rocks by cell, blocks shore and rails, and samples the arch on the deck. A selection waits for camera arrival, chooses a side approach, slows and faces the tree. Changing IDs cancels the previous route. Reduced motion leaves the companion at rest. Distant travel accelerates beyond 24 units.
 
 At Dusk one, two or three original articulated squirrels reuse the same meshes. They sample short paths with the Gardener clearance index, excluding the bridge. Foraging, alert poses, hiding and brief sprints alternate on seeded intervals. Outside Dusk the simulation stops. Cover is approximated by sinking into grass. They do not climb trees.
+
+P7 contact shading uses a single four-instance transparent mesh tilted to sampled terrain or deck normals. Hops shrink the contact and hidden animals skip it. Star and foam masks use ordered smoothstep bounds for portability.

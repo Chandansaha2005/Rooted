@@ -30,7 +30,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
         vec3 color=mix(vec3(.014,.31,.33),vec3(.20,.67,.53),edge);
         color=mix(color,skyColor,.12+.64*fresnel);
         color+=vec3(.82,.84,.72)*smoothstep(1.73,2.,a+b)*.42;
-        float foam=smoothstep(.82,.96,edge)*smoothstep(1.09,.97,edge);
+        float foam=smoothstep(.82,.96,edge)*(1.-smoothstep(.97,1.09,edge));
         color=mix(color,vec3(.82,.92,.9),foam*.24);
         gl_FragColor=vec4(color,.40+.42*fresnel-.22*edge);
         #include <tonemapping_fragment>

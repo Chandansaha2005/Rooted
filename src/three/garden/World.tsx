@@ -1,3 +1,4 @@
+import { contacts } from './contacts.ts';
 import { squirrels } from './squirrels.ts';
 import { companion,paths } from './navigation.ts';
 import { gardener } from './character.ts';
@@ -69,6 +70,8 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
   const child=useMemo(()=>gardener(profile),[profile]);
+  const shadows=useMemo(()=>contacts(profile),[profile]);
+  useLayoutEffect(()=>{scene.add(shadows.mesh);return shadows.dispose;},[scene,shadows]);
   const nav=useMemo(()=>paths(profile),[profile]);
   const guide=useMemo(()=>companion(child,nav),[child,nav]);
   const colony=useMemo(()=>squirrels(nav,budget),[nav,budget]);
@@ -399,6 +402,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     colony.step(creatures.squirrels,reduced.matches?0:Math.min(dt,.1),climate.value,child.group.position,reduced.matches);
     guide.select(current);
     guide.step(reduced.matches?0:Math.min(dt,.1),climate.value,camera.position,goal.active,creatures.squirrels?colony.nearest:creatures.motes ? v(2,0,6) : v(2,0,3));
+    shadows.step(child.group,colony.group);
 
     motes.step(creatures.motes?sky.fireflies:0,reduced.matches);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value,creatures.flight);

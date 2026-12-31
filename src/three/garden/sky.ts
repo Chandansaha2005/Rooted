@@ -63,7 +63,7 @@ export function skyDome(radius: number, clock: { value: number }) {
             vec2 offset = vec2(hash(cell + 7.1), hash(cell + 13.7)) - 0.5;
             float dist = length(f - offset * 0.55);
             float twinkle = 0.65 + 0.35 * sin(uTime * (1.2 + r * 3.0) + r * 91.0);
-            float star = smoothstep(0.11, 0.0, dist) * twinkle * smoothstep(0.04, 0.26, d.y);
+            float star = (1.0 - smoothstep(0.0, 0.11, dist)) * twinkle * smoothstep(0.04, 0.26, d.y);
             col += vec3(0.86, 0.93, 1.0) * star * uStars * 1.15;
           }
         }
