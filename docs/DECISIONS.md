@@ -67,3 +67,7 @@ Share only a validated public login or the explicit demo flag. Generate links fr
 ## P7 placement
 
 Keep v1 persisted coordinates, identity, ordering and the inner nine planting sites. For new outer slots, sample seeded offsets up to 2.8 units and reject candidates near paths, water, nearby roots or unfilled neighbor centers. This allows append-only expansion and a safe center fallback. No data migration.
+
+## P8 · Retain REST evidence
+
+GraphQL user.repositories with owner affiliation, public visibility, defaultBranchRef and Commit.history.totalCount could batch many branches per page. Its token requirement, nested query costs, null targets and history semantics require live parity checks against REST for roots, merges, forks, archives and empties. No authenticated session was available. Keep the tested REST last-page method until verified. Restrict server credentials to read-only public repositories.

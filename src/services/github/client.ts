@@ -25,6 +25,8 @@ export class GithubError extends Error {
 class EmptyRepository extends GithubError {}
 
 export class GithubClient {
+  private backend = import.meta.env.VITE_GITHUB_BACKEND === 'same-origin';
+  fallback = false;
   readonly budget = new Budget();
 
   get canEnrich() {
@@ -36,28 +38,38 @@ export class GithubClient {
     return new GithubError(this.budget.kind + ' GitHub limit reached. Retry after ' + time + '.', 429, true);
   }
 
-  async get(url: URL, signal: AbortSignal): Promise<Response> {
+  async get(url: URL, signal: AbortSignal, lookup?: {login:string; page?:string; id?:string}): Promise<Response> {
     if (this.budget.blocked) throw this.limitError();
     for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted();
       let response: Response;
       try {
-        response = await fetch(url, {
-          credentials: 'omit', cache: 'no-cache',
+        const endpoint = this.backend && lookup
+          ? '/api/github?' + new URLSearchParams(lookup) : url;
+        response = await fetch(endpoint, {
+          credentials: 'omit', cache: 'no-cache', redirect: 'error',
           signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
         });
       } catch {
         signal.throwIfAborted();
         throw new GithubError('Could not reach GitHub. Check your connection and try again.', 0);
       }
+      if (this.backend && response.headers.get('x-rooted-mode')==='direct') {
+        this.backend=false;
+        this.fallback=true;
+        continue;
+      }
+      const branch = response.headers.get('x-rooted-branch');
+      if (this.backend && lookup?.id && (response.ok || response.status===409) &&
+        branch !== encodeURIComponent(url.searchParams.get('sha')??'')) throw new GithubError('Branch changed. Refresh to try again.',409);
       if (await this.budget.observe(response) && !response.ok) throw this.limitError();
       if (response.ok) return response;
       if (response.status >= 500 && attempt === 0) {
         await new Promise(resolve => setTimeout(resolve, 750));
         continue;
       }
-      const body = await response.json().catch(() => null);
-      if (response.status === 409 && /^Git Repository is empty\.?$/i.test(body?.message)) {
+      const body = await response.json().catch(() => null) as {message?: string} | null;
+      if (response.status === 409 && /^Git Repository is empty\.?$/i.test(body?.message ?? '')) {
         throw new EmptyRepository('Empty repository', 409);
       }
       const message = response.status === 404 && /^\/users\/[^/]+$/.test(url.pathname) ? 'GitHub could not find this profile. Check the username.'
@@ -66,14 +78,14 @@ export class GithubClient {
     }
   }
 
-  async history(repo: Repository, signal: AbortSignal, onExtension?: () => void): Promise<Repository['commits']> {
+  async history(repo: Repository, signal: AbortSignal, onExtension?: () => void, page = '1'): Promise<Repository['commits']> {
     if (!repo.branch) return null;
     const url = new URL('/repositories/' + repo.id + '/commits', origin);
     url.searchParams.set('sha', repo.branch);
     url.searchParams.set('per_page', '1');
     let response: Response;
     try {
-      response = await this.get(url, signal);
+      response = await this.get(url, signal, {login:repo.fullName.split('/')[0],page,id:String(repo.id)});
     } catch (error) {
       if (error instanceof EmptyRepository) {
         return { tip: null, count: 0, checkedAt: new Date().toISOString() };

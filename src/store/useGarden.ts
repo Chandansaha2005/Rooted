@@ -129,7 +129,7 @@ export const useGarden = create<GardenState>((set, get) => ({
       signal.throwIfAborted();
       retry = result.continueAt ?? 0;
       let garden: GardenSnapshot = result.snapshot;
-      let warning = result.warning;
+      let warning = result.warning ?? (client.fallback ? 'Using public GitHub access. Lower request limits apply.' : undefined);
       let cached = false;
       try {
         const { selected, kept } = await saveGarden(garden, signal);

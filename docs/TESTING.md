@@ -105,3 +105,5 @@ Captured fetch calls with deterministic public-user fixtures, one default-branch
 | 1,000 | 51 / 51 | 51 / 51 / 51 |
 
 Manual passes include discovery. Automatic continuation reuses the recent inventory. Large profiles still pay per unverified branch. Never confuse a capped pass with complete history coverage. Mock quota headers for throttling tests.
+
+The P8 gateway fixture covers stripped fields, conditional 304, negative and inventory expiry, changed push time, worker throttling, denied queries, public visibility, missing and invalid credentials and two independent lookups. A cold single-repository garden cost three upstream calls and a second independent warm lookup cost zero. With direct mode both cold sessions cost three. Both builds were scanned for a synthetic secret and the server variable name. No real credential, Vercel CDN or live GraphQL quota was used.

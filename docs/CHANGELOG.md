@@ -130,3 +130,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P7 handover • GitHub, garden and settings Chromium suites passed. Live profile returned 32 repositories. See TESTING for before and after samples. Four recordings, audio rights, physical-device tests and deployment remain outstanding.
 
 - P8.1 · Based on 8874fcd with all five owner-cleared recordings. Warm 32-repository refresh fell from 34 to 2 calls. Added quota timers, checkpoints and cached-first switching. 83 tests, build, lint and Chromium connection regression passed.
+
+- P8.2 · Optional same-origin Node function and static fallback passed 90 tests, lint and both client builds. Synthetic credential scan passed. REST retained pending GraphQL parity. No live token configured.

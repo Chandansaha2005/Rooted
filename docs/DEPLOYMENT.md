@@ -32,3 +32,9 @@ Public web search results referencing Embarko documentation confirm the followin
 ### P7 audio gate
 
 Only `sounds/birds_env.mp3` is present at 9dd3eee (180.14 s stereo MP3, 44.1 kHz, 128 kbps). Vite imports this recording to a hashed /assets/birds_env-*.mp3 URL. Obtain the owner's distribution confirmation before publication. No license statement was found for this recording. The night cricket and three tree clips are missing. Match the supplied roles in audio.ts and verify their licenses and playback when delivered. No substitute recordings are shipped.
+
+## P8 optional authenticated deployment
+
+The static default needs no variables. On a compatible Vercel project select the work branch and repository root, Vite, Node 24, npm ci, npm run build and dist. Keep api/github.ts at the root outside dist. In Settings → Environment Variables add GITHUB_TOKEN as a sensitive server variable scoped to Production. Use a dedicated fine-grained GitHub token with Public repositories (read-only) only, no account permissions, private repository grants or write scopes. Set the non-secret build switch VITE_GITHUB_BACKEND=same-origin. Redeploy. Never prefix the credential with VITE_, put it in a URL, log it or save it in project files. Rotate through host settings. Do not grant secrets to untrusted previews.
+
+Test GET /api/github?login=octocat and /api/github?login=octocat&page=1 for filtered public JSON. Missing or rejected (401) credentials signal direct fallback. A 403 is not permission to retry with a different identity. For static-only builds leave the switch absent or set direct. Do not enable same-origin without the handler. Configure an edge rate limit before high traffic. CDN eligibility, IP forwarding and cache hits need testing on the deployed account. No external API origin is permitted by this build.

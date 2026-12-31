@@ -23,7 +23,7 @@ export async function synchronize(
 ): Promise<Result> {
   const login = username.parse(input);
   progress('Finding @' + login + '…');
-  const response = await client.get(new URL('/users/' + login, origin), signal);
+  const response = await client.get(new URL('/users/' + login, origin), signal, {login});
   const profile = readProfile(await response.json());
   const prior = await previous(profile.id);
   const comparable = prior?.complete && prior.profile.id === profile.id;
@@ -39,7 +39,8 @@ export async function synchronize(
       if (visited.has(url.href)) throw new Error('GitHub repeated a repository page.');
       visited.add(url.href);
       progress('Discovering repositories · ' + found.size + ' found');
-      const page = await client.get(url, signal);
+      const pageNumber = url.searchParams.get('page') ?? '1';
+      const page = await client.get(url, signal, {login:profile.login, page:pageNumber});
       const records: unknown = await page.json();
       if (!Array.isArray(records)) throw new Error('Unexpected repository list from GitHub.');
       for (const raw of records) {
@@ -58,10 +59,11 @@ export async function synchronize(
           repo.stale = old.stale || !repo.pushedAt || repo.pushedAt !== old.pushedAt ||
             age < 0 || age >= 3600000;
         }
+        repo.page = pageNumber;
         found.set(repo.id, repo);
       }
       url = relation(page, 'next');
-      if (url && !['/users/' + profile.login + '/repos', '/user/' + profile.id + '/repos'].includes(url.pathname)) {
+      if (url && !['/users/' + profile.login.toLowerCase() + '/repos', '/user/' + profile.id + '/repos'].includes(url.pathname.toLowerCase())) {
         throw new Error('Unexpected GitHub repository pagination link.');
       }
     }
@@ -115,7 +117,7 @@ export async function enrich(snapshot: Snapshot, client: GithubClient, progress:
     repo.attemptedAt = new Date().toISOString();
     try {
       let extendsTip = false;
-      const commits = await client.history(repo, signal, () => { extendsTip = true; });
+      const commits = await client.history(repo, signal, () => { extendsTip = true; }, repo.page);
       if (commits) {
         if (changes && repo.commits && !repo.archived &&
             (extendsTip || (repo.commits.count === 0 && commits.count > 0))) {

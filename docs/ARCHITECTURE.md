@@ -76,3 +76,9 @@ P7 uses two streaming media channels with Web Audio gain, shared within one gard
 ## P8 client reliability
 
 The serial queue skips verified evidence under one hour old only with matching branch and non-null unchanged push time. Automatic continuation reuses a complete inventory for 15 minutes. Explicit Refresh requests metadata again. Checkpoint every ten histories and on interruption. Reopen cached profiles first, then revalidate stale inventories. Abort signals own the online listener and retry timer. Primary limits follow reset, secondary limits honor Retry-After or back off from one to sixteen minutes. The last two observed requests are reserved for discovery.
+
+## P8 optional same-origin GitHub function
+
+GET /api/github accepts login, optional page and optional repository id with page. It builds fixed GitHub REST paths, rejects redirects, checks the public owner page for the default branch and returns schema-filtered fields, tip and parent SHAs and reconstructed pagination only. No raw errors, user URLs, caller authorization, arbitrary branches or private fields pass through. Use only a dedicated public-only credential. As with all public caches, visibility changes can take a cache interval to propagate.
+
+The Vercel CDN policy permits 30-minute profiles, 15-minute inventories and five-minute missing usernames with 60 seconds of stale-while-revalidate. A bounded 512-entry warm worker additionally stores history for one hour keyed by branch, ID and push time. It coalesces in-flight requests, conditionally revalidates with upstream ETags, and caps concurrency at four, requests at 120 per address and 600 total per minute per worker. Memory, quota state and counters are ephemeral. Edge rules should enforce deployment-wide limits. History skips CDN caching because an ID alone cannot invalidate on push. No third-party persistent database or cross-origin backend has been configured.
