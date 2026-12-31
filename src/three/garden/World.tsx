@@ -1,3 +1,4 @@
+import { squirrels } from './squirrels.ts';
 import { companion,paths } from './navigation.ts';
 import { gardener } from './character.ts';
 import { wildlife, lighting, type Atmosphere } from '../../engine/garden/light.ts';
@@ -70,6 +71,11 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
   const child=useMemo(()=>gardener(profile),[profile]);
   const nav=useMemo(()=>paths(profile),[profile]);
   const guide=useMemo(()=>companion(child,nav),[child,nav]);
+  const colony=useMemo(()=>squirrels(nav,budget),[nav,budget]);
+  useLayoutEffect(()=>{
+    scene.add(colony.group);
+    return ()=>disposeGroup(colony.group);
+  },[colony,scene]);
   useLayoutEffect(()=>{
     scene.add(child.group);
     return ()=>disposeGroup(child.group);
@@ -390,8 +396,9 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     lightStep(dt);
     const creatures=wildlife[atmosphere];
     pool.swim();
+    colony.step(creatures.squirrels,reduced.matches?0:Math.min(dt,.1),climate.value,child.group.position,reduced.matches);
     guide.select(current);
-    guide.step(reduced.matches?0:Math.min(dt,.1),climate.value,camera.position,goal.active,creatures.motes ? v(2,0,6) : v(2,0,3));
+    guide.step(reduced.matches?0:Math.min(dt,.1),climate.value,camera.position,goal.active,creatures.squirrels?colony.nearest:creatures.motes ? v(2,0,6) : v(2,0,3));
 
     motes.step(creatures.motes?sky.fireflies:0,reduced.matches);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value,creatures.flight);
