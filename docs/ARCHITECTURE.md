@@ -72,3 +72,7 @@ P5.1 recognizes a verified growth transition only when the previous nonempty tip
 The in-memory arboretum uses negative presentation IDs. It bypasses the client and persistent store. Never submit demo records to the sync service or represent them as measured GitHub history.
 
 P7 uses two streaming media channels with Web Audio gain, shared within one garden. A gesture unlocks audio. Visibility pauses both channels, garden exit releases them. Local `rooted.audio` stores enablement and volume. A 900 ms gate advances a three-slot cue sequence on selection and focused viewport gestures only. Missing recordings remain silent.
+
+## P8 client reliability
+
+The serial queue skips verified evidence under one hour old only with matching branch and non-null unchanged push time. Automatic continuation reuses a complete inventory for 15 minutes. Explicit Refresh requests metadata again. Checkpoint every ten histories and on interruption. Reopen cached profiles first, then revalidate stale inventories. Abort signals own the online listener and retry timer. Primary limits follow reset, secondary limits honor Retry-After or back off from one to sixteen minutes. The last two observed requests are reserved for discovery.

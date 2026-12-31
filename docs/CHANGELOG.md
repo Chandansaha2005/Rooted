@@ -128,3 +128,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P7 regression • Fixed a Three.js console error on Low by attaching only allocated firefly lights. Added error assertions across all three budgets. 80 tests, Oxlint and production build passed.
 
 - P7 handover • GitHub, garden and settings Chromium suites passed. Live profile returned 32 repositories. See TESTING for before and after samples. Four recordings, audio rights, physical-device tests and deployment remain outstanding.
+
+- P8.1 · Based on 8874fcd with all five owner-cleared recordings. Warm 32-repository refresh fell from 34 to 2 calls. Added quota timers, checkpoints and cached-first switching. 83 tests, build, lint and Chromium connection regression passed.

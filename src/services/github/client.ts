@@ -1,3 +1,4 @@
+import { Budget } from './budget.ts';
 import { z } from 'zod';
 import { sha, type Repository } from './model.ts';
 
@@ -23,29 +24,20 @@ export class GithubError extends Error {
 
 class EmptyRepository extends GithubError {}
 
-function retryTime(headers: Headers) {
-  const after = headers.get('retry-after');
-  const reset = headers.get('x-ratelimit-reset');
-  const wait = after && /^\d+$/.test(after) ? Date.now() + Number(after) * 1000 : Date.parse(after ?? '');
-  const until = headers.get('x-ratelimit-remaining') === '0' ? Number(reset) * 1000 : 0;
-  return Math.max(wait || 0, until, Date.now() + (after || until > Date.now() ? 1000 : 60000));
-}
-
 export class GithubClient {
-  private pausedUntil = 0;
-  private remaining = Infinity;
+  readonly budget = new Budget();
 
   get canEnrich() {
-    return Date.now() >= this.pausedUntil && this.remaining > 2;
+    return !this.budget.resume;
   }
 
   private limitError() {
-    const time = new Date(this.pausedUntil).toLocaleTimeString();
-    return new GithubError('GitHub request limit reached. Try again after ' + time + '.', 429, true);
+    const time = new Date(this.budget.until).toLocaleTimeString();
+    return new GithubError(this.budget.kind + ' GitHub limit reached. Retry after ' + time + '.', 429, true);
   }
 
   async get(url: URL, signal: AbortSignal): Promise<Response> {
-    if (Date.now() < this.pausedUntil) throw this.limitError();
+    if (this.budget.blocked) throw this.limitError();
     for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted();
       let response: Response;
@@ -58,14 +50,7 @@ export class GithubClient {
         signal.throwIfAborted();
         throw new GithubError('Could not reach GitHub. Check your connection and try again.', 0);
       }
-      const headers = response.headers;
-      const quota = headers.get('x-ratelimit-remaining');
-      if (quota !== null) this.remaining = Number(quota);
-      if (this.remaining === 0 || response.status === 429 ||
-          (response.status === 403 || response.status === 503) && headers.has('retry-after')) {
-        this.pausedUntil = retryTime(headers);
-        if (!response.ok) throw this.limitError();
-      }
+      if (await this.budget.observe(response) && !response.ok) throw this.limitError();
       if (response.ok) return response;
       if (response.status >= 500 && attempt === 0) {
         await new Promise(resolve => setTimeout(resolve, 750));
@@ -74,10 +59,6 @@ export class GithubClient {
       const body = await response.json().catch(() => null);
       if (response.status === 409 && /^Git Repository is empty\.?$/i.test(body?.message)) {
         throw new EmptyRepository('Empty repository', 409);
-      }
-      if (response.status === 403 && /rate limit|abuse detection/i.test(body?.message)) {
-        this.pausedUntil = retryTime(headers);
-        throw this.limitError();
       }
       const message = response.status === 404 && /^\/users\/[^/]+$/.test(url.pathname) ? 'GitHub could not find this profile. Check the username.'
         : 'GitHub could not complete the request (HTTP ' + response.status + '). Try again later.';

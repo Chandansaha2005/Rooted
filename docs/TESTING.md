@@ -91,3 +91,17 @@ P7 diagnostics builds include canvas data-guide (idle, travel or observe) and po
 | High | 85 → 108 | 864,724 → 880,912 |
 
 Baseline was 9dd3eee. Auto resolved to Medium. The comparison preceded the empty-light guard which leaves population counts unchanged. After that fix Low Dawn at 390 × 844 rendered 1, 32 and 100 fixture repositories in 38, 77 and 78 calls respectively without the console error. The 100-repository profile correctly indicated pending history.
+
+## P8 REST request audit
+
+Captured fetch calls with deterministic public-user fixtures, one default-branch root per repository, 100 records/page, no quota headers. Baseline 8874fcd fetched the same history again on every refresh. The 40-request ceiling applied per run, independent of prior runs.
+
+| Repositories | Baseline first / refresh | P8 first / second / third manual pass |
+|---|---|---|
+| 1 | 3 / 3 | 3 / 2 / 2 |
+| 9 | 11 / 11 | 11 / 2 / 2 |
+| 32 | 34 / 34 | 34 / 2 / 2 |
+| 100 | 42 / 42 | 42 / 42 / 22 |
+| 1,000 | 51 / 51 | 51 / 51 / 51 |
+
+Manual passes include discovery. Automatic continuation reuses the recent inventory. Large profiles still pay per unverified branch. Never confuse a capped pass with complete history coverage. Mock quota headers for throttling tests.
