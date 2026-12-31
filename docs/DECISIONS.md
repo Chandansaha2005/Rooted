@@ -63,3 +63,7 @@ Serialize writes within the current store and publish the resulting state only a
 ## P6 · Public sharing
 
 Share only a validated public login or the explicit demo flag. Generate links from a fresh URL without inheriting query data. Redraw synchronously for export so normal rendering does not require preserved drawing buffers. Authenticated inventories would require a separate public projection before sharing.
+
+## P7 placement
+
+Keep v1 persisted coordinates, identity, ordering and the inner nine planting sites. For new outer slots, sample seeded offsets up to 2.8 units and reject candidates near paths, water, nearby roots or unfilled neighbor centers. This allows append-only expansion and a safe center fallback. No data migration.

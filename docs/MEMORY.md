@@ -63,3 +63,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P7.4 selection waits for the camera then routes the child toward a validated trunk approach. A retargeting regression caught a bridge corner shortcut. Finer clearance sampling passed the 76-test suite.
 
 - Dusk adds one to three original squirrels. They stop outside Dusk and share navigation clearance. The seeded 21-second movement test passed across all tiers. 77 tests passed.
+
+- P7.5 preserves saved slots and the central nine, adding bounded offsets for new outer sites. 78 tests pass including deterministic growth to 1000 slots, path clearance and legacy coordinates.
