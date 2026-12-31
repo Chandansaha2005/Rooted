@@ -70,3 +70,5 @@ Defer authentication unless a secure server, callback hosting, permissions and r
 P5.1 recognizes a verified growth transition only when the previous nonempty tip is a direct parent of the new tip with a larger count, or a confirmed empty branch gains history. Unknown history, branch switches and deeper unverified ancestry reconcile silently. New listings and net star gains use the complete-list comparison. A transient reveal isolates at most four nearby trees for 1.45 seconds before rebatching. Milestones get a larger growth transition. No persisted event log is replayed on startup.
 
 The in-memory arboretum uses negative presentation IDs. It bypasses the client and persistent store. Never submit demo records to the sync service or represent them as measured GitHub history.
+
+P7 uses two streaming media channels with Web Audio gain, shared within one garden. A gesture unlocks audio. Visibility pauses both channels, garden exit releases them. Local `rooted.audio` stores enablement and volume. A 900 ms gate advances a three-slot cue sequence on selection and focused viewport gestures only. Missing recordings remain silent.

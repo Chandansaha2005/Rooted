@@ -307,3 +307,4 @@ button.paper:hover {
 .graphics h3 {margin:16px 0 8px;font-size:19px;letter-spacing:-.045em}
 .graphics .lighting {display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .garden .lighting button[aria-pressed] {min-height:44px;padding:8px;text-align:center;font-size:13px;border:1px solid #cad8bb}
+.setting-line {display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:15px;font-size:14px;font-weight:600}.graphics .setting-line input {flex:none;accent-color:#174e38;height:24px}

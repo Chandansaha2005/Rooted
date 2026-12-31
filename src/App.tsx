@@ -1,3 +1,4 @@
+import { audio, soundPrefs, tracks } from './engine/garden/audio.ts';
 import { lighting, savedLight, type Atmosphere } from './engine/garden/light.ts';
 import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -53,7 +54,7 @@ function Connection() {
   const [input, setInput] = useState('');
   return <form className="connect-form" onSubmit={event => {
     event.preventDefault();
-    if (!progress) void connect(input);
+    if (!progress) { audio.unlock(); void connect(input); }
   }}>
     {switching && garden && <button className="plain back" type="button" disabled={!!progress}
       onClick={() => switchProfile(false)}><ArrowLeft size={17}/> Back to @{garden.profile.login}</button>}
@@ -75,7 +76,7 @@ function Connection() {
     </button>
     {progress ? <button type="button" onClick={cancel} className="plain center">Cancel</button> :
       <small><LockKeyhole size={14}/> Public data only. No sign-in required.</small>}
-    {!progress && <button type="button" className="plain demo-link" onClick={useGarden.getState().preview}><Trees size={18}/> Explore a demo garden</button>}
+    {!progress && <button type="button" className="plain demo-link" onClick={()=>{audio.unlock();useGarden.getState().preview();}}><Trees size={18}/> Explore a demo garden</button>}
   </form>;
 }
 
@@ -188,6 +189,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   const [reset,setReset] = useState(0);
   const [light,setLight]=useState(savedLight);
   const [quality,setQuality] = useState(savedQuality);
+  const [sounds,setSounds]=useState(soundPrefs);
   const settings = useRef<HTMLDialogElement>(null);
   const [lost,setLost] = useState(false);
   const [attempt,retry] = useState(0);
@@ -200,6 +202,15 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   };
   const focus = (id:number) => { panel.current?.close(); select(id); setReset(n => n+1); };
   const repo = repositories.find(r => r.id === selected);
+  useEffect(()=>lost ? undefined : audio.enter(),[lost,attempt]);
+  useEffect(()=>audio.configure(light,sounds),[light,sounds,lost,attempt]);
+  useEffect(()=>audio.select(!!repo),[repo?.id]);
+  function changeSound(next:typeof sounds){
+    setSounds(next);
+    try{localStorage.setItem('rooted.audio',JSON.stringify(next));}catch{/* Session only */}
+    audio.configure(light,next);
+    if(next.enabled)audio.unlock();
+  }
   const status = !garden.complete || repositories.some(r => !r.commits || r.stale) ? ' · Incomplete' : '';
   const overview = () => { select(undefined); setReset(n => n+1); };
   useEffect(() => {
@@ -217,7 +228,7 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   </div>;
   return <main className="rooted garden">
     {lost ? fallback : <CanvasErrorBoundary key={attempt} fallback={fallback}>
-      <div className="viewport" aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
+      <div className="viewport" onWheel={audio.interact} onPointerDown={audio.interact} aria-label="3D garden. Drag to orbit, right-drag or use two fingers to pan, pinch or scroll to zoom.">
         <Suspense fallback={<p className="preparing" role="status">Growing your garden…</p>}>
           <World atmosphere={light} quality={quality} garden={garden} changes={changes} selected={repo?.id} reset={reset} select={select} cached={cached} failed={failed}/>
         </Suspense>
@@ -250,6 +261,9 @@ function Garden({garden}: {garden: GardenSnapshot}) {
               settings.current?.close();
             }}>{key}</button>)}
         </div>
+        <label className="setting-line">Garden sounds<input type="checkbox" checked={sounds.enabled} onChange={e=>changeSound({...sounds,enabled:e.target.checked})}/></label>
+        <label className="setting-line">Volume<input type="range" min="0" max="100" value={Math.round(sounds.volume*100)} onChange={e=>changeSound({...sounds,volume:Number(e.target.value)/100})}/></label>
+        {sounds.enabled && light==='Nighttime' && !tracks.night && <small>Night recording unavailable</small>}
       </dialog>
       <div className="world-status">
         <button className="paper" onClick={inspect}>

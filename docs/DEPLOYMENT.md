@@ -28,3 +28,7 @@ Public web search results referencing Embarko documentation confirm the followin
 4. **Claim / confirm retention.** Unclaimed Embarko preview deployments can auto-delete after 24 hours. Sign in and claim/confirm retention immediately after receiving the `*.embarko.app` URL so it remains live through judging (`9 January 2027`).
 5. **Challenge checklist (verify exact wording in portal):** live public `*.embarko.app` URL, `40s–3m` demo video, public social post with `#DeployWithEmbarko`, and final form submission matching registration details before **31 December 2026, 23:59 IST**.
 6. **After deployment:** update `og:image` in `index.html` to the full HTTPS `https://<app>.embarko.app/garden.jpg` URL if desired for social crawlers, verify `/?demo=1` and `/?garden=Chandansaha2005` on a phone and separate browser, and test native device sharing and Clipboard API under HTTPS.
+
+### P7 audio gate
+
+Only `sounds/birds_env.mp3` is present at 9dd3eee (180.14 s stereo MP3, 44.1 kHz, 128 kbps). Vite imports this recording to a hashed /assets/birds_env-*.mp3 URL. Obtain the owner's distribution confirmation before publication. No license statement was found for this recording. The night cricket and three tree clips are missing. Match the supplied roles in audio.ts and verify their licenses and playback when delivered. No substitute recordings are shipped.
