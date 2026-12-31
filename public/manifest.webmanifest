@@ -1,0 +1,10 @@
+{
+  "name": "ROOTED. — Every commit grows something",
+  "short_name": "ROOTED",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#F5F3E9",
+  "background_color": "#F5F3E9",
+  "icons": [{"src": "/rooted.svg", "sizes": "any", "type": "image/svg+xml"}]
+}

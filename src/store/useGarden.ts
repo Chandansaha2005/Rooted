@@ -63,7 +63,7 @@ export const useGarden = create<GardenState>((set, get) => ({
       if (!get().ready) {
         set({ garden, ready: true });
         if (garden && (Date.now()-Date.parse(garden.observedAt) >= 900000 || !garden.complete ||
-            garden.repositories.some(r=>r.branch && (!r.commits || r.stale)))) {
+            garden.repositories.some(r=>r.branch && (!r.commits || r.stale) && !r.attemptedAt))) {
           current = new AbortController();
           schedule(garden.profile.login, current.signal, Date.now());
         }

@@ -1,3 +1,4 @@
+import { useGarden } from './store/useGarden.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/inter/400.css';
@@ -18,3 +19,14 @@ createRoot(rootEl).render(
     <App />
   </StrictMode>,
 );
+
+// Keep the initial username screen light. Prime offline assets only after entering a garden.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const stop = useGarden.subscribe(({ garden }) => {
+    if (!garden) return;
+    stop();
+    void navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Storage may be restricted. IndexedDB and online rendering remain independent.
+    });
+  });
+}

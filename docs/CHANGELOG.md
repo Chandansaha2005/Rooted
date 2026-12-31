@@ -132,3 +132,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - P8.1 · Based on 8874fcd with all five owner-cleared recordings. Warm 32-repository refresh fell from 34 to 2 calls. Added quota timers, checkpoints and cached-first switching. 83 tests, build, lint and Chromium connection regression passed.
 
 - P8.2 · Optional same-origin Node function and static fallback passed 90 tests, lint and both client builds. Synthetic credential scan passed. REST retained pending GraphQL parity. No live token configured.
+
+- P9.1 · Initial JS reduced from about 1.4 MB to 458 kB. Local build, 90 unit tests, lint, typecheck and five Chromium suites passed including offline reload and the five cleared MP3s. Deployment paused by owner.

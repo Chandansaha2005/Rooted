@@ -107,3 +107,9 @@ Captured fetch calls with deterministic public-user fixtures, one default-branch
 Manual passes include discovery. Automatic continuation reuses the recent inventory. Large profiles still pay per unverified branch. Never confuse a capped pass with complete history coverage. Mock quota headers for throttling tests.
 
 The P8 gateway fixture covers stripped fields, conditional 304, negative and inventory expiry, changed push time, worker throttling, denied queries, public visibility, missing and invalid credentials and two independent lookups. A cold single-repository garden cost three upstream calls and a second independent warm lookup cost zero. With direct mode both cold sessions cost three. Both builds were scanned for a synthetic secret and the server variable name. No real credential, Vercel CDN or live GraphQL quota was used.
+
+## P9 local production checks
+
+Run tests/recovery_browser.py for a synthetic 429 and profile cancellation. Run tests/release_browser.py for media playback, time controls and offline demo. Set ROOTED_URL to a verified deployment origin ending in / for browser checks, and ROOTED_CAPTURES to an existing directory for captures. The synthetic GitHub cases intercept direct requests. Use the server fixtures for gateway mode.
+
+The local build loaded 32 public repositories for Chandansaha2005 with 34 HTTP 200 responses, refreshed with two, then reopened all 32 offline in Chromium. The timed mock completed only the missing count after Retry-After. All five recordings played in a Chromium demo session. Mobile Safari, OS integration, full audio loop boundaries and hosted behavior remain unverified.

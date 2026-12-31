@@ -71,3 +71,7 @@ Keep v1 persisted coordinates, identity, ordering and the inner nine planting si
 ## P8 · Retain REST evidence
 
 GraphQL user.repositories with owner affiliation, public visibility, defaultBranchRef and Commit.history.totalCount could batch many branches per page. Its token requirement, nested query costs, null targets and history semantics require live parity checks against REST for roots, merges, forks, archives and empties. No authenticated session was available. Keep the tested REST last-page method until verified. Restrict server credentials to read-only public repositories.
+
+## P9 · Offline and entry cost
+
+Defer Three.js and Fiber until the World import. Register a versioned same-origin worker after garden entry. Cache shell files only and use the network first for navigation. IndexedDB remains responsible for snapshots. Keep audio outside the worker to preserve range requests. Serve sw.js with revalidation. Ensure the installation finishes before testing offline reload.

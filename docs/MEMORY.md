@@ -1,6 +1,6 @@
-# ROOTED. — P7 handoff · 2026-12-31
+# ROOTED. — P9 release candidate · 2026-12-31
 
-Continue from verified `origin/work`. P7 builds on `9dd3eee`. Use [Testing](TESTING.md) for current measurements and [Deployment](DEPLOYMENT.md) for outstanding gates. Earlier phase notes below describe prior checkpoints. The owner will supply the four missing recordings later. Next verify cleared recordings on actual mobile browsers, including a full loop, focus cycling and time changes. No deployment or main merge.
+Continue from verified `origin/work`. P7 builds on `9dd3eee`. Use [Testing](TESTING.md) for current measurements and [Deployment](DEPLOYMENT.md) for outstanding gates. Earlier phase notes below describe prior checkpoints. All five recordings are present as of 8874fcd. The owner confirmed public distribution rights. The P8 direct client is the portable default. Only use the optional same-origin function on a supported host. Embarko access is blocked in this workspace. Verify portal requirements before uploading. No deployment or main merge.
 
 Work continues on `work` in Chandansaha2005/Rooted. Preserve PIVOT-01 `57f393c`, P1.6 `dfbbe65`, P2 `6c2c2d9` and the P4.1 checkpoint `ae34a3c`. Keep local checkpoints and push verified milestones to that branch without rewriting history.
 
@@ -83,3 +83,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P8.1 · Based on 8874fcd with all five owner-cleared recordings. Warm 32-repository refresh fell from 34 to 2 calls. Added quota timers, checkpoints and cached-first switching. 83 tests, build, lint and Chromium connection regression passed.
 
 - P8.2 · Optional same-origin Node function and static fallback passed 90 tests, lint and both client builds. Synthetic credential scan passed. REST retained pending GraphQL parity. No live token configured.
+
+- P9.1 · Initial JS reduced from about 1.4 MB to 458 kB. Local build, 90 unit tests, lint, typecheck and five Chromium suites passed including offline reload and the five cleared MP3s. Deployment paused by owner.

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,8 +68,27 @@ function localDevGaturFontPlugin(): Plugin {
   };
 }
 
+function offlineShell(): Plugin {
+  return {
+    name: 'rooted-offline',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      if (!options.dir) return;
+      const files = ['/', '/manifest.webmanifest', '/rooted.svg', ...Object.keys(bundle)
+        .filter(name => /\.(js|css|webp)$|-latin-\d+-normal-.*\.woff2$/.test(name))
+        .map(name => '/' + name)];
+      const worker = fs.readFileSync(path.join(__dirname, 'src/offline.js'), 'utf8');
+      const hash = createHash('sha256').update(worker);
+      for (const name of files) hash.update(fs.readFileSync(path.join(options.dir, name === '/' ? 'index.html' : name)));
+      fs.writeFileSync(path.join(options.dir, 'sw.js'), worker
+        .replace('__ROOTED_FILES__', JSON.stringify(files))
+        .replace('__ROOTED_VERSION__', JSON.stringify(hash.digest('hex').slice(0, 16))));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localDevGaturFontPlugin()],
+  plugins: [react(), tailwindcss(), localDevGaturFontPlugin(), offlineShell()],
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -76,9 +96,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/three') || id.includes('@react-three')) {
-            return 'three';
-          }
+          if (id.includes('node_modules/three/')) return 'three';
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
           if (
             id.includes('node_modules/dexie') ||
             id.includes('node_modules/zod') ||

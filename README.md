@@ -15,7 +15,9 @@ The last public snapshot and layout for each profile stay in this browser’s In
 
 Open **Garden settings** in the bottom dock for Auto, Low, Medium or High graphics, sound, volume and Live time. Choose Dawn, Day, Dusk or Night to hold that time until you turn Live time back on. Squirrels visit at Dusk and fireflies take over at Night. Focus a repository and watch the Gardener approach after the camera settles.
 
-Only birdsong is currently bundled. Add cleared recordings to `sounds/` as `night cricket.mp3`, `tree 1.mp3`, `tree 2.mp3` and `tree 3.mp3`, then rebuild. Confirm redistribution rights for all recordings before publication.
+All five owner-cleared MP3s are bundled. Birds play through Dusk and crickets at Night. Select a tree to hear a cue. A gesture may be required for sound. After opening a garden online and allowing the offline worker to finish, the last saved garden can reopen without a network connection. Audio may require connectivity.
+
+Public lookup works without a visitor login. The default static build shares the network’s public GitHub quota. A compatible server can use the [optional read-only backend](docs/DEPLOYMENT.md). Keep credentials out of the frontend.
 
 Enter in search focuses the exact or first matching name. Birds and butterflies move independently. System reduced motion pauses ambient animation and camera flights.
 
