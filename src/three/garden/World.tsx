@@ -95,16 +95,43 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     gl.domElement.addEventListener('rooted-capture',capture);
     return ()=>gl.domElement.removeEventListener('rooted-capture',capture);
   },[gl,scene,camera]);
+  const fill=useRef<T.HemisphereLight>(null);
+  const initial=useRef(sky).current;
+  const lightBlend=useRef({left:0,previous:atmosphere});
+  const color=useMemo(()=>new T.Color(),[]);
+  const direction=useMemo(()=>v(),[]);
   useLayoutEffect(()=>{
-    const sun=light.current!;
-    sun.position.copy(sun.target.position).add(v().fromArray(sky.position));
-    dome.update(atmosphere);
+    const blend=lightBlend.current;
+    blend.left=blend.previous!==atmosphere && !reduced.matches?1.6:0;
+    blend.previous=atmosphere;
+    invalidate();
+  },[atmosphere,reduced,invalidate]);
+
+  // Blend from current values so rapid overrides never jump back to an old preset.
+  function lightStep(dt:number){
+    const blend=lightBlend.current;
+    if(blend.left<0)return;
+    const f=blend.left>0?Math.min(1,dt/blend.left):1;
+    const sun=light.current!,hemi=fill.current!;
+    sun.position.lerp(direction.fromArray(sky.position).add(sun.target.position),f);
+    sun.color.lerp(color.set(sky.sun),f);
+    sun.intensity+=(sky.power-sun.intensity)*f;
+    hemi.color.lerp(color.set(sky.fill),f);
+    hemi.groundColor.lerp(color.set(sky.bounce),f);
+    hemi.intensity+=(sky.ambient-hemi.intensity)*f;
+    scene.fog?.color.lerp(color.set(sky.fog),f);
+    if(scene.background instanceof T.Color)scene.background.lerp(color.set(sky.sky),f);
+    gl.toneMappingExposure+=(sky.exposure-gl.toneMappingExposure)*f;
+    dome.update(atmosphere,f);
+    if(f===1 || Math.floor(blend.left*6)!==Math.floor((blend.left-dt)*6))gl.shadowMap.needsUpdate=true;
+    blend.left=f===1?-1:blend.left-dt;
+  }
+  useLayoutEffect(()=>{
+    lightBlend.current.left=Math.max(0,lightBlend.current.left);
     life.setCloudColor(sky.cloud);
     pool.setLanternGlow(sky.lanternGlow);
-    gl.toneMappingExposure=sky.exposure;
-    gl.shadowMap.needsUpdate=true;
     invalidate();
-  },[sky,atmosphere,dome,life,pool,gl,invalidate]);
+  },[sky,life,pool,dome,edge,invalidate]);
   const current = plants.find((p) => p.id === selected);
 
   useLayoutEffect(() => {
@@ -350,6 +377,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     const goal = flight.current;
     if (!reduced.matches) climate.value += Math.min(0.09, dt);
     if (activeReveal.current?.step()) updateDetail(controls.target);
+    lightStep(dt);
     pool.swim();
     motes.step(sky.fireflies);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
@@ -436,15 +464,15 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
 
   return (
     <>
-      <color attach="background" args={[sky.sky]} />
-      <fog attach="fog" args={[sky.fog, Math.max(24, edge), Math.max(83, edge * 3.1)]} />
-      <hemisphereLight args={[sky.fill,sky.bounce,sky.ambient]} />
+      <color attach="background" args={[initial.sky]} />
+      <fog attach="fog" args={[initial.fog, Math.max(24, edge), Math.max(83, edge * 3.1)]} />
+      <hemisphereLight ref={fill} args={[initial.fill,initial.bounce,initial.ambient]} />
       <directionalLight
         key={budget.shadows}
         ref={light}
         castShadow={budget.shadows > 0}
-        intensity={sky.power}
-        color={sky.sun}
+        intensity={initial.power}
+        color={initial.sun}
         shadow-mapSize-width={budget.shadows || 1}
         shadow-mapSize-height={budget.shadows || 1}
         shadow-radius={2.6} shadow-bias={-0.00022} shadow-normalBias={0.043}

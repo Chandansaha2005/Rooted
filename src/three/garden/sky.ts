@@ -77,13 +77,14 @@ export function skyDome(radius: number, clock: { value: number }) {
   const mesh = new T.Mesh(new T.SphereGeometry(radius, 32, 20), material);
   mesh.frustumCulled = false;
   mesh.renderOrder = -10;
-  function update(atmosphere: Atmosphere) {
+  const tone=new T.Color(), dir=new T.Vector3();
+  function update(atmosphere: Atmosphere,f:number) {
     const preset = lighting[atmosphere];
-    material.uniforms.uZenith.value.set(preset.zenith);
-    material.uniforms.uHorizon.value.set(preset.horizon);
-    material.uniforms.uGlow.value.set(preset.glow);
-    material.uniforms.uSunDir.value.fromArray(preset.position).normalize();
-    material.uniforms.uStars.value = preset.stars;
+    material.uniforms.uZenith.value.lerp(tone.set(preset.zenith),f);
+    material.uniforms.uHorizon.value.lerp(tone.set(preset.horizon),f);
+    material.uniforms.uGlow.value.lerp(tone.set(preset.glow),f);
+    material.uniforms.uSunDir.value.lerp(dir.fromArray(preset.position).normalize(),f).normalize();
+    material.uniforms.uStars.value += (preset.stars-material.uniforms.uStars.value)*f;
   }
   return { mesh, update };
 }

@@ -1,5 +1,5 @@
 import { audio, soundPrefs, tracks } from './engine/garden/audio.ts';
-import { lighting, savedLight, type Atmosphere } from './engine/garden/light.ts';
+import { lighting, labels, localLight, savedLight, type Atmosphere } from './engine/garden/light.ts';
 import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -187,7 +187,34 @@ function Garden({garden}: {garden: GardenSnapshot}) {
   const { progress, cached, warning, connect, cancel, changes } = useGarden();
   const [selected,select] = useState<number>();
   const [reset,setReset] = useState(0);
-  const [light,setLight]=useState(savedLight);
+  const [mode,setMode]=useState(savedLight);
+  const [now,setNow]=useState(()=>localLight());
+  const live=mode==='live';
+  const light=live?now:mode;
+  function setLight(key:Atmosphere|'live'){
+    if(key==='live')setNow(localLight());
+    setMode(key);
+    try{localStorage.setItem('rooted.light',key);}catch{/* Session only */}
+  }
+  useEffect(()=>{
+    if(!live)return;
+    function tick(){setNow(localLight());}
+    let timer:number;
+    function schedule(){
+      window.clearTimeout(timer);
+      if(document.hidden)return;
+      tick();
+      timer=window.setTimeout(schedule,60000-Date.now()%60000+25);
+    }
+    schedule();
+    document.addEventListener('visibilitychange',schedule);
+    window.addEventListener('pageshow',schedule);
+    return ()=>{
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange',schedule);
+      window.removeEventListener('pageshow',schedule);
+    };
+  },[live]);
   const [quality,setQuality] = useState(savedQuality);
   const [sounds,setSounds]=useState(soundPrefs);
   const settings = useRef<HTMLDialogElement>(null);
@@ -252,14 +279,14 @@ function Garden({garden}: {garden: GardenSnapshot}) {
             try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
             settings.current?.close();
           }}>{name}<small>{['Adapt to frame rate','Light foliage and contact shadows','Balanced detail','Dense foliage and fine shadows'][i]}</small></button>)}
-        <h3 className="font-display">Light</h3>
+        <label className="setting-line">Live time<input type="checkbox" checked={live} onChange={()=>setLight(live?light:'live')}/></label>
         <div className="lighting">
           {(Object.keys(lighting) as Atmosphere[]).map(key=>
             <button key={key} aria-pressed={key===light} onClick={()=>{
               setLight(key);
-              try {localStorage.setItem('rooted.light',key);} catch { /* Optional storage */ }
+
               settings.current?.close();
-            }}>{key}</button>)}
+            }}>{labels[key]}</button>)}
         </div>
         <label className="setting-line">Garden sounds<input type="checkbox" checked={sounds.enabled} onChange={e=>changeSound({...sounds,enabled:e.target.checked})}/></label>
         <label className="setting-line">Volume<input type="range" min="0" max="100" value={Math.round(sounds.volume*100)} onChange={e=>changeSound({...sounds,volume:Number(e.target.value)/100})}/></label>

@@ -73,10 +73,18 @@ export const lighting = {
   },
 };
 export type Atmosphere=keyof typeof lighting;
-export function savedLight():Atmosphere {
-  try {
+export const labels={Morning:'Dawn',Daytime:'Day','Golden hour':'Dusk',Nighttime:'Night'};
+export const ranges = [[300,'Morning'],[540,'Daytime'],[990,'Golden hour'],[1140,'Nighttime']] as const;
+export function localLight(date=new Date()):Atmosphere{
+  const minutes=date.getHours()*60+date.getMinutes();
+  let result:Atmosphere='Nighttime';
+  for(const [start,key] of ranges) if(minutes>=start)result=key;
+  return result;
+}
+export function savedLight():Atmosphere|'live'{
+  try{
     const key=localStorage.getItem('rooted.light');
-    if(key && Object.hasOwn(lighting,key)) return key as Atmosphere;
-  } catch { /* Optional storage */ }
-  return 'Golden hour';
+    if(key && Object.hasOwn(lighting,key))return key as Atmosphere;
+  }catch{/* Session only */}
+  return 'live';
 }

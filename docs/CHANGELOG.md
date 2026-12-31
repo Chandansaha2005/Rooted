@@ -104,3 +104,5 @@ Date / phase — actual change summary; changed files; verification results; kno
 - Verified `typecheck`, 68/68 unit tests, `oxlint@1.100.0` (47 files, 0 diagnostics), production build, font-leak audit, diagnostics gating, `github_browser.py`, `garden_browser.py`, live `Chandansaha2005` lookup (32 repos, 20 HTTP 200 calls), diagnostics workload metrics and responsive captures. Updated `TESTING.md`, `DEPLOYMENT.md`, `WORLD_ENGINE.md`, `DESIGN_SYSTEM.md`, `ROADMAP.md` and `MEMORY.md`.
 
 - P7.1 adds persistent sound and volume, gesture unlock, pause and cleanup. Chromium mobile emulation verified the looping bird stream, continuity and mute. Tree cycle tests pass. Night and tree recordings and license evidence remain outstanding.
+
+- P7.2 uses minute boundaries and visibility restore, persists overrides and interpolates sky, fog and sunlight in the existing canvas. Controlled boundary and legacy preference tests pass.
