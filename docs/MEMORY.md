@@ -73,3 +73,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P7 audio regression verifies one stream, delayed night switch using a mock, visibility and disposal. Empty taps no longer advance tree cues. The real night and interaction clips remain unavailable.
 
 - P7.8 throttles distant Low actors, reuses scratch vectors and adds development-only population and guide counters. TypeScript, lint, 80 tests and production build passed.
+
+- P7 regression • Fixed a Three.js console error on Low by attaching only allocated firefly lights. Added error assertions across all three budgets. 80 tests, Oxlint and production build passed.

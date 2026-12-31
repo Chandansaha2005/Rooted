@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { wildlife } from './light.ts';
 import { tiers } from './quality.ts';
 import { fireflies } from '../../three/garden/sky.ts';
@@ -19,7 +19,10 @@ it('bounds non-shadow lights and freezes inactive positions', () => {
     [tiers.Medium, 34, 2],
     [tiers.High, 54, 3],
   ] as const) {
+    const errors = vi.spyOn(console, 'error');
     const f = fireflies(41, tier, clock);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
     f.step(1, true);
     const pos = f.points.geometry.attributes.position;
     expect(pos.count).toBe(count);

@@ -135,7 +135,7 @@ export function fireflies(profile: number, budget: Budget, clock: { value: numbe
   points.frustumCulled = false;
   const lights=Array.from({length:budget.shadows>1000?3:budget.shadows?2:0},
     ()=>new T.PointLight('#efff78',0,1.48,2));
-  points.add(...lights);
+  for (const light of lights) points.add(light);
   let began=-1;
   function step(strength: number, reduced=false) {
     points.visible = strength > 0.02;
