@@ -88,3 +88,7 @@ Far repository trees use curved sprays baked from the same leaf silhouettes. The
 - Rolling alpine ridge bands replace steep spikes. Distant woodland combines broadleaf and soft-tiered cedar silhouettes with upward-biased normals. Meadow grass uses 4-blade fanned curved tufts per instance. Buttress roots seat deeper, Cherry Blossom petals are smaller/denser blush clusters, golden fruits are warm-gold tucked closer to branches, and Seed/Unknown buds omit `vertexColors` so instance colors render cleanly.
 
 P7 supersedes dusk fireflies. Dawn and Day run birds and butterflies, Dusk also permits squirrels, and Night pauses flight and runs 20/34/54 independently pulsing motes. Low uses additive sprites only. Medium and High add two and three non-shadow lights within 1.48 units of selected insects.
+
+### P7 Gardener
+
+No GLB or rigged asset was supplied. The original character in character.ts batches colored forms per joint and uses a shared rough material. It exposes a root group and pose function for replacement. Its bridge spawn uses the planks’ height function. The rounded face has static features and animated head motion.

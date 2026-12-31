@@ -1,3 +1,4 @@
+import { gardener } from './character.ts';
 import { wildlife, lighting, type Atmosphere } from '../../engine/garden/light.ts';
 import { fireflies, skyDome } from './sky.ts';
 import { pond } from './pond.ts';
@@ -65,6 +66,11 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
   const perf = useRef({ elapsed: 0, frames: 0, streak:0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
+  const child=useMemo(()=>gardener(profile),[profile]);
+  useLayoutEffect(()=>{
+    scene.add(child.group);
+    return ()=>disposeGroup(child.group);
+  },[child,scene]);
   const pool=useMemo(()=>pond(profile,budget,climate),[profile,budget,climate]);
   useLayoutEffect(()=>{
     scene.add(pool.group);
@@ -379,6 +385,7 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     if (activeReveal.current?.step()) updateDetail(controls.target);
     lightStep(dt);
     pool.swim();
+    child.pose(climate.value);
     const creatures=wildlife[atmosphere];
     motes.step(creatures.motes?sky.fireflies:0,reduced.matches);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value,creatures.flight);

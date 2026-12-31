@@ -57,3 +57,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P7.2 uses minute boundaries and visibility restore, persists overrides and interpolates sky, fog and sunlight in the existing canvas. Controlled boundary and legacy preference tests pass.
 
 - P7.3 coordinates flight and night-only motes with the local environment. Bounded light pools and inactive position tests passed alongside the 74-test suite.
+
+- P7.4 adds one original procedural child per profile with a backpack, animated breathing, head and paired joints. Safe bridge spawns and idle grounding verified. Navigation follows in the next checkpoint.

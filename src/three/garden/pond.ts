@@ -1,3 +1,4 @@
+import { deckHeight } from './character.ts';
 import * as T from 'three';
 import { elevation, pondLevel, shore } from '../../engine/garden/layout.ts';
 import type { Budget } from '../../engine/garden/quality.ts';
@@ -43,7 +44,7 @@ export function pond(profile:number,budget:Budget,clock:{value:number}) {
   surface.position.set(4,level,4);
   group.add(surface);
   const boards=new Instances();
-  const deck=(z:number)=>level+.36+.42*Math.cos((z-4)*.45);
+  const deck=(z:number)=>deckHeight(profile,z);
   function beam(x:number,z:number,y:number,w:number,h:number,d:number,color:string,angle=0) {
     boards.put(v(x,y,z),tint(color,.9+.1*Math.sin(23*z)),v(w,h,d),0,angle);
   }
