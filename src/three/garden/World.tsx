@@ -70,6 +70,7 @@ function Scene({ gesture, atmosphere, quality, garden, cached, changes, selected
   const perf = useRef({ elapsed: 0, frames: 0, streak:0 });
   const burst = useRef<T.Points<T.BufferGeometry, T.PointsMaterial> | null>(null);
   const burstStart = useRef(0);
+  const elapsedActors=useRef(0);
   const child=useMemo(()=>gardener(profile),[profile]);
   const shadows=useMemo(()=>contacts(profile),[profile]);
   useLayoutEffect(()=>{scene.add(shadows.mesh);return shadows.dispose;},[scene,shadows]);
@@ -404,10 +405,22 @@ function Scene({ gesture, atmosphere, quality, garden, cached, changes, selected
     lightStep(dt);
     const creatures=wildlife[atmosphere];
     pool.swim();
-    colony.step(creatures.squirrels,reduced.matches?0:Math.min(dt,.1),climate.value,child.group.position,reduced.matches);
     guide.select(current);
-    guide.step(reduced.matches?0:Math.min(dt,.1),climate.value,camera.position,goal.active,creatures.squirrels?colony.nearest:creatures.motes ? v(2,0,6) : v(2,0,3));
-    shadows.step(child.group,colony.group);
+    const far=camera.position.distanceToSquared(child.group.position)>32*32;
+    elapsedActors.current+=Math.min(dt,.1);
+    // Leave the hero full-rate when nearby. The off-axis companion and
+    // contact batch can advance at 20 Hz on Low during distant pans.
+    if(reduced.matches || budget.shadows || !far || elapsedActors.current>=.05){
+      const delta=reduced.matches?0:elapsedActors.current;
+      elapsedActors.current=0;
+      colony.step(creatures.squirrels,delta,climate.value,child.group.position,reduced.matches);
+      const interest=creatures.squirrels ? colony.nearest : direction.set(2,0,creatures.motes?6:3);
+      const state=guide.step(delta,climate.value,camera.position,goal.active,interest);
+      if(import.meta.env.DEV || import.meta.env.MODE==='diagnostics'){
+        if(gl.domElement.dataset.guide!==state) gl.domElement.dataset.guide=state;
+      }
+      shadows.step(child.group,colony.group);
+    }
 
     motes.step(creatures.motes?sky.fireflies:0,reduced.matches);
     life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value,creatures.flight);
@@ -482,6 +495,9 @@ function Scene({ gesture, atmosphere, quality, garden, cached, changes, selected
           fps: reduced.matches ? null : +fps.toFixed(1),
           frameMs: reduced.matches ? null : +(1000/fps).toFixed(2),
           quality: gl.domElement.dataset.quality,
+          atmosphere, flight:creatures.flight,
+          fireflies:creatures.motes?motes.points.geometry.attributes.position.count:0,
+          squirrels:creatures.squirrels?colony.group.children.length:0,
           calls: gl.info.render.calls,
           triangles: gl.info.render.triangles,
           geometries: gl.info.memory.geometries,

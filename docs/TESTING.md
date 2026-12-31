@@ -74,3 +74,5 @@ Use the development server or a local `npm run build -- --mode diagnostics` prev
 | Orchard32 (32 repos) | High | 90 | 1,021,464 | 39 | 13 | 1.0 |
 
 - **Unverified / owner-side:** Physical laptop (Intel i5-1135G7 / 8 GB RAM) and physical mobile GPU frame rates, sustained Auto tier promotion/demotion under motion, touch pinch/pan ergonomics, native OS share sheet, and the deployed public Embarko HTTPS URL.
+
+P7 diagnostics builds include canvas data-guide (idle, travel or observe) and population counters in data-render. Low limits companion updates to about 20 Hz beyond 32 world units. Run tests/environment_browser.py against preview with ROOTED_CAPTURES set to an external directory for responsive evidence.

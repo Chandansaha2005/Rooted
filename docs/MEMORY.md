@@ -71,3 +71,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P7.7 adds one slope-aware contact batch for all actors and fixes reversed GLSL smoothstep edges. All 79 tests pass including deck contact position and instance bounds.
 
 - P7 audio regression verifies one stream, delayed night switch using a mock, visibility and disposal. Empty taps no longer advance tree cues. The real night and interaction clips remain unavailable.
+
+- P7.8 throttles distant Low actors, reuses scratch vectors and adds development-only population and guide counters. TypeScript, lint, 80 tests and production build passed.

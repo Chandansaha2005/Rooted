@@ -90,6 +90,7 @@ export function squirrels(nav: Paths, budget: Budget) {
         age = 0,
         duration = 0,
         phase = random() * tau;
+      const candidate=v();
       const from = v(),
         to = v(),
         pos = model.position;
@@ -129,7 +130,7 @@ export function squirrels(nav: Paths, budget: Budget) {
           const alignment = turn(model, to, dt);
           if (alignment < 0.84) age = 0;
           const t = T.MathUtils.clamp((age - 0.097) / duration, 0, 1);
-          const next = v().lerpVectors(from, to, t * t * (3 - 2 * t));
+          const next = candidate.lerpVectors(from, to, t * t * (3 - 2 * t));
           if (
             !nav.clear(pos, next, false) ||
             Math.hypot(child.x - next.x, child.z - next.z) < 0.55
