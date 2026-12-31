@@ -3,7 +3,7 @@ import { lighting, labels, localLight, savedLight, type Atmosphere } from './eng
 import { Share } from './components/Share.tsx';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
+  Sparkles, Box, Layers, Boxes, Sunrise, Sun, Sunset, MoonStar, Settings2, Scan, Trees, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight,  CircleHelp, GitCommitHorizontal,
   GitFork, LoaderCircle, LockKeyhole, RefreshCw, Search, Star, X,
 } from 'lucide-react';
 import { useGarden } from './store/useGarden.ts';
@@ -271,22 +271,27 @@ function Garden({garden}: {garden: GardenSnapshot}) {
       </div>
       <dialog className="graphics" ref={settings} aria-label="Garden settings">
         <button className="plain dismiss" aria-label="Close settings" onClick={() => settings.current?.close()}><X size={20}/></button>
-        <h2 className="font-display">Graphics</h2>
-        <p>Adjust detail for this device.</p>
-        {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) =>
-          <button key={name} aria-pressed={quality===name} onClick={()=>{
-            setQuality(name);
-            try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
-            settings.current?.close();
-          }}>{name}<small>{['Adapt to frame rate','Light foliage and contact shadows','Balanced detail','Dense foliage and fine shadows'][i]}</small></button>)}
-        <label className="setting-line">Live time<input type="checkbox" checked={live} onChange={()=>setLight(live?light:'live')}/></label>
-        <div className="lighting">
-          {(Object.keys(lighting) as Atmosphere[]).map(key=>
-            <button key={key} aria-pressed={key===light} onClick={()=>{
-              setLight(key);
-
+        <h2 className="font-display">Garden settings</h2>
+        <h3>Graphics</h3>
+        <div className="choices">
+          {(['Auto','Low','Medium','High'] as Quality[]).map((name,i) => {
+            const Icon=[Sparkles,Box,Layers,Boxes][i];
+            return <button key={name} aria-pressed={quality===name} onClick={()=>{
+              setQuality(name);
+              try { localStorage.setItem('rooted.quality',name); } catch { /* session only */ }
               settings.current?.close();
-            }}>{labels[key]}</button>)}
+            }}><Icon size={21} aria-hidden/>{name}</button>;
+          })}
+        </div>
+        <label className="setting-line">Live time<input type="checkbox" checked={live} onChange={()=>setLight(live?light:'live')}/></label>
+        <div className="choices times">
+          {(Object.keys(lighting) as Atmosphere[]).map((key,i)=>{
+            const Icon=[Sunrise,Sun,Sunset,MoonStar][i];
+            return <button key={key} aria-pressed={key===light} onClick={()=>{
+              setLight(key);
+              settings.current?.close();
+            }}><Icon size={21} aria-hidden/>{labels[key]}</button>;
+          })}
         </div>
         <label className="setting-line">Garden sounds<input type="checkbox" checked={sounds.enabled} onChange={e=>changeSound({...sounds,enabled:e.target.checked})}/></label>
         <label className="setting-line">Volume<input type="range" min="0" max="100" value={Math.round(sounds.volume*100)} onChange={e=>changeSound({...sounds,volume:Number(e.target.value)/100})}/></label>
@@ -304,10 +309,10 @@ function Garden({garden}: {garden: GardenSnapshot}) {
         <button className="plain" onClick={inspect}>View profile <ArrowRight size={16}/></button>
       </div>}
       {repo ? <Focus repo={repo} garden={garden} close={overview}/> :
-      <nav className="garden-nav" aria-label="Garden controls">
+      <nav className="garden-nav paper" hidden={browsing} aria-label="Garden controls">
         <button className="paper round" aria-label="Graphics settings" onClick={() => settings.current?.showModal()}><Settings2 size={20}/></button>
         <button className="paper browse" onClick={inspect}><Search size={19}/> Find a tree <span>{repositories.length}</span></button>
-        <button className="paper round" onClick={overview} aria-label="Reset view" title="Reset view"><Scan size={21}/></button>
+        <button className="paper round" onClick={overview} aria-label="Reset view" title="Reframe"><Scan size={21}/></button>
         <Share login={profile.login} demo={profile.id<0} statusLabel={(cached ? 'Cached' : 'Live') + status + ' · ' + date(garden.observedAt)}/>
       </nav>}
       <dialog ref={panel} onClose={() => setBrowsing(false)} className="index" aria-label="Profile and repositories">

@@ -239,12 +239,6 @@ button.paper:hover {
     display: none;
   }
 }
-.garden .graphics button[aria-pressed] {
-  display:block; width:100%; min-height:55px; padding:10px 15px; text-align:left; border-radius:12px;
-}
-.graphics small {display:block; font-size:12px; font-weight:400}
-.graphics [aria-pressed=true] {background:#174e38; color:white}
-.graphics [aria-pressed=false]:hover {background:#e8efd9}
 @media (max-width:360px) { .garden-nav {gap:5px} .garden .browse {padding:0 11px} }
 
 .rooted .demo-link {margin:8px auto 0}
@@ -304,7 +298,74 @@ button.paper:hover {
  .garden .browse {gap:5px;padding:0 10px;height:46px;font-size:13px}
  .garden .browse span {margin:0;padding:3px 6px}
 }
-.graphics h3 {margin:16px 0 8px;font-size:19px;letter-spacing:-.045em}
-.graphics .lighting {display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.garden .lighting button[aria-pressed] {min-height:44px;padding:8px;text-align:center;font-size:13px;border:1px solid #cad8bb}
-.setting-line {display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:15px;font-size:14px;font-weight:600}.graphics .setting-line input {flex:none;accent-color:#174e38;height:24px}
+
+.garden-nav.paper {
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  margin: auto;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 40px;
+  pointer-events: auto;
+}
+.garden-nav[hidden] {display:none}
+.garden-nav .paper {box-shadow:none;background:transparent;width:46px;height:46px}
+.garden-nav .paper:hover {background:#edefdf}
+.garden-nav .browse.paper {
+  background:#174e38;color:#fffef5;width:auto;
+  padding-inline:16px 11px;margin-inline:2px;gap:7px;
+}
+.garden-nav .browse:hover {background:#103a2b}
+.garden-nav .browse span {margin:0;font-size:12px;background:#fffeee26;color:inherit;font-variant-numeric:tabular-nums}
+.garden-nav > button:last-of-type::before {content:'';position:absolute;width:1px;height:19px;background:#173e2926;transform:translateX(-24px)}
+.garden dialog.graphics {
+  width:min(384px,96vw);padding:25px 22px 18px;
+  margin:auto auto calc(var(--bottom) + 68px) var(--inset);
+  max-height:calc(100dvh - var(--top) - var(--bottom) - 74px);
+  color:#163d2c;border-radius:26px;
+}
+.garden dialog.graphics::backdrop {background:#0c2c2133}
+.graphics h2 {font-size:21px;padding-right:22px}
+.graphics h3,.setting-line {font-size:14px;font-weight:650}
+.graphics h3 {margin:18px 0 10px}
+.graphics .choices {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-bottom:14px;border-bottom:1px solid #224f351c}
+.graphics .choices button {
+  min-height:68px;font-size:12px;display:flex;align-items:center;justify-content:center;
+  gap:6px;flex-direction:column;border-radius:16px;background:#eceee1;
+}
+.graphics .times button:nth-child(1) svg {color:#a55129}
+.graphics .times button:nth-child(2) svg {color:#976707}
+.graphics .times button:nth-child(3) svg {color:#a34031}
+.graphics .times button:nth-child(4) svg {color:#575496}
+.graphics .choices button[aria-pressed=true] {color:#fffef5;background:#174e38}
+.graphics .choices button[aria-pressed=true] svg {color:#ffe3a1}
+.setting-line {display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:14px;cursor:pointer}
+.graphics .setting-line input {flex:none;accent-color:#174e38;height:28px;cursor:pointer}
+.graphics .setting-line input[type=checkbox] {
+  appearance:none;background:#bcc4b6;width:47px;border-radius:30px;padding:3px;
+}
+.graphics .setting-line input[type=checkbox]::before {
+  content:'';display:block;width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 1px 3px #17271833;
+}
+.graphics .setting-line input:checked {background:#174e38}
+.graphics .setting-line input:checked::before {transform:translateX(19px)}
+.graphics .setting-line input[type=range] {width:64%;height:44px}
+.graphics .setting-line input:focus-visible {outline:3px solid #156dff;outline-offset:3px}
+.graphics .setting-line:last-of-type {min-height:44px;font-weight:500;font-size:13px}
+.graphics small {display:block;color:#59674e;font-size:12px}
+.garden-head:has(.round) {right:auto;gap:0;max-width:calc(100vw - 2 * var(--inset));border-radius:28px;background:#fffef5;box-shadow:0 3px 18px #182f2529}
+.garden-head:has(.round) button {box-shadow:none}
+.garden-head .round {width:44px;height:44px;margin-right:3px}
+.garden-head:has(.round) .identity {padding-right:5px}
+@media(max-width:600px),(max-height:560px) {
+ .garden dialog.graphics {
+   margin:auto auto 0;width:min(100vw,440px);max-width:none;max-height:calc(100dvh - var(--top));
+   padding:24px 18px max(18px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;
+ }
+ .garden:has(.graphics[open]) .garden-nav {visibility:hidden}
+}
+@media(max-width:375px){
+ .garden-nav .paper {width:44px;height:44px}
+ .garden-nav .browse.paper {padding-inline:9px;gap:5px;font-size:13px}
+ .garden-nav .browse span {padding-inline:5px}
+}

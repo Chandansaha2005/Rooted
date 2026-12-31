@@ -65,3 +65,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - Dusk adds one to three original squirrels. They stop outside Dusk and share navigation clearance. The seeded 21-second movement test passed across all tiers. 77 tests passed.
 
 - P7.5 preserves saved slots and the central nine, adding bounded offsets for new outer sites. 78 tests pass including deterministic growth to 1000 slots, path clearance and legacy coordinates.
+
+- P7.6 unifies controls, groups refresh with profile and stacks narrow PNG captions. Chromium passed 360, 390, 430, 768 and 1440 width checks, preference persistence, demo isolation and export.
