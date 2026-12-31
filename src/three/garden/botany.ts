@@ -67,7 +67,7 @@ export const habits: Record<Species, Habit> = {
     tier: 0.32,
   },
   HTML: {
-    palette: ['#d15480', '#ffaec2', '#fff4ea'],
+    palette: ['#c8527b', '#ff9fba', '#fff5f3'],
     spread: 1.04,
     height: 0.87,
     girth: 1.03,
@@ -245,9 +245,9 @@ export function foliageMap() {
         for (let k=0;k<5;k++) {
           ctx.rotate(tau/5);
           const petal=ctx.createRadialGradient(0,0,.02,0,0,.5);
-          petal.addColorStop(0,'#ae4158');
-          petal.addColorStop(.53,'#ffe9e0');
-          petal.addColorStop(1,'#ffffff');
+          petal.addColorStop(0,'#c94d74');
+          petal.addColorStop(.52,'#ffdce7');
+          petal.addColorStop(1,'#fff9fb');
           ctx.fillStyle=petal;
           ctx.beginPath();
           ctx.moveTo(0,0);
@@ -360,18 +360,18 @@ export function growTree(
       .clone()
       .add(polar(angle, form.lean * h * Math.sin(t * 5) * t, h * t))
       .add(polar(angle + 1.57, 0.046 * h * Math.sin(t * 9), 0));
-  const spine = [trunk(0).add(v(0, -0.15, 0)), trunk(0.2), trunk(0.39), trunk(0.61), trunk(0.83)];
+  const spine = [trunk(0).add(v(0, -0.34, 0)), trunk(0.2), trunk(0.39), trunk(0.61), trunk(0.83)];
   limb(wood, spine, radius, bark, true);
   for (let i = 0; i < stage + 2; i++) {
     const a = angle + i * 2.4;
     limb(
       wood,
       [
-        trunk(0.11),
-        root.clone().add(polar(a, radius * 1.55, 0.12)),
-        root.clone().add(polar(a, radius * 3.8, -0.14)),
+        trunk(0.08),
+        root.clone().add(polar(a, radius * 1.4, 0.02)),
+        root.clone().add(polar(a, radius * 2.85, -0.26)),
       ],
-      radius * 0.56,
+      radius * 0.54,
       bark,
     );
   }
@@ -393,7 +393,7 @@ export function growTree(
     const rand = createSeededRandom(seed + 1721 * (index + 1));
     const size = (0.24 + width * 0.245) * scale;
     const vertical = kind === 'CSS' ? 1.45 : kind === 'Java' ? 0.46 : 0.68;
-    const density = detail * (kind === 'Python' || kind === 'TypeScript' ? 1.35 : 1) * (dormant ? 0.73 : 1);
+    const density = detail * (kind === 'Python' || kind === 'TypeScript' ? 1.35 : kind === 'HTML' ? 1.24 : 1) * (dormant ? 0.73 : 1);
     const light = 0.75 + 0.33 * rand();
     const count = Math.floor((22 + stage * 6) * density);
     for (let i = 0; i < count; i++) {
@@ -406,7 +406,7 @@ export function growTree(
         value < 0.5
           ? palette[0].clone().lerp(palette[1], value * 2)
           : palette[1].clone().lerp(palette[2], value * 2 - 1);
-      const length = size * (0.38 + 0.39 * rand()) * (detail < 1 ? 1.16 : 1);
+      const length = size * (0.38 + 0.39 * rand()) * (detail < 1 ? 1.16 : 1) * (kind === 'HTML' ? 0.72 : 1);
       const tilt = kind === 'CSS' ? rand() * 0.48 : 1.1 - 0.66 * y + 0.64 * rand();
       leaves.put(
         pivot,
@@ -435,7 +435,7 @@ export function growTree(
         }
       }
     }
-    sockets.push({ anchor: center, at: center.clone().add(polar(a, size * 0.79, -size * 0.66)) });
+    sockets.push({ anchor: center, at: center.clone().add(polar(a, size * 0.64, -size * 0.42)) });
   };
 
   cluster(trunk(0.83), angle, 0, 1.04);
@@ -476,8 +476,8 @@ export function growTree(
     const bend = at.clone().lerp(anchor, 0.22);
     bend.y += 0.1;
     limb(wood, [anchor, bend, at], 0.018, bark);
-    const r = 0.085 + 0.102 * m;
-    fruit.put(at, tint('#ffb007'), v(r, r * 1.08, r));
+    const r = 0.068 + 0.072 * m;
+    fruit.put(at, tint('#ffca28'), v(r, r * 1.05, r));
   }
 }
 

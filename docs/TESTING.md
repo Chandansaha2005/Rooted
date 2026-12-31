@@ -53,3 +53,41 @@ The P1.6 working copy used `npm run typecheck`, `npm test`, `npm run build` and 
 ### P6 workload capture
 
 Use the development server or a local `npm run build -- --mode diagnostics` preview. Inspect `document.querySelector('canvas').dataset.render` after two seconds for quality, FPS, mean frame milliseconds, calls, triangles, DPR and resource counts. Demand rendering reports null frame timing. Run the normal production build again before packaging. Auto requires four consecutive fast windows before promoting a tier.
+
+## Final handover verification · 2026-12-31 (`0c83cf3`, local Chrome 159 SwiftShader)
+
+- **Static checks:** `npm run typecheck` passed; `npm test` passed (`5` files, `68/68` tests); `npx --yes oxlint@1.100.0 -f json src vite.config.ts vitest.config.ts` reported `0` diagnostics across `47` files (`96` rules); `npm run build` succeeded (`three` chunk `947.11 kB` min / `248.46 kB` gzip, `World` `45.88 kB` min, `index` `248.36 kB` min, `data` `192.25 kB` min, `ginkgo.webp` `439.02 kB`). `dist/` contains zero `Gatur-Black` or `__local-fonts` strings. Diagnostics gating confirmed `dataset.render` appears once in `--mode diagnostics` and zero times in production `dist/`.
+- **Browser regression:** `tests/github_browser.py` (disabled WebGL) and `tests/garden_browser.py` (SwiftShader WebGL, reduced motion, `800×500`) both passed after fixing `camera.updateMatrixWorld()` on reduced-motion camera snaps. Coverage includes adjacent tree picking, share URL (`/?garden=Orchard`), orbit/pan/zoom, Enter search, refresh, reload Cached, Low DPR at `1,000` repositories, empty inventory, WebGL context loss and Retry 3D.
+- **Demo, sharing & export:** Confirmed `0` calls to `api.github.com` in Demo mode, `?demo=1` link inside Share dialog, and exported `ROOTED-Demo.png` (`1,835,457` bytes) showing the rendered Golden hour garden, `Demo · Simulated activity` label and tagline. Native OS sharing (`navigator.share`) remains **unverified** (requires a supported physical device in HTTPS).
+- **Live public GitHub check:** `/?garden=Chandansaha2005` resolved live over HTTPS after quota reset (`20` HTTP `200` responses, `32` public repositories discovered, labeled `Live · Incomplete` with quota conservation warning; reload displayed `Cached · Incomplete` with all `32` plants retained).
+- **Visual & responsive captures:** Inspected desktop (`1440×900`, `1280×800`), short landscape (`740×360`), mobile (`390×844`, `360×800`, both with zero horizontal overflow), focus panel, side/bottom sheets, pond/bridge close-up, all four lighting presets, Low/High quality, fixtures (`1`, `9`, `32`, `100` repos) and live `Chandansaha2005`.
+- **Console observation:** Zero page errors. One upstream warning in R3F (`THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.`).
+- **Diagnostics workload (`1280×800`, reduced motion / demand rendering, software SwiftShader — NOT physical FPS benchmarks):**
+
+| Fixture | Quality | Calls | Triangles | Geometries | Textures | DPR |
+|---|---|---:|---:|---:|---:|---:|
+| Demo (9 repos) | Low | 64 | 266,935 | 41 | 12 | 0.85 |
+| Demo (9 repos) | Medium | 82 | 622,311 | 38 | 11 | 1.0 |
+| Demo (9 repos) | High | 85 | 864,724 | 38 | 13 | 1.0 |
+| Orchard32 (32 repos) | Low | 79 | 237,360 | 52 | 10 | 0.85 |
+| Orchard32 (32 repos) | Medium | 105 | 577,263 | 55 | 12 | 1.0 |
+| Orchard32 (32 repos) | High | 90 | 1,021,464 | 39 | 13 | 1.0 |
+
+- **Unverified / owner-side:** Physical laptop (Intel i5-1135G7 / 8 GB RAM) and physical mobile GPU frame rates, sustained Auto tier promotion/demotion under motion, touch pinch/pan ergonomics, native OS share sheet, and the deployed public Embarko HTTPS URL.
+
+P7 diagnostics builds include canvas data-guide (idle, travel or observe) and population counters in data-render. Low limits companion updates to about 20 Hz beyond 32 world units. Run tests/environment_browser.py against preview with ROOTED_CAPTURES set to an external directory for responsive evidence.
+
+## P7 regression · 2026-12-31
+
+- TypeScript, 80 Vitest tests, standalone Oxlint (96 rules) and production build passed. The 947 kB minified Three.js chunk still triggers the size warning.
+- With production preview on port 4173 run `python tests/github_browser.py`, `python tests/garden_browser.py` and `python tests/environment_browser.py` with Chromium and Playwright. All passed, including disabled WebGL, offline persistence, selection, share links, context recovery, 1,000 repositories, demo isolation, settings at 360/390/430/768/1440 and PNG export. Set ROOTED_CAPTURES to save UI screenshots.
+- Separate Chromium checks resolved 32 public repositories for Chandansaha2005 (34 HTTP 200 responses), saw the Gardener travel to Sunroom, observe and resume idle on Escape, and confirmed birdsong playback, loop flag, daytime continuity and mute. The night transition and cue sequence use tests with mocks. A full loop seam, physical speakers, Safari, native share and device frame rates are unverified.
+- For comparison build in diagnostics mode and read canvas data-render after settling on the default nine-tree demo at Dusk, 1280 × 800, Chromium SwiftShader, reduced motion. These are frame workload samples. The moving Low focus run sampled 0.9 fps under software rendering with concurrent tests. Do not extrapolate that sample to device performance.
+
+| Quality | Calls before → P7 | Triangles before → P7 |
+|---|---:|---:|
+| Low | 64 → 77 | 239,532 → 249,396 |
+| Medium and Auto | 82 → 100 | 622,311 → 635,337 |
+| High | 85 → 108 | 864,724 → 880,912 |
+
+Baseline was 9dd3eee. Auto resolved to Medium. The comparison preceded the empty-light guard which leaves population counts unchanged. After that fix Low Dawn at 390 × 844 rendered 1, 32 and 100 fixture repositories in 38, 77 and 78 calls respectively without the console error. The 100-repository profile correctly indicated pending history.

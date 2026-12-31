@@ -17,3 +17,18 @@ At the repository root use Node 22.14+ and `npm ci`, then `npm run build`. Serve
 Embarko challenge, rules and guide requests returned proxy 403 on 30 December. Hosting support, backend secret storage, OAuth callbacks, webhook verification, dates and submission constraints require account-side confirmation. Do not deploy a GitHub App key to static hosting. Use the public lookup. If the host supports private repository import, select work and the verified revision. Otherwise use a static dist upload only if supported. Keep the repository private.
 
 Shared routes use /?garden=LOGIN or /?demo=1. No route rewrite is needed at the domain root. A public link performs a validated lookup and can fall back to that login’s cache. PNG export draws only the current scene and a branded caption. Test native share and clipboard in a secure context. The link field supports manual copy.
+
+## Embarko deployment findings · 2026-12-31
+
+Public web search results referencing Embarko documentation confirm the following workflow (still verify directly in the logged-in Embarko portal because automated proxy fetches of the three Embarko URLs previously returned HTTP 403):
+
+1. **Upload source project, NOT `dist/`.** For Vite + React SPAs, Embarko expects the repository root containing `package.json`, `index.html`, `src/`, `public/`, `vite.config.ts`, `tsconfig*.json` and `package-lock.json`. Embarko installs dependencies, runs `npm run build`, and serves the built website.
+2. **Exclude local & proprietary folders.** Never include `font/` (proprietary `GATUR Black` font files), `node_modules/`, `dist/`, `.git/`, or `.env*` in the deployment bundle. Production builds cleanly bundle SIL OFL `Archivo Black` and `Inter` with zero `Gatur-Black` references.
+3. **No secrets or environment variables required.** Public lookup runs purely in the browser against `https://api.github.com`. Do not add tokens or GitHub App keys.
+4. **Claim / confirm retention.** Unclaimed Embarko preview deployments can auto-delete after 24 hours. Sign in and claim/confirm retention immediately after receiving the `*.embarko.app` URL so it remains live through judging (`9 January 2027`).
+5. **Challenge checklist (verify exact wording in portal):** live public `*.embarko.app` URL, `40s–3m` demo video, public social post with `#DeployWithEmbarko`, and final form submission matching registration details before **31 December 2026, 23:59 IST**.
+6. **After deployment:** update `og:image` in `index.html` to the full HTTPS `https://<app>.embarko.app/garden.jpg` URL if desired for social crawlers, verify `/?demo=1` and `/?garden=Chandansaha2005` on a phone and separate browser, and test native device sharing and Clipboard API under HTTPS.
+
+### P7 audio gate
+
+Only `sounds/birds_env.mp3` is present at 9dd3eee (180.14 s stereo MP3, 44.1 kHz, 128 kbps). Vite imports this recording to a hashed /assets/birds_env-*.mp3 URL. Obtain the owner's distribution confirmation before publication. No license statement was found for this recording. The night cricket and three tree clips are missing. Match the supplied roles in audio.ts and verify their licenses and playback when delivered. No substitute recordings are shipped.

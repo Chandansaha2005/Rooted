@@ -13,7 +13,11 @@ Enter a public GitHub username such as `octocat` and choose **Find repositories*
 
 The last public snapshot and layout for each profile stay in this browser’s IndexedDB. GitHub quotas may require multiple refreshes. An unknown count shows a closed silver bud. Only confirmed empty repositories get a seed.
 
-Use the sliders beside **Find a tree** to choose Auto, Low, Medium or High. Enter in search focuses the exact or first matching name. Birds and butterflies move independently. System reduced motion pauses ambient animation and camera flights.
+Open **Garden settings** in the bottom dock for Auto, Low, Medium or High graphics, sound, volume and Live time. Choose Dawn, Day, Dusk or Night to hold that time until you turn Live time back on. Squirrels visit at Dusk and fireflies take over at Night. Focus a repository and watch the Gardener approach after the camera settles.
+
+Only birdsong is currently bundled. Add cleared recordings to `sounds/` as `night cricket.mp3`, `tree 1.mp3`, `tree 2.mp3` and `tree 3.mp3`, then rebuild. Confirm redistribution rights for all recordings before publication.
+
+Enter in search focuses the exact or first matching name. Birds and butterflies move independently. System reduced motion pauses ambient animation and camera flights.
 
 ## Local setup
 

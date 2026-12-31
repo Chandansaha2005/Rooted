@@ -75,15 +75,19 @@ export function grove(plants: Planted[], center: T.Vector3, clock: { value: numb
       group.add(trees.mesh(geometry.wood,simple),trees.mesh(geometry.leaves,sprays));
     }
   }
-  if (buds.matrices.length) group.add(buds.mesh(new T.IcosahedronGeometry(1, 1), simple));
+  if (buds.matrices.length) {
+    // IcosahedronGeometry has no vertex color attribute; use instanceColor directly.
+    const budMaterial = new T.MeshStandardMaterial({ roughness: 0.56, metalness: 0.1 });
+    group.add(buds.mesh(new T.IcosahedronGeometry(1, 1), budMaterial));
+  }
   if (fruits.matrices.length) {
     const apples = fruits.mesh(
       new T.IcosahedronGeometry(1, 1),
       new T.MeshStandardMaterial({
-        emissive: '#ff9212',
-        emissiveIntensity: .32,
-        roughness: .22,
-        metalness: .34,
+        emissive: '#d69008',
+        emissiveIntensity: .28,
+        roughness: .18,
+        metalness: .48,
       }),
     );
     apples.name = 'fruit';

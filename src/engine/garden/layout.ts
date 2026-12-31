@@ -31,7 +31,7 @@ function hill(x: number, z: number, profile: number) {
 
 // Square rings with the trail running between two columns. The append order is
 // part of layout v1. Vacant historical slots stay reserved for returning IDs.
-function position(index: number, profile: number) {
+function position(index: number, profile: number, occupied:Map<string,Slot[]>) {
   if (index === 0) return { x: 0, z: 0 };
   const ring = Math.ceil((Math.sqrt(index + 1) - 1) / 2);
   const step = index - (2 * ring - 1) ** 2;
@@ -42,14 +42,39 @@ function position(index: number, profile: number) {
   const random = createSeededRandom(profile ^ Math.imul(index, 73939));
   const z = 8 * row + 1.55 * (random() - 0.5);
   const x = 8 * col + 1.25 * (random() - 0.5) + 0.35 * (trail(z) - 3.9);
-  return { x, z };
+  // Preserve the authored central clearing. Reserve the centers of adjacent
+  // 8-unit cells so a future addition always has a valid fallback.
+  if(index<9) return {x,z};
+  const cx=col*8,cz=row*8;
+  for(let attempt=0;attempt<16;attempt++){
+    const a=random()*Math.PI*2, r=1+random()*1.8;
+    const px=cx+Math.cos(a)*r, pz=cz+Math.sin(a)*r;
+    if(Math.abs(px-trail(pz))<2.08 || shore(px,pz)<1.5)continue;
+    let free=true;
+    for(let i=col-1;i<=col+1 && free;i++)for(let j=row-1;j<=row+1;j++){
+      if(i===col && j===row)continue;
+      const neighbors=occupied.get(i+','+j);
+      if(neighbors ? neighbors.some(p=>Math.hypot(p.x-px,p.z-pz)<6.55)
+        : Math.hypot(i*8-px,j*8-pz)<6.55){free=false;break;}
+    }
+    if(free)return {x:px,z:pz};
+  }
+  return {x:cx,z:cz};
 }
 export function extendLayout(profile: number, ids: number[], previous?: Layout): Layout {
   const slots = previous?.slots.slice() ?? [];
   const occupied = new Set(slots.map((slot) => slot.id));
+  const grid=new Map<string,Slot[]>();
+  function reserve(slot:Slot){
+    const key=Math.round(slot.x/8)+','+Math.round(slot.z/8);
+    if(!grid.has(key))grid.set(key,[]);
+    grid.get(key)!.push(slot);
+  }
+  slots.forEach(reserve);
   for (const id of [...ids].sort((a, b) => a - b)) {
     if (occupied.has(id)) continue;
-    slots.push({ id, ...position(slots.length, profile) });
+    const slot={ id, ...position(slots.length,profile,grid) };
+    reserve(slot);slots.push(slot);
     occupied.add(id);
   }
   return { version: 1, slots };

@@ -79,3 +79,22 @@ The space around (4,4) is a depression in the same ground mesh. The shoreline fi
 Morning, Daytime, Golden hour (default) and Nighttime use separate directional, hemisphere, background and fog values. Shadow updates follow changes to the light or camera focus. Night adds one local pool light. High uses a shallow caustic pattern on the submerged ground. All tiers reuse the sky tint for the pond. Reduced motion freezes the shared ripple and koi time. There is no automatic clock or weather service.
 
 Far repository trees use curved sprays baked from the same leaf silhouettes. Their shared CPU canvas is cached across camera moves. Low reduces the woodland and outer terrain tessellation. The near budget remains 6, 14 and 32 by tier.
+
+### P5.2 final visual pass
+
+- Single-draw-call procedural sky dome (`sky.ts`) renders zenith-to-horizon gradients, horizon haze, sun/moon glow and twinkling Nighttime stars behind fog-tinted vertex-shaded cumulus clouds (`life.ts`). `<Canvas>` uses ACES Filmic tone mapping with per-preset exposure (`light.ts`) and antialiasing enabled.
+- Two sculpted Japanese stone lanterns (`toro`), stepping stones and bronze post finials frame the pond footbridge (`pond.ts`). Dual warm point lights illuminate the bridge at Nighttime; bounded dusk/night fireflies (`20`/`34`/`54` by tier) hover above the pond and clearing. Bridge wood uses real lighting without emissive glow. Understory rocks, mushrooms and grass clear the bridge footprint.
+- Koi use `vertexColors: true` for calico/kohaku/gold markings; shore stones use procedural bump mapping and the pond surface blends a subtle shoreline foam ring. High pond-floor caustics require submerged depth above `0.06` units.
+- Rolling alpine ridge bands replace steep spikes. Distant woodland combines broadleaf and soft-tiered cedar silhouettes with upward-biased normals. Meadow grass uses 4-blade fanned curved tufts per instance. Buttress roots seat deeper, Cherry Blossom petals are smaller/denser blush clusters, golden fruits are warm-gold tucked closer to branches, and Seed/Unknown buds omit `vertexColors` so instance colors render cleanly.
+
+P7 supersedes dusk fireflies. Dawn and Day run birds and butterflies, Dusk also permits squirrels, and Night pauses flight and runs 20/34/54 independently pulsing motes. Low uses additive sprites only. Medium and High add two and three non-shadow lights within 1.48 units of selected insects.
+
+### P7 Gardener
+
+No GLB or rigged asset was supplied. The original character in character.ts batches colored forms per joint and uses a shared rough material. It exposes a root group and pose function for replacement. Its bridge spawn uses the planks’ height function. The rounded face has static features and animated head motion.
+
+Gardener travel uses a bounded half-unit search with sampled sight lines. It indexes trunks and loaded rocks by cell, blocks shore and rails, and samples the arch on the deck. A selection waits for camera arrival, chooses a side approach, slows and faces the tree. Changing IDs cancels the previous route. Reduced motion leaves the companion at rest. Distant travel accelerates beyond 24 units.
+
+At Dusk one, two or three original articulated squirrels reuse the same meshes. They sample short paths with the Gardener clearance index, excluding the bridge. Foraging, alert poses, hiding and brief sprints alternate on seeded intervals. Outside Dusk the simulation stops. Cover is approximated by sinking into grass. They do not climb trees.
+
+P7 contact shading uses a single four-instance transparent mesh tilted to sampled terrain or deck normals. Hops shrink the contact and hidden animals skip it. Star and foam masks use ordered smoothstep bounds for portability.
