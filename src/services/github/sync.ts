@@ -7,7 +7,7 @@ export interface InventoryChanges {
   growth?: { id: number; from: number }[];
   starDeltas: { id: number; delta: number }[];
 }
-export type Result = { snapshot: Snapshot; warning?: string; changes?: InventoryChanges };
+export type Result = { snapshot: Snapshot; warning?: string; changes?: InventoryChanges; continueAt?: number };
 
 export function message(error: unknown) {
   return error instanceof Error && !(error instanceof SyntaxError)
@@ -23,7 +23,7 @@ export async function synchronize(
 ): Promise<Result> {
   const login = username.parse(input);
   progress('Finding @' + login + '…');
-  const response = await client.get(new URL('/users/' + login, origin), signal);
+  const response = await client.get(new URL('/users/' + login, origin), signal, {login});
   const profile = readProfile(await response.json());
   const prior = await previous(profile.id);
   const comparable = prior?.complete && prior.profile.id === profile.id;
@@ -39,7 +39,8 @@ export async function synchronize(
       if (visited.has(url.href)) throw new Error('GitHub repeated a repository page.');
       visited.add(url.href);
       progress('Discovering repositories · ' + found.size + ' found');
-      const page = await client.get(url, signal);
+      const pageNumber = url.searchParams.get('page') ?? '1';
+      const page = await client.get(url, signal, {login:profile.login, page:pageNumber});
       const records: unknown = await page.json();
       if (!Array.isArray(records)) throw new Error('Unexpected repository list from GitHub.');
       for (const raw of records) {
@@ -54,12 +55,15 @@ export async function synchronize(
         }
         if (old?.branch === repo.branch && old.commits) {
           repo.commits = old.commits;
-          repo.stale = true;
+          const age = Date.now() - Date.parse(old.commits.checkedAt);
+          repo.stale = old.stale || !repo.pushedAt || repo.pushedAt !== old.pushedAt ||
+            age < 0 || age >= 3600000;
         }
+        repo.page = pageNumber;
         found.set(repo.id, repo);
       }
       url = relation(page, 'next');
-      if (url && !['/users/' + profile.login + '/repos', '/user/' + profile.id + '/repos'].includes(url.pathname)) {
+      if (url && !['/users/' + profile.login.toLowerCase() + '/repos', '/user/' + profile.id + '/repos'].includes(url.pathname.toLowerCase())) {
         throw new Error('Unexpected GitHub repository pagination link.');
       }
     }
@@ -85,22 +89,35 @@ export async function synchronize(
     }
   }
 
+  return enrich(snapshot, client, progress, signal, changes);
+}
+
+export async function enrich(snapshot: Snapshot, client: GithubClient, progress: Progress,
+  signal: AbortSignal, changes?: InventoryChanges, continuing = false): Promise<Result> {
+  const { repositories } = snapshot;
+  let warning: string | undefined;
   // Oldest observations first. Bound work even when quota headers are hidden.
-  const queue = repositories.filter(r => r.branch).sort((a, b) =>
+  const queue = repositories.filter(r => r.branch && (!r.commits || r.stale) &&
+    (!continuing || !r.attemptedAt || r.attemptedAt < snapshot.observedAt)).sort((a, b) =>
     (a.attemptedAt ?? '').localeCompare(b.attemptedAt ?? ''));
   if (queue.length) await progress('Found ' + repositories.length + ' public repositories', snapshot);
   let checked = 0;
+  let continueAt: number | undefined;
   for (const repo of queue) {
     signal.throwIfAborted();
     if (!client.canEnrich || checked >= 40) {
-      warning = 'Some histories are pending to conserve GitHub requests. Refresh later to continue.';
+      continueAt = client.budget.resume || Date.now() + 30000;
+      warning = 'Some histories are pending to conserve GitHub requests. Resuming after ' +
+        new Date(continueAt).toLocaleTimeString() + '.';
       break;
     }
+    if (checked && checked % 10 === 0) await progress('Saving history…', snapshot);
     progress('Checking history · ' + (++checked) + ' of ' + queue.length);
+    const previousAttempt = repo.attemptedAt;
     repo.attemptedAt = new Date().toISOString();
     try {
       let extendsTip = false;
-      const commits = await client.history(repo, signal, () => { extendsTip = true; });
+      const commits = await client.history(repo, signal, () => { extendsTip = true; }, repo.page);
       if (commits) {
         if (changes && repo.commits && !repo.archived &&
             (extendsTip || (repo.commits.count === 0 && commits.count > 0))) {
@@ -113,6 +130,8 @@ export async function synchronize(
       signal.throwIfAborted();
       if (!(error instanceof GithubError) || error.limited || error.status === 0 ||
           error.status === 403 || error.status >= 500) {
+        repo.attemptedAt = previousAttempt;
+        if (error instanceof GithubError && error.limited) continueAt = client.budget.resume;
         warning = message(error);
         break;
       }
@@ -121,5 +140,5 @@ export async function synchronize(
   if (repositories.some(r => r.stale || !r.commits)) {
     warning ??= 'Some default-branch counts could not be verified. Refresh to try again.';
   }
-  return { snapshot, warning, changes };
+  return { snapshot, warning, changes, continueAt };
 }

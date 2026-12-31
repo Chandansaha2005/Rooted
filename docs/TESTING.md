@@ -91,3 +91,27 @@ P7 diagnostics builds include canvas data-guide (idle, travel or observe) and po
 | High | 85 → 108 | 864,724 → 880,912 |
 
 Baseline was 9dd3eee. Auto resolved to Medium. The comparison preceded the empty-light guard which leaves population counts unchanged. After that fix Low Dawn at 390 × 844 rendered 1, 32 and 100 fixture repositories in 38, 77 and 78 calls respectively without the console error. The 100-repository profile correctly indicated pending history.
+
+## P8 REST request audit
+
+Captured fetch calls with deterministic public-user fixtures, one default-branch root per repository, 100 records/page, no quota headers. Baseline 8874fcd fetched the same history again on every refresh. The 40-request ceiling applied per run, independent of prior runs.
+
+| Repositories | Baseline first / refresh | P8 first / second / third manual pass |
+|---|---|---|
+| 1 | 3 / 3 | 3 / 2 / 2 |
+| 9 | 11 / 11 | 11 / 2 / 2 |
+| 32 | 34 / 34 | 34 / 2 / 2 |
+| 100 | 42 / 42 | 42 / 42 / 22 |
+| 1,000 | 51 / 51 | 51 / 51 / 51 |
+
+Manual passes include discovery. Automatic continuation reuses the recent inventory. Large profiles still pay per unverified branch. Never confuse a capped pass with complete history coverage. Mock quota headers for throttling tests.
+
+The P8 gateway fixture covers stripped fields, conditional 304, negative and inventory expiry, changed push time, worker throttling, denied queries, public visibility, missing and invalid credentials and two independent lookups. A cold single-repository garden cost three upstream calls and a second independent warm lookup cost zero. With direct mode both cold sessions cost three. Both builds were scanned for a synthetic secret and the server variable name. No real credential, Vercel CDN or live GraphQL quota was used.
+
+## P9 local production checks
+
+Run tests/recovery_browser.py for a synthetic 429 and profile cancellation. Run tests/release_browser.py for media playback, time controls and offline demo. Set ROOTED_URL to a verified deployment origin ending in / for browser checks, and ROOTED_CAPTURES to an existing directory for captures. The synthetic GitHub cases intercept direct requests. Use the server fixtures for gateway mode.
+
+The local build loaded 32 public repositories for Chandansaha2005 with 34 HTTP 200 responses, refreshed with two, then reopened all 32 offline in Chromium. The timed mock completed only the missing count after Retry-After. All five recordings played in a Chromium demo session. Mobile Safari, OS integration, full audio loop boundaries and hosted behavior remain unverified.
+
+The P9 diagnostic run reached travel, observation and idle after Escape for Sunroom. The UI suite passed at 360, 390, 430, 768 and 1440 CSS pixels including PNG export. The garden suite passed through 1,000 repositories and context recovery. The extracted source archive built using the existing installed dependencies. Source, static and review archives passed ZIP integrity checks. No Embarko smoke tests have run.

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { GithubClient, origin } from './client.ts';
 import { normalize, snapshotSchema, username, type Snapshot } from './model.ts';
-import { synchronize } from './sync.ts';
+import { enrich, synchronize } from './sync.ts';
 
 const account = { login: 'Test-user', id: 42, type: 'User' as const, name: null, public_repos: 1 };
 const time = '2026-05-01T00:00:00Z';
@@ -104,7 +104,7 @@ it.each([
 });
 
 it('preserves identity through rename and uses cached counts only for the compatible branch', async () => {
-  const renamed = { ...repo, name: 'renamed', stargazers_count: 0 };
+  const renamed = { ...repo, pushed_at: null, name: 'renamed', stargazers_count: 0 };
   serve(reply(account), reply([repo]), reply(merge, last(6)),
     reply(account), reply([renamed]), reply(merge),
     reply(account), reply([renamed]), reply([], {}, 404),
@@ -151,8 +151,8 @@ it('compares only complete inventories by ID and reports net changes without inf
   const added = { ...repo, id: 10, name: 'added' };
   const two = { ...account, public_repos: 2 };
   serve(reply(account), reply([repo]), reply(root),
-    reply(two), reply([updated]), reply(two), reply([added, updated]), reply(root), reply(root),
-    reply(two), reply([updated, added]), reply(root), reply(root),
+    reply(two), reply([updated]), reply(two), reply([added, updated]), reply(root),
+    reply(two), reply([updated, added]),
     reply(account), reply([repo]), reply(root));
   const first = await run();
   expect(first.changes).toBeUndefined();
@@ -174,7 +174,7 @@ it('caps enrichment without quota headers and resumes with the next unattempted 
   const second = await run(first.snapshot);
   expect(mock.mock.calls[44][0].pathname).toBe('/repositories/41/commits');
   expect(second.snapshot.repositories[40].commits?.count).toBe(1);
-  expect(second.snapshot.repositories[0].stale).toBe(true);
+  expect(second.snapshot.repositories[0].stale).toBe(false);
   expect(mock).toHaveBeenCalledTimes(45);
 });
 
@@ -190,7 +190,7 @@ it('stops before the next page when the last request uses all primary quota', as
 });
 
 it('emits growth only for a verified extension or confirmed germination', async () => {
-  const active = { ...repo, archived: false };
+  const active = { ...repo, pushed_at: null, archived: false };
   const child = [{ sha: 'a'.repeat(40), parents: [{ sha: tip }] }];
   const update = (history:Response) => [reply(account),reply([active]),history];
   serve(...update(reply(root)), ...update(reply(child,last(2))), ...update(reply(merge,last(8))),
@@ -202,4 +202,50 @@ it('emits growth only for a verified extension or confirmed germination', async 
   expect((await run(after.snapshot)).changes?.growth).toBeUndefined();
   const empty = await run();
   expect((await run(empty.snapshot)).changes?.growth).toEqual([{id:7,from:0}]);
+});
+
+it('reuses only unchanged fresh evidence and rechecks on push or expiry', async () => {
+  const mock = serve(reply(account),reply([repo]),reply(root),reply(account),reply([repo]),
+    reply(account),reply([repo]),reply(root),reply(account),reply([{...repo,pushed_at:null}]),reply(root));
+  const prior = (await run()).snapshot;
+  const warm = (await run(prior)).snapshot;
+  expect(mock).toHaveBeenCalledTimes(5);
+  expect(warm.repositories[0].commits).toEqual(prior.repositories[0].commits);
+  warm.repositories[0].commits!.checkedAt = new Date(Date.now()-3600001).toISOString();
+  const expired = (await run(warm)).snapshot;
+  await run(expired);
+  expect(mock).toHaveBeenCalledTimes(11);
+});
+
+it('distinguishes permissions, secondary backoff and primary reset', async () => {
+  vi.useFakeTimers();
+  try {
+    const client = new GithubClient();
+    const reset = Math.ceil(Date.now()/1000)+300;
+    serve(reply({message:'Forbidden'},{},403),reply({message:'secondary rate limit'},{},403),
+      reply({}, {},429),reply({}, {'x-ratelimit-remaining':'0','x-ratelimit-reset':String(reset),'x-ratelimit-limit':'60'},403));
+    await expect(run(undefined,client)).rejects.toMatchObject({limited:false});
+    for (const delay of [60000,120000]) {
+      await expect(run(undefined,client)).rejects.toThrow(/Secondary/);
+      expect(client.budget.resume-Date.now()).toBe(delay);
+      vi.advanceTimersByTime(delay);
+    }
+    await expect(run(undefined,client)).rejects.toThrow(/Primary/);
+    expect(client.budget.resume).toBe(reset*1000);
+    expect(client.budget.limit).toBe(60);
+    vi.advanceTimersByTime(121000);
+    expect(client.canEnrich).toBe(true);
+  } finally { vi.useRealTimers(); }
+});
+
+it('continues a capped batch without rediscovery or retrying ambiguous replies',async()=>{
+  const list = Array.from({length:41},(_,i)=>({...repo,id:i+1}));
+  const mock = serve(reply({...account,public_repos:41}),reply(list),reply([]),
+    ...list.slice(1).map(()=>reply(root)));
+  const first = await run();
+  expect(first.continueAt).toBeGreaterThan(Date.now());
+  const next = await enrich(first.snapshot,new GithubClient(),()=>{},signal,undefined,true);
+  expect(next.continueAt).toBeUndefined();
+  expect(mock).toHaveBeenCalledTimes(43);
+  expect(next.snapshot.repositories.filter(r=>r.commits)).toHaveLength(40);
 });

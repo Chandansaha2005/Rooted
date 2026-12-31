@@ -43,7 +43,7 @@ function Help() {
       <h2 id="help-heading" className="font-display">Your code. Your forest.</h2>
       <p>Enter a public GitHub username to see the repositories that belong to that account, including forks and archived projects.</p>
       <p>Each repository grows into a tree. Its language determines the species, commits shape its growth and stars add golden fruit.</p>
-      <p>Counts include all authors on the default branch. GitHub limits public requests, so some counts may take another refresh.</p>
+      <p>Counts include all authors on the default branch. GitHub limits public requests. Counts resume when quota returns.</p>
       <p>ROOTED saves public snapshots in this browser. Clear site data to remove them.</p>
     </dialog>
   </>;
@@ -59,7 +59,7 @@ function Connection() {
     {switching && garden && <button className="plain back" type="button" disabled={!!progress}
       onClick={() => switchProfile(false)}><ArrowLeft size={17}/> Back to @{garden.profile.login}</button>}
     <h1 className="font-display">{switching ? 'Switch profiles' : <>Every commit<br/>grows something<span>.</span></>}</h1>
-    <p className="intro">Your code. Your forest. Each public GitHub repository becomes a tree. Commits shape its growth and stars add golden fruit.</p>
+    <p className="intro">Your code. Your forest. Each public GitHub repository becomes a tree. {import.meta.env.VITE_GITHUB_BACKEND !== 'same-origin' && 'Public lookup shares GitHub’s request limit for your network.'} Commits shape its growth and stars add golden fruit.</p>
     <label htmlFor="login">GitHub username</label>
     <div className="login-field">
       <span aria-hidden="true">@</span>

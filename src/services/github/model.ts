@@ -11,7 +11,7 @@ const name = z.string().regex(/^[a-zA-Z0-9_.-]+$/).refine(value => value !== '.'
 const profile = z.object({
   id, login: username, name: z.string().nullable(), public_repos: count, type: z.literal('User'),
 });
-const source = z.object({
+export const source = z.object({
   id, name, description: z.string().nullable(), owner: z.object({ id, login: username }),
   private: z.literal(false), visibility: z.literal('public').optional(),
   language: z.string().nullable(), default_branch: z.string().min(1).nullable(),
@@ -25,6 +25,7 @@ const commits = z.object({
 }).refine(item => (item.tip === null) === (item.count === 0));
 
 const repository = z.object({
+  page: z.string().regex(/^[1-9]\d{0,3}$/).optional(),
   id, name, description: z.string().nullable(), language: z.string().nullable(),
   fullName: z.string(), url: z.string().regex(/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/),
   branch: z.string().min(1).nullable(), stars: count, forks: count,

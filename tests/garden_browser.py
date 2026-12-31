@@ -29,7 +29,7 @@ def check(page):
             result = [dict(id=i + 1, name=names[i % 9] + str(i // 9 or ""), owner=profile,
                            description=None, private=False, default_branch="main", language=languages[i % 9],
                            stargazers_count=100 if updated else i, forks_count=i, fork=False, archived=False,
-                           created_at=date, updated_at=date, pushed_at=date)
+                           created_at=date, updated_at=date, pushed_at='2026-10-01T00:00:00Z' if updated else date)
                       for i in range((number - 1) * 100, min(number * 100, count))]
             if number * 100 < count:
                 headers["Link"] = f'<{origin}/users/Orchard/repos?page={number + 1}>; rel="next"'
