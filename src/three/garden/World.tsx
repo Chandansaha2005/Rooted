@@ -1,4 +1,4 @@
-import { lighting, type Atmosphere } from '../../engine/garden/light.ts';
+import { wildlife, lighting, type Atmosphere } from '../../engine/garden/light.ts';
 import { fireflies, skyDome } from './sky.ts';
 import { pond } from './pond.ts';
 import { reveal } from './reveal.ts';
@@ -379,8 +379,9 @@ function Scene({ atmosphere, quality, garden, cached, changes, selected, reset, 
     if (activeReveal.current?.step()) updateDetail(controls.target);
     lightStep(dt);
     pool.swim();
-    motes.step(sky.fireflies);
-    life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value);
+    const creatures=wildlife[atmosphere];
+    motes.step(creatures.motes?sky.fireflies:0,reduced.matches);
+    life.step(reduced.matches ? 0 : Math.min(.12,dt),climate.value,creatures.flight);
     if (burst.current?.visible) {
       const age = (climate.value - burstStart.current) / 1.6;
       burst.current.position.y = age * 1.42;

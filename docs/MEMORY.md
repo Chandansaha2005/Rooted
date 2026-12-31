@@ -55,3 +55,5 @@ Enter a public user login to explore the shared garden. Tap a crown or use **Fin
 - P7.1 adds persistent sound and volume, gesture unlock, pause and cleanup. Chromium mobile emulation verified the looping bird stream, continuity and mute. Tree cycle tests pass. Night and tree recordings and license evidence remain outstanding.
 
 - P7.2 uses minute boundaries and visibility restore, persists overrides and interpolates sky, fog and sunlight in the existing canvas. Controlled boundary and legacy preference tests pass.
+
+- P7.3 coordinates flight and night-only motes with the local environment. Bounded light pools and inactive position tests passed alongside the 74-test suite.

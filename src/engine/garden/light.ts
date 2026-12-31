@@ -51,7 +51,7 @@ export const lighting = {
     exposure: 1.03,
     stars: 0,
     lanternGlow: 0.85,
-    fireflies: 0.38,
+    fireflies: 0,
   },
   Nighttime: {
     sky: '#183052',
@@ -88,3 +88,10 @@ export function savedLight():Atmosphere|'live'{
   }catch{/* Session only */}
   return 'live';
 }
+
+export const wildlife={
+  Morning:{flight:true,squirrels:false,motes:false},
+  Daytime:{flight:true,squirrels:false,motes:false},
+  'Golden hour':{flight:true,squirrels:true,motes:false},
+  Nighttime:{flight:false,squirrels:false,motes:true},
+};

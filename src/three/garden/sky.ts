@@ -96,14 +96,14 @@ function glowSprite() {
   const ctx = c.getContext('2d')!;
   const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
   g.addColorStop(0, 'rgba(255, 248, 200, 1)');
-  g.addColorStop(0.35, 'rgba(255, 212, 96, 0.72)');
+  g.addColorStop(0.22, 'rgba(224, 255, 86, 0.37)');
   g.addColorStop(1, 'rgba(255, 190, 60, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 64, 64);
   return new T.CanvasTexture(c);
 }
 
-// Bounded golden fireflies drifting over the pond and meadow at dusk/night.
+// Bounded golden fireflies drifting over the pond and meadow at night.
 export function fireflies(profile: number, budget: Budget, clock: { value: number }) {
   const count = budget.shadows > 1000 ? 54 : budget.shadows ? 34 : 20;
   const random = createSeededRandom(profile ^ 99173);
@@ -111,19 +111,21 @@ export function fireflies(profile: number, budget: Budget, clock: { value: numbe
     const aroundPond = i < count * 0.55;
     const angle = random() * Math.PI * 2;
     const dist = aroundPond ? 1.2 + random() * 3.8 : 2 + random() * 12;
-    const bx = (aroundPond ? 4 : 0) + Math.cos(angle) * dist;
-    const bz = (aroundPond ? 4 : 0) + Math.sin(angle) * dist;
-    const by = Math.max(elevation(bx, bz, profile), pondLevel(profile)) + 0.55 + random() * 2.2;
+    const bx = i<3 ? [2,6.8,3.2][i] : (aroundPond ? 4 : 0) + Math.cos(angle) * dist;
+    const bz = i<3 ? [5.9,2,7.9][i] : (aroundPond ? 4 : 0) + Math.sin(angle) * dist;
+    const by = Math.max(elevation(bx, bz, profile), aroundPond?pondLevel(profile):-10) + (i<3?.5:.55+random()*2.2);
     return { bx, by, bz, phase: random() * Math.PI * 2, speed: 0.45 + random() * 0.55, amp: 0.45 + random() * 0.65 };
   });
   const positions = new Float32Array(count * 3);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.BufferAttribute(positions, 3));
+  const colors=new T.BufferAttribute(new Float32Array(count*3),3);
+  geometry.setAttribute('color',colors);
   const map = glowSprite();
   const material = new T.PointsMaterial({
     map,
-    color: '#ffe07d',
-    size: 0.36,
+    vertexColors:true,
+    size: 0.235,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -131,18 +133,33 @@ export function fireflies(profile: number, budget: Budget, clock: { value: numbe
   });
   const points = new T.Points(geometry, material);
   points.frustumCulled = false;
-  function step(strength: number) {
+  const lights=Array.from({length:budget.shadows>1000?3:budget.shadows?2:0},
+    ()=>new T.PointLight('#efff78',0,1.48,2));
+  points.add(...lights);
+  let began=-1;
+  function step(strength: number, reduced=false) {
     points.visible = strength > 0.02;
-    if (!points.visible) return;
+    if (!points.visible) {
+      began=-1;
+      return;
+    }
     const t = clock.value;
-    material.opacity = strength * (0.78 + 0.22 * Math.sin(t * 1.4));
+    if(began<0)began=t;
+    material.opacity = strength*(reduced?1:Math.min(1,(t-began)/1.2));
     const arr = geometry.attributes.position.array as Float32Array;
     for (let i = 0; i < count; i++) {
       const s = seeds[i];
+      const intensity=.18+.82*(.5+.5*Math.sin(t*(1.3+s.speed)+s.phase))**2;
+      colors.setXYZ(i,intensity*2.3,intensity*2.7,intensity*.54);
       arr[i * 3] = s.bx + Math.sin(t * s.speed + s.phase) * s.amp;
       arr[i * 3 + 1] = s.by + Math.sin(t * s.speed * 1.3 + s.phase * 2) * 0.32;
       arr[i * 3 + 2] = s.bz + Math.cos(t * s.speed * 0.9 + s.phase) * s.amp;
+      if(i<lights.length){
+        lights[i].position.fromArray(arr,i*3);
+        lights[i].intensity=intensity*material.opacity*.56;
+      }
     }
+    colors.needsUpdate=true;
     geometry.attributes.position.needsUpdate = true;
   }
   return { points, step };
